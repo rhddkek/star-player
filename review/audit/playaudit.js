@@ -24,10 +24,13 @@ const INIT=`(()=>{ const A=window.__AU={last:[],lt:0,ltMs:0,frames:0};
     for(const e of all){ const r=vis(e); if(!r) continue; const k=A.last.push(e)-1; out.push({k,id:e.id||'',t:(e.innerText||e.getAttribute('aria-label')||e.title||'').replace(/\\s+/g,' ').trim().slice(0,40),cls:String(e.className).slice(0,60),dis:!!e.disabled||e.classList.contains('off')||e.getAttribute('aria-disabled')==='true',w:Math.round(r.width),h:Math.round(r.height),x:Math.round(r.left),y:Math.round(r.top),mode:e.dataset.mode||'',tab:e.dataset.tab||''}); }
     return out; };
   A.layer=()=>{ const ms=[...document.querySelectorAll('.hub-modal,.overlay:not([hidden]),#m-overlay:not([hidden])')].filter(m=>{ const r=m.getBoundingClientRect(); return r.width>50&&r.height>50&&getComputedStyle(m).display!=='none'&&getComputedStyle(m).visibility!=='hidden'; });
-    const top=ms[ms.length-1]; const scr=[...document.querySelectorAll('[id^=screen-]')].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none').map(x=>x.id).join(',');
+    let top=ms[ms.length-1];
+    if(!top){ // 클래스가 다른 덮개 창: 화면 가운데에서 위로 올라가며 화면 대부분을 덮는 고정 요소 찾기
+      let e=document.elementFromPoint(innerWidth/2,innerHeight/2); while(e&&e!==document.body&&!(e.id||'').startsWith('screen-')){ const cs=getComputedStyle(e), r=e.getBoundingClientRect(); if((cs.position==='fixed'||cs.position==='absolute')&&r.width*r.height>innerWidth*innerHeight*0.25&&+cs.zIndex>=5){ top=e; break; } e=e.parentElement; } }
+    const scr=[...document.querySelectorAll('[id^=screen-]')].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none').map(x=>x.id).join(',');
     const root=top||document.querySelector('[id^=screen-]:not([hidden])')||document.body;
     const hd=(root.querySelector('h1,h2,h3,.rh-h b,.ab-h,.sum-h,b')||{}).textContent||'';
-    return {scr,modal:top?(top.className||top.id).replace('hub-modal','').trim().slice(0,40)||top.id:'',head:hd.replace(/\\s+/g,' ').trim().slice(0,40),tab:(typeof tab!=='undefined'?tab:'')}; };
+    return {scr,modal:top?(String(top.className)||top.id).replace('hub-modal','').trim().slice(0,40)||top.id||top.tagName:'',head:hd.replace(/\\s+/g,' ').trim().slice(0,40),tab:(typeof tab!=='undefined'?tab:'')}; };
   A.text=()=>{ const ms=[...document.querySelectorAll('.hub-modal')]; const root=ms[ms.length-1]||document.querySelector('[id^=screen-]:not([hidden])')||document.body; return (root.innerText||'').replace(/[ \\t]+/g,' ').slice(0,3000); };
   // 화면 점검: 글자 넘침·작은 글씨·작은 터치 영역·화면 밖·버튼 겹침
   A.layout=()=>{ const P=[]; const seen=new Set(); const W=innerWidth,H=innerHeight;
@@ -94,14 +97,14 @@ let shotN=0, liveShots=0;
       await sleep(70); }
     await keyset(new Set());
     const f1=await ev(()=>__AU.frames), lt1=await ev(()=>({n:__AU.lt,ms:__AU.ltMs})); const sec=(Date.now()-M0)/1000; const L=rec.last||{}; const pt=Math.max(1,rec.meT+rec.mateT+rec.oppT+rec.looseT);
-    R.live.push({kind,realSec:Math.round(sec),fps:Math.round((f1-f0)/sec),longTasks:lt1.n-lt0.n,longMs:Math.round(lt1.ms-lt0.ms),score:L.score,myStats:L.stats,teamStats:L.ts,minReached:L.min,
+    R.live.push({kind,realSec:Math.round(sec),fps:Math.round((f1-f0)/sec),longTasks:lt1.n-lt0.n,longMs:Math.round(lt1.ms-lt0.ms),score:L.score,myStats:L.stats,teamStats:L.ts,minReached:Math.round(L.min||0),
       share:{me:+(rec.meT/pt*100).toFixed(1),mate:+(rec.mateT/pt*100).toFixed(1),opp:+(rec.oppT/pt*100).toFixed(1),loose:+(rec.looseT/pt*100).toFixed(1)},nonPlayPct:+(rec.nonPlayT/Math.max(1,rec.ticks)*100).toFixed(1),avgDistBall:+(rec.dSum/pt).toFixed(1),replaySkips:rec.replaySkips,stalls:rec.stalls}); }
 
   // ---------- 화면별 정책 ----------
-  let liveLeft=LIVE, stuckN=0, lastSig='', seasonStart=null, lastMatches=0, detourLeft=0;
+  let ABORT=false; let liveLeft=LIVE, stuckN=0, lastSig='', seasonStart=null, lastMatches=0, detourLeft=0;
   const live=()=>liveLeft>0;
   async function step(){ const L=await layer(); const sig=sigOf(L); const g=await G(); const bs=(await btns()).filter(x=>!x.dis);
-    if(sig===lastSig) stuckN++; else { stuckN=0; lastSig=sig; } if(stuckN>=8){ R.stuck.push({sig,btns:bs.slice(0,8).map(x=>x.t||x.id)}); stuckN=0; const x=find(bs,/닫기|×|홈/)||bs.find(x=>/ab-x|mt-x|pm-x/.test(x.cls+x.id)); if(x) await tap(x,'막힘 탈출'); else await pg.keyboard.press('Escape'); return; }
+    if(sig===lastSig) stuckN++; else { stuckN=0; lastSig=sig; } if(stuckN>=8){ R.stuck.push({sig,btns:bs.slice(0,8).map(x=>x.t||x.id)}); stuckN=0; if(R.stuck.filter(x=>x.sig===sig).length>=6){ R.notes.push(`같은 화면에서 6번 막혀 중단: ${sig}`); ABORT=true; return; } const x=find(bs,/닫기|×|홈/)||bs.find(x=>/ab-x|mt-x|pm-x/.test(x.cls+x.id)); if(x) await tap(x,'막힘 탈출'); else await pg.keyboard.press('Escape'); return; }
     // 경기 수 측정
     if(g&&!g.err){ const h=g.hist; if(h!==lastMatches){ for(let i=lastMatches;i<h;i++) R.tapsAtMatch.push(R.taps); lastMatches=h; } }
     if(L.scr.includes('screen-match')){ const isPre=bs.some(x=>/킥오프|건너뛰기|상대 전술|내 역할/.test(x.t)); if(isPre){ const p=find(bs,/킥오프|건너뛰기|›/); if(p){ if(/킥오프/.test(p.t)&&!R.firstKick) R.firstKick={taps:R.taps+1,min:+elapsedMin().toFixed(2)}; await tap(p,'경기 전'); } if(/킥오프/.test(p&&p.t||'')){ const kind=(g&&g.ev&&g.ev.label)||'경기'; await playLive(kind); liveLeft--; } return; }
@@ -109,7 +112,7 @@ let shotN=0, liveShots=0;
     if(L.modal){ // 창
       const bigQ=bs.some(x=>/직접 뛰기|직접/.test(x.t))&&bs.some(x=>/자동/.test(x.t));
       let p=null; if(bigQ) p=live()?find(bs,/직접/):find(bs,/자동 진행|자동/);
-      p=p||find(bs,/재계약|수락|합류|시즌 결산|이적시장|계속|다음|확인|좋아|시작|받기|5경기 더|▶|›/,/직접 뛰기/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||find(bs,/닫기|홈으로/)||bs.find(x=>/ab-x|mt-x|-x$/.test(x.cls+' '+x.id));
+      p=p||find(bs,/재계약|수락|합류|시즌 결산|이적시장|계속|다음|확인|좋아|완료|시작|받기|5경기 더|▶|›/,/직접 뛰기/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||find(bs,/닫기|홈으로/)||bs.find(x=>/ab-x|mt-x|-x$/.test(x.cls+' '+x.id));
       if(p) await tap(p,'창'); else await pg.keyboard.press('Escape'); return; }
     if(L.scr.includes('screen-title')){ const p=bs.find(x=>/새 커리어|커리어 시작/.test(x.t))||find(bs,/시작/); if(p) await tap(p,'타이틀'); return; }
     if(L.scr.includes('screen-hub')){
@@ -134,11 +137,11 @@ let shotN=0, liveShots=0;
 
   // ---------- 진행 ----------
   let cur=null, guard=0;
-  while(guard++<4000&&elapsedMin()<MAXMIN){ const g=await G(); if(g&&!g.err){ if(cur===null) cur=g.season; if(g.season!==cur){ await seasonSnap('시즌 끝'); cur=g.season; if(R.seasons.length>=SEASONS) break; } } await step(); }
-  if(LATE&&elapsedMin()<MAXMIN){ // 후반 커리어: 내부로 빨리 감아 시즌 11 끝 → 시즌 12(월드컵 해)를 UI로
+  while(guard++<4000&&elapsedMin()<MAXMIN&&!ABORT){ const g=await G(); if(g&&!g.err){ if(cur===null) cur=g.season; if(g.season!==cur){ await seasonSnap('시즌 끝'); cur=g.season; if(R.seasons.length>=SEASONS) break; } } await step(); }
+  if(LATE&&elapsedMin()<MAXMIN&&!ABORT){ // 후반 커리어: 내부로 빨리 감아 시즌 11 끝 → 시즌 12(월드컵 해)를 UI로
     R.notes.push('후반 커리어: 시즌 11까지 내부 빨리 감기 뒤 시즌 12를 화면으로 진행');
     await ev(()=>{ for(let k=0;k<30&&S.season<12;k++){ let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } endSeason(); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); if(!(S.offers&&S.offers.length)) endSeasonFinish([]); const o=(S.offers||[]).find(x=>x.renew)||(S.offers||[])[0]; if(o) acceptOffer(o); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); } S.player.rep=Math.max(S.player.rep,3000); tab='home'; show('screen-hub'); renderHub(); });
-    cur=12; liveLeft=Math.max(liveLeft,1); let gg=0; while(gg++<1500&&elapsedMin()<MAXMIN+15){ const g=await G(); if(g&&!g.err&&g.season!==cur){ await seasonSnap('시즌 12 끝'); break; } await step(); } }
+    cur=12; liveLeft=Math.max(liveLeft,1); let gg=0; while(gg++<1500&&elapsedMin()<MAXMIN+15&&!ABORT){ const g=await G(); if(g&&!g.err&&g.season!==cur){ await seasonSnap('시즌 12 끝'); break; } await step(); } }
   await seasonSnap('마지막');
 
   // ---------- 보고서 ----------

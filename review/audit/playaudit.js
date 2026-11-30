@@ -75,10 +75,10 @@ let shotN=0, liveShots=0;
   const LOOP={}, BAN=new Set(); let PROG=''; // 진행(경기 수·시즌·라운드)이 그대로인데 같은 버튼만 반복될 때만 고리로 봄 // 같은 화면에서 같은 버튼을 계속 누르며 제자리면 그 버튼 금지
 
   // ---------- 경기 (키보드로 직접) ----------
-  async function playLive(kind){ const M0=Date.now(); const rec={kind,ticks:0,meT:0,mateT:0,oppT:0,looseT:0,nonPlayT:0,dSum:0,replaySkips:0,popups:0,stalls:0}; let held=new Set(); const keyset=async want=>{ for(const k of held) if(!want.has(k)){ await pg.keyboard.up(k); held.delete(k); } for(const k of want) if(!held.has(k)){ await pg.keyboard.down(k); held.add(k); } };
+  async function playLive(kind){ liveLeft--; const M0=Date.now(); const rec={kind,ticks:0,meT:0,mateT:0,oppT:0,looseT:0,nonPlayT:0,dSum:0,replaySkips:0,popups:0,stalls:0}; let held=new Set(); const keyset=async want=>{ for(const k of held) if(!want.has(k)){ await pg.keyboard.up(k); held.delete(k); } for(const k of want) if(!held.has(k)){ await pg.keyboard.down(k); held.add(k); } };
     let lastShot=0; let lastAct=0, shotT=0, f0=await ev(()=>__AU.frames), lt0=await ev(()=>({n:__AU.lt,ms:__AU.ltMs})), states={};
     while(true){ const st=await ev(()=>{ if(!M||!M.user) return {none:1,scr:__AU.layer().scr}; const u=M.user,bl=M.ball,P=M.players; const og=P.find(q=>q.team===1&&q.role==='GK'); const gy=og?(og.y<52?0:105):0; let near=99,nm=null,nmd=99; for(const q of P){ if(q===u) continue; const d=Math.hypot(q.x-u.x,q.y-u.y); if(q.team===1&&d<near) near=d; if(q.team===0&&q.role!=='GK'){ const ahead=(gy===0?u.y-q.y:q.y-u.y); let free=99; for(const o of P) if(o.team===1){ free=Math.min(free,Math.hypot(o.x-q.x,o.y-q.y)); } if(ahead>2&&free>4&&d<22&&d<nmd){ nmd=d; nm=q; } } }
-        return {st:M.state,over:M.over,t:M.t,min:M.min,ux:u.x,uy:u.y,bx:bl.x,by:bl.y,bz:bl.z,own:bl.owner?(bl.owner===u?'me':bl.owner.team===0?'mate':'opp'):null,near,gy,mate:!!nm,sp:!!M.setPiece,taker:!!(M.setPiece&&M.setPiece.taker===u),rep:!!M.replay,paused:!!M.paused,score:M.score.slice(),stats:{...M.stats},ts:M.tstats.map(x=>({...x})),pop:M.popups.length,scr:__AU.layer().scr,ov:!document.getElementById('m-overlay')||!document.getElementById('m-overlay').hidden}; }).catch(()=>({none:1}));
+        return {st:M.state,over:M.over,t:M.t,min:M.min,ux:u.x,uy:u.y,bx:bl.x,by:bl.y,bz:bl.z,own:bl.owner?(bl.owner===u?'me':bl.owner.team===0?'mate':'opp'):null,fly:!bl.owner&&(Math.hypot(bl.vx||0,bl.vy||0)>6||bl.z>0.6),near,gy,mate:!!nm,sp:!!M.setPiece,taker:!!(M.setPiece&&M.setPiece.taker===u),rep:!!M.replay,paused:!!M.paused,score:M.score.slice(),stats:{...M.stats},ts:M.tstats.map(x=>({...x})),pop:M.popups.length,scr:__AU.layer().scr,ov:!document.getElementById('m-overlay')||!document.getElementById('m-overlay').hidden}; }).catch(()=>({none:1}));
       if(st.none||!st.scr||!st.scr.includes('screen-match')) break;
       if((Date.now()-M0)>10*60000){ R.notes.push(`실경기가 10분 넘게 안 끝나 강제 종료(${kind}) — 봇 또는 게임 막힘, 마지막 상태 ${JSON.stringify({st:st.st,paused:st.paused,ov:st.ov,min:Math.round(st.min||0)})}`); await pg.screenshot({path:path.join(OUT,'shots','live_stuck.png')}).catch(()=>{}); await ev(()=>{ try{ skipRest(); }catch(e){} }); await sleep(800); break; }
       rec.ticks++; rec.last=st; if(Date.now()-lastShot>15000&&liveShots<10){ lastShot=Date.now(); liveShots++; await pg.screenshot({path:path.join(OUT,'shots',`live_${String(liveShots).padStart(2,'0')}_${Math.round(st.min||0)}분.png`)}).catch(()=>{}); }
@@ -86,7 +86,7 @@ let shotN=0, liveShots=0;
       if(st.paused||st.ov){ await keyset(new Set()); const bs=await btns(); const ctl=/^(🔊|🔇|메뉴)$|달리기|스루|패스|슛|개인기|질풍|압박|침투|지연|협력|태클/; const cand=bs.filter(x=>!x.dis&&!ctl.test(x.t)&&!DANGER.test(x.t)); const p=find(cand,/^킥오프/)||find(cand,/후반 시작|준비 완료|계속|재개|건너뛰기|확인|닫기/,/다음부터/)||find(cand,/›|▶/,/다음부터/)||cand.find(x=>/primary/.test(x.cls))||(rec.stalls>3?cand[0]:null); if(p){ await tap(p,'경기 중 창'); } else { rec.stalls++; await sleep(300); } if(!R.firstKick&&/킥오프/.test(p&&p.t||'')) R.firstKick={taps:R.taps,min:+elapsedMin().toFixed(2)}; continue; }
       if(st.rep){ rec.nonPlayT++; if(rec.ticks%25===0){ await pg.keyboard.press('Escape'); rec.replaySkips++; } await sleep(80); continue; }
       if(st.st!=='play'){ rec.nonPlayT++; await keyset(new Set()); if(st.taker&&Date.now()-lastAct>900){ await pg.keyboard.press('z'); lastAct=Date.now(); } await sleep(80); continue; }
-      rec[st.own==='me'?'meT':st.own==='mate'?'mateT':st.own==='opp'?'oppT':'looseT']++; const dB=Math.hypot(st.bx-st.ux,st.by-st.uy); rec.dSum+=dB; rec.popups=Math.max(rec.popups,st.pop);
+      rec[st.own==='me'?'meT':st.own==='mate'?'mateT':st.own==='opp'?'oppT':'looseT']++; if(!st.own&&st.fly) rec.flyT=(rec.flyT||0)+1; const dB=Math.hypot(st.bx-st.ux,st.by-st.uy); rec.dSum+=dB; rec.popups=Math.max(rec.popups,st.pop);
       let tx,ty; const dirG=st.gy===0?-1:1;
       if(st.own==='me'){ tx=36+(Math.random()-0.5)*4; ty=st.gy; const dG=Math.hypot(36-st.ux,st.gy-st.uy);
         if(dG<22&&Date.now()-shotT>1500){ await keyset(new Set()); await pg.keyboard.down('x'); await sleep(dG<12?180:320); await pg.keyboard.up('x'); shotT=Date.now(); lastAct=Date.now(); continue; }
@@ -101,7 +101,7 @@ let shotN=0, liveShots=0;
     await keyset(new Set());
     const f1=await ev(()=>__AU.frames), lt1=await ev(()=>({n:__AU.lt,ms:__AU.ltMs})); const sec=(Date.now()-M0)/1000; const L=rec.last||{}; const pt=Math.max(1,rec.meT+rec.mateT+rec.oppT+rec.looseT);
     R.live.push({kind,realSec:Math.round(sec),fps:Math.round((f1-f0)/sec),longTasks:lt1.n-lt0.n,longMs:Math.round(lt1.ms-lt0.ms),score:L.score,myStats:L.stats,teamStats:L.ts,minReached:Math.round(L.min||0),
-      share:{me:+(rec.meT/pt*100).toFixed(1),mate:+(rec.mateT/pt*100).toFixed(1),opp:+(rec.oppT/pt*100).toFixed(1),loose:+(rec.looseT/pt*100).toFixed(1)},nonPlayPct:+(rec.nonPlayT/Math.max(1,rec.ticks)*100).toFixed(1),avgDistBall:+(rec.dSum/pt).toFixed(1),replaySkips:rec.replaySkips,stalls:rec.stalls}); }
+      share:{me:+(rec.meT/pt*100).toFixed(1),mate:+(rec.mateT/pt*100).toFixed(1),opp:+(rec.oppT/pt*100).toFixed(1),loose:+(rec.looseT/pt*100).toFixed(1),flight:+((rec.flyT||0)/pt*100).toFixed(1)},nonPlayPct:+(rec.nonPlayT/Math.max(1,rec.ticks)*100).toFixed(1),avgDistBall:+(rec.dSum/pt).toFixed(1),replaySkips:rec.replaySkips,stalls:rec.stalls}); }
 
   // ---------- 화면별 정책 ----------
   let ABORT=false; const SNAP={}; let liveLeft=LIVE, stuckN=0, lastSig='', seasonStart=null, lastMatches=0, detourLeft=0;
@@ -112,7 +112,7 @@ let shotN=0, liveShots=0;
     if(g&&!g.err&&g.endDone&&!SNAP[g.season]){ SNAP[g.season]=1; await seasonSnap('시즌 끝'); }
     // 경기 수 측정
     if(g&&!g.err){ const h=g.hist; if(h!==lastMatches){ for(let i=lastMatches;i<h;i++) R.tapsAtMatch.push(R.taps); lastMatches=h; } }
-    if(L.scr.includes('screen-match')){ const isPre=bs.some(x=>/킥오프|건너뛰기|상대 전술|내 역할|준비 완료/.test(x.t)); if(isPre){ const p=find(bs,/^킥오프/)||find(bs,/준비 완료|건너뛰기/,/다음부터/)||find(bs,/›/,/다음부터/); if(p){ if(/킥오프/.test(p.t)&&!R.firstKick) R.firstKick={taps:R.taps+1,min:+elapsedMin().toFixed(2)}; await tap(p,'경기 전'); } if(/킥오프/.test(p&&p.t||'')){ const kind=(g&&g.ev&&g.ev.label)||'경기'; await playLive(kind); liveLeft--; } return; }
+    if(L.scr.includes('screen-match')){ const isPre=bs.some(x=>/킥오프|건너뛰기|상대 전술|내 역할|준비 완료/.test(x.t)); if(isPre){ const p=find(bs,/^킥오프/)||find(bs,/준비 완료|건너뛰기/,/다음부터/)||find(bs,/›/,/다음부터/); if(p){ if(/킥오프/.test(p.t)&&!R.firstKick) R.firstKick={taps:R.taps+1,min:+elapsedMin().toFixed(2)}; await tap(p,'경기 전'); } if(/킥오프/.test(p&&p.t||'')){ const kind=(g&&g.ev&&g.ev.label)||'경기'; await playLive(kind); } return; }
       await playLive((g&&g.ev&&g.ev.label)||'경기'); return; }
     if(L.modal){ // 창
       const bigQ=bs.some(x=>/직접 뛰기|직접/.test(x.t))&&bs.some(x=>/자동/.test(x.t));
@@ -164,8 +164,8 @@ let shotN=0, liveShots=0;
   const md=[];
   md.push(`# 플레이 감사 보고 · ${new Date().toISOString().slice(0,16).replace('T',' ')}`,'',`대상: ${FILE0} · 실행 ${rep.minutes}분 · 시즌 ${SEASONS} + 후반 ${LATE?'있음':'없음'} · 실경기 목표 ${LIVE}`,'');
   md.push('## 핵심 수치',`- 총 탭 ${R.taps} · 진행한 경기 ${rep.matches} · 경기당 탭 ${perMatch??'-'}`,`- 처음 킥오프까지: ${R.firstKick?R.firstKick.taps+'탭 · '+R.firstKick.min+'분':'도달 못 함'}`,`- 로딩 ${R.loadMs}ms · 탭 실패 ${R.tapFail.length} · 막힘 ${R.stuck.length} · 페이지 오류 ${R.errors.length} · 콘솔 오류 ${R.consoleErr.length}`,'');
-  md.push('## 시즌별',...R.seasons.map(s=>s.err?`- 오류 ${s.err}`:`- [${s.tag}] 시즌 ${s.season} · ${s.club}(${s.div}) ${s.rank}/${s.of}위 · OVR ${s.ovr} · ${s.age}세 · 출전 ${s.apps}(명단 제외 ${s.dnp}) · 골 리그 ${s.goals.lg}/컵 ${s.goals.cup}/대표 ${s.goals.nat} (리그 득점표 ${s.pstatsG}) · 도움 ${s.assists} · 평점 ${s.avgRt} · 돈 ${Math.round(s.money/1e4)}만 · 신뢰 ${s.trust} · 누적 탭 ${s.taps} · ${s.min}분`),'');
-  md.push('## 실경기 (키보드 봇이 직접 뜀)',...R.live.map(l=>`- ${l.kind}: 실제 ${l.realSec}초 · ${l.minReached}′까지 · 스코어 ${l.score&&l.score.join('-')} · fps ${l.fps} · 긴 작업 ${l.longTasks}회 ${l.longMs}ms · 공 소유 비율(나 ${l.share.me}% / 동료 ${l.share.mate}% / 상대 ${l.share.opp}% / 루즈 ${l.share.loose}%) · 플레이 아닌 시간 ${l.nonPlayPct}% · 공과 평균 거리 ${l.avgDistBall}m · 내 기록 ${JSON.stringify(l.myStats)} · 막힘 ${l.stalls}`),'');
+  md.push('## 시즌별',...R.seasons.map(s=>s.err?`- 오류 ${s.err}`:`- [${s.tag}] 시즌 ${s.season} · ${s.club}(${s.div}) ${s.rank}/${s.of}위 · OVR ${s.ovr} · ${s.age}세 · 출전 ${s.apps}(명단 제외 ${s.dnp}) · 골 리그 ${s.goals.lg}/컵 ${s.goals.cup}/대표 ${s.goals.nat} (리그 득점표 ${s.pstatsG}) · 도움 ${s.assists} · 평점 ${s.avgRt} · 돈 ${Math.round(s.money).toLocaleString()}만 · 신뢰 ${s.trust} · 누적 탭 ${s.taps} · ${s.min}분`),'');
+  md.push('## 실경기 (키보드 봇이 직접 뜀)',...R.live.map(l=>`- ${l.kind}: 실제 ${l.realSec}초 · ${l.minReached}′까지 · 스코어 ${l.score&&l.score.join('-')} · fps ${l.fps} · 긴 작업 ${l.longTasks}회 ${l.longMs}ms · 공 소유 비율(나 ${l.share.me}% / 동료 ${l.share.mate}% / 상대 ${l.share.opp}% / 주인 없음 ${l.share.loose}% — 그중 패스·슛 비행 ${l.share.flight}%) · 플레이 아닌 시간 ${l.nonPlayPct}% · 공과 평균 거리 ${l.avgDistBall}m · 내 기록 ${JSON.stringify(l.myStats)} · 막힘 ${l.stalls}`),'');
   md.push('## 반복해서 뜬 창 (횟수)',...top(R.modals,15).map(([k,v])=>`- ${v}× ${k}`),'');
   md.push('## 화면 방문 (횟수)',...top(R.screens,20).map(([k,v])=>`- ${v}× ${k}`),'');
   md.push('## 버튼 → 실제 행선지',...top(R.pairs,60).map(([k,v])=>`- ${k} (${v})`),'');

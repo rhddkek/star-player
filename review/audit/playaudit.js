@@ -81,7 +81,7 @@ let shotN=0, liveShots=0;
       if((Date.now()-M0)>10*60000){ R.notes.push(`실경기가 10분 넘게 안 끝나 강제 종료(${kind}) — 봇 또는 게임 막힘, 마지막 상태 ${JSON.stringify({st:st.st,paused:st.paused,ov:st.ov,min:Math.round(st.min||0)})}`); await pg.screenshot({path:path.join(OUT,'shots','live_stuck.png')}).catch(()=>{}); await ev(()=>{ try{ skipRest(); }catch(e){} }); await sleep(800); break; }
       rec.ticks++; rec.last=st; if(Date.now()-lastShot>15000&&liveShots<10){ lastShot=Date.now(); liveShots++; await pg.screenshot({path:path.join(OUT,'shots',`live_${String(liveShots).padStart(2,'0')}_${Math.round(st.min||0)}분.png`)}).catch(()=>{}); }
       // 경기 중 뜨는 창(하프타임·라인업·선택 등): 컨트롤 버튼이 아닌 버튼만 처리
-      if(st.paused||st.ov){ await keyset(new Set()); const bs=await btns(); const ctl=/^(🔊|🔇|메뉴)$|달리기|스루|패스|슛|개인기|질풍|압박|침투|지연|협력|태클/; const cand=bs.filter(x=>!x.dis&&!ctl.test(x.t)&&!DANGER.test(x.t)); const p=find(cand,/킥오프|후반 시작|준비 완료|완료|계속|재개|시작|건너뛰기|확인|닫기|›|▶/)||cand.find(x=>/primary/.test(x.cls))||(rec.stalls>3?cand[0]:null); if(p){ await tap(p,'경기 중 창'); } else { rec.stalls++; await sleep(300); } if(!R.firstKick&&/킥오프/.test(p&&p.t||'')) R.firstKick={taps:R.taps,min:+elapsedMin().toFixed(2)}; continue; }
+      if(st.paused||st.ov){ await keyset(new Set()); const bs=await btns(); const ctl=/^(🔊|🔇|메뉴)$|달리기|스루|패스|슛|개인기|질풍|압박|침투|지연|협력|태클/; const cand=bs.filter(x=>!x.dis&&!ctl.test(x.t)&&!DANGER.test(x.t)); const p=find(cand,/^킥오프/)||find(cand,/후반 시작|준비 완료|계속|재개|건너뛰기|확인|닫기/,/다음부터/)||find(cand,/›|▶/,/다음부터/)||cand.find(x=>/primary/.test(x.cls))||(rec.stalls>3?cand[0]:null); if(p){ await tap(p,'경기 중 창'); } else { rec.stalls++; await sleep(300); } if(!R.firstKick&&/킥오프/.test(p&&p.t||'')) R.firstKick={taps:R.taps,min:+elapsedMin().toFixed(2)}; continue; }
       if(st.rep){ rec.nonPlayT++; if(rec.ticks%25===0){ await pg.keyboard.press('Escape'); rec.replaySkips++; } await sleep(80); continue; }
       if(st.st!=='play'){ rec.nonPlayT++; await keyset(new Set()); if(st.taker&&Date.now()-lastAct>900){ await pg.keyboard.press('z'); lastAct=Date.now(); } await sleep(80); continue; }
       rec[st.own==='me'?'meT':st.own==='mate'?'mateT':st.own==='opp'?'oppT':'looseT']++; const dB=Math.hypot(st.bx-st.ux,st.by-st.uy); rec.dSum+=dB; rec.popups=Math.max(rec.popups,st.pop);
@@ -108,27 +108,31 @@ let shotN=0, liveShots=0;
     if(sig===lastSig) stuckN++; else { stuckN=0; lastSig=sig; } if(stuckN>=8){ R.stuck.push({sig,btns:bs.slice(0,8).map(x=>x.t||x.id)}); stuckN=0; if(R.stuck.filter(x=>x.sig===sig).length>=6){ R.notes.push(`같은 화면에서 6번 막혀 중단: ${sig}`); ABORT=true; return; } const x=find(bs,/닫기|×|홈/)||bs.find(x=>/ab-x|mt-x|pm-x/.test(x.cls+x.id)); if(x) await tap(x,'막힘 탈출'); else await pg.keyboard.press('Escape'); return; }
     // 경기 수 측정
     if(g&&!g.err){ const h=g.hist; if(h!==lastMatches){ for(let i=lastMatches;i<h;i++) R.tapsAtMatch.push(R.taps); lastMatches=h; } }
-    if(L.scr.includes('screen-match')){ const isPre=bs.some(x=>/킥오프|건너뛰기|상대 전술|내 역할|준비 완료/.test(x.t)); if(isPre){ const p=find(bs,/킥오프|준비 완료|건너뛰기|›/); if(p){ if(/킥오프/.test(p.t)&&!R.firstKick) R.firstKick={taps:R.taps+1,min:+elapsedMin().toFixed(2)}; await tap(p,'경기 전'); } if(/킥오프/.test(p&&p.t||'')){ const kind=(g&&g.ev&&g.ev.label)||'경기'; await playLive(kind); liveLeft--; } return; }
+    if(L.scr.includes('screen-match')){ const isPre=bs.some(x=>/킥오프|건너뛰기|상대 전술|내 역할|준비 완료/.test(x.t)); if(isPre){ const p=find(bs,/^킥오프/)||find(bs,/준비 완료|건너뛰기/,/다음부터/)||find(bs,/›/,/다음부터/); if(p){ if(/킥오프/.test(p.t)&&!R.firstKick) R.firstKick={taps:R.taps+1,min:+elapsedMin().toFixed(2)}; await tap(p,'경기 전'); } if(/킥오프/.test(p&&p.t||'')){ const kind=(g&&g.ev&&g.ev.label)||'경기'; await playLive(kind); liveLeft--; } return; }
       await playLive((g&&g.ev&&g.ev.label)||'경기'); return; }
     if(L.modal){ // 창
       const bigQ=bs.some(x=>/직접 뛰기|직접/.test(x.t))&&bs.some(x=>/자동/.test(x.t));
       let p=null; if(bigQ) p=live()?find(bs,/직접/):find(bs,/자동 진행|자동/);
-      p=p||find(bs,/재계약|수락|합류|시즌 결산|이적시장|계속|다음|확인|좋아|완료|시작|받기|5경기 더|▶|›/,/직접 뛰기/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||find(bs,/닫기|홈으로/)||bs.find(x=>/ab-x|mt-x|-x$/.test(x.cls+' '+x.id));
+      p=p||find(bs,/재계약|서명|계약하기|수락|합류|시즌 결산|이적시장|계속|다음|확인|좋아|완료|시작|받기|5경기 더|▶|›/,/직접 뛰기/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||find(bs,/닫기|홈으로/)||bs.find(x=>/ab-x|mt-x|-x$/.test(x.cls+' '+x.id));
       if(!p){ const ch=bs.filter(x=>!DANGER.test(x.t)&&x.t); if(ch.length) p=ch[Math.floor(Math.random()*ch.length)]; } /* 선택지 창(기자회견 등): 아무거나 고름 */
       if(p) await tap(p,p&&/primary|›|▶|계속|확인/.test(p.cls+p.t)?'창':'창 선택지'); else await pg.keyboard.press('Escape'); return; }
     if(L.scr.includes('screen-title')){ const p=bs.find(x=>/새 커리어|커리어 시작/.test(x.t))||find(bs,/시작/); if(p) await tap(p,'타이틀'); return; }
     if(L.scr.includes('screen-hub')){
       if(detourLeft>0){ detourLeft--; const p=find(bs,/추천 배분|적용|올리기|확정/); if(p){ await tap(p,'성장'); return; } }
-      const home=bs.find(x=>x.tab==='home'); if(L.tab!=='home'&&home&&detourLeft<=0){ await tap(home,'홈으로'); return; }
+      const home=bs.find(x=>x.tab==='home'); if(L.tab!=='home'&&home&&detourLeft<=0&&!(g&&g.endDone&&g.offers>0)){ await tap(home,'홈으로'); return; }
       const es=bs.find(x=>x.id==='btn-endseason'); if(es){ await tap(es,'시즌 종료'); return; }
-      const off=find(bs,/계약 제안|제안 검토|재계약/); if(off&&g&&g.endDone){ await tap(off,'계약'); return; }
+      if(g&&g.endDone&&g.offers>0){ // 시즌 끝 계약: 이적 시장에서 조건 검토 → 서명
+        if(/이적/.test(L.head)){ const p=find(bs,/조건 검토|재계약|서명|계약|수락/); if(p){ await tap(p,'계약'); return; } }
+        const sub=bs.find(x=>/^이적/.test(x.t)&&!x.tab); if(sub){ await tap(sub,'계약'); return; }
+        const ct=bs.find(x=>x.tab==='career'); if(ct&&L.tab!=='career'){ await tap(ct,'계약'); return; } }
       // 가끔 '지금 할 일' 따라가기 (능력치·주간 준비·재활)
       const na=find(bs,/능력치 올리기|재활 선택/); if(na&&Math.random()<0.5){ detourLeft=3; await tap(na,'할 일'); return; }
       if(g&&g.ev&&live()&&(g.ev.big||R.live.length===0)){ const want=g.ev.big?'chance':'play'; const mb=bs.find(x=>x.mode===want); if(mb&&!/on|sel|act/.test(mb.cls)) { await tap(mb,'모드'); return; } const go=bs.find(x=>x.id==='btn-go'); if(go){ await tap(go,'직접 뛰기'); return; } }
       const a5=bs.find(x=>x.id==='btn-auto5'); if(a5){ await tap(a5,'5경기'); return; }
       const ab=bs.find(x=>x.mode==='batch'); if(ab&&!/on|sel|act/.test(ab.cls)){ await tap(ab,'모드'); return; }
       const go=bs.find(x=>x.id==='btn-go'||x.id==='btn-auto'); if(go){ await tap(go,'진행'); return; }
-      const p=find(bs,/계약|이적시장|›|▶/); if(p){ await tap(p,'홈 기타'); return; }
+      if(!R._noGo){ R._noGo=1; R.notes.push(`홈에 경기 진행 버튼이 없음: ${sig} · 보이던 버튼 ${bs.slice(0,10).map(x=>x.t||x.id).join(' / ')}`); await pg.screenshot({path:path.join(OUT,'shots','home_no_go.png')}).catch(()=>{}); }
+      const p=find(bs,/계약|이적|시즌|결산|합류/)||find(bs,/▶/); if(p){ await tap(p,'홈 기타'); return; }
       R.stuck.push({sig,btns:bs.slice(0,10).map(x=>x.t||x.id)}); await pg.keyboard.press('Escape'); return; }
     // 그 밖의 화면 (컷신·결과·시상식·프롤로그)
     const p=find(bs,/res-next|다음 경기|시즌 결산|합류|이적시장|계속|다음|확인|건너뛰기|시작|›|▶/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||bs[bs.length-1];

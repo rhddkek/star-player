@@ -52,7 +52,7 @@ const sigOf=L=>`${L.scr}${L.modal?' {'+L.modal+'}':''}${L.head?' «'+L.head+'»'
 let shotN=0, liveShots=0;
 
 (async()=>{
-  const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  const b=await chromium.launch({args:['--enable-precise-memory-info']}); const ctx=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   await ctx.addInitScript(INIT); const pg=await ctx.newPage();
   pg.on('pageerror',e=>R.errors.push(e.message.slice(0,300))); pg.on('console',m=>{ if(m.type()==='error'&&!/net::|Failed to load resource/.test(m.text())) R.consoleErr.push(m.text().slice(0,200)); });
   const tLoad=Date.now(); await pg.goto(FILE); await pg.waitForTimeout(600); R.loadMs=Date.now()-tLoad;
@@ -144,13 +144,15 @@ let shotN=0, liveShots=0;
   async function seasonSnap(tag){ const s=await ev(()=>{ try{ const my=(S.history||[]).filter(m=>m.season===S.season&&!m.injured); const gs={lg:0,cup:0,nat:0}; my.forEach(m=>{ gs[m.type==='nat'?'nat':(m.type==='league'||!m.type)?'lg':'cup']+=m.goals||0; }); const T=standings(divOf(S.clubId).id); return {season:S.season,club:CLUBS[S.clubId].name,div:divOf(S.clubId).id,rank:T.findIndex(x=>x.c===S.clubId)+1,of:T.length,ovr:ovr(),age:S.player.age,money:S.player.money,trust:S.trust,apps:my.filter(m=>!m.dnp).length,dnp:my.filter(m=>m.dnp).length,goals:gs,assists:my.reduce((a,m)=>a+(m.assists||0),0),avgRt:+(my.filter(m=>m.rating).reduce((a,m)=>a+m.rating,0)/Math.max(1,my.filter(m=>m.rating).length)).toFixed(2),pstatsG:(S.pstats&&S.pstats.me&&S.pstats.me.g)||0}; }catch(e){ return {err:e.message}; } }); s.tag=tag; s.taps=R.taps; s.min=+elapsedMin().toFixed(1); R.seasons.push(s); }
 
   // ---------- 진행 ----------
-  let cur=null, guard=0;
+  let cur=null, guard=0; try{
   while(guard++<4000&&elapsedMin()<MAXMIN&&!ABORT){ const g=await G(); if(g&&!g.err){ if(cur===null) cur=g.season; if(g.season!==cur){ await seasonSnap('시즌 끝'); cur=g.season; if(R.seasons.length>=SEASONS) break; } } await step(); }
   if(LATE&&elapsedMin()<MAXMIN&&!ABORT){ // 후반 커리어: 내부로 빨리 감아 시즌 11 끝 → 시즌 12(월드컵 해)를 UI로
     R.notes.push('후반 커리어: 시즌 11까지 내부 빨리 감기 뒤 시즌 12를 화면으로 진행');
-    await ev(()=>{ for(let k=0;k<30&&S.season<12;k++){ let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } endSeason(); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); if(!(S.offers&&S.offers.length)) endSeasonFinish([]); const o=(S.offers||[]).find(x=>x.renew)||(S.offers||[])[0]; if(o) acceptOffer(o); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); } S.player.rep=Math.max(S.player.rep,3000); tab='home'; show('screen-hub'); renderHub(); });
+    for(let k=0;k<30;k++){ const done=await ev(()=>{ if(S.season>=12) return true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } if(S.endDone!==S.season) endSeason(); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); if(!(S.offers&&S.offers.length)) endSeasonFinish([]); const o=(S.offers||[]).find(x=>x.renew)||(S.offers||[])[0]; if(o) acceptOffer(o); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); return S.season>=12; }); const hp=await ev(()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):-1).catch(()=>-1); R.notes.push(`빨리 감기 시즌 ${k+1}: 힙 ${hp}MB`); await sleep(400); if(done) break; }
+    await ev(()=>{ S.player.rep=Math.max(S.player.rep,3000); tab='home'; show('screen-hub'); renderHub(); });
     cur=12; liveLeft=Math.max(liveLeft,1); let gg=0; while(gg++<1500&&elapsedMin()<MAXMIN+15&&!ABORT){ const g=await G(); if(g&&!g.err&&g.season!==cur){ await seasonSnap('시즌 12 끝'); break; } await step(); } }
   await seasonSnap('마지막');
+  }catch(e){ R.crash=e.message.split('\n')[0]; R.notes.push('진행 중 중단: '+R.crash+' · 마지막 화면 흐름은 아래 참고'); try{ await pg.screenshot({path:path.join(OUT,'shots','crash.png')}); }catch(_){} }
 
   // ---------- 보고서 ----------
   const tam=R.tapsAtMatch; const perMatch=tam.length>1?+((tam[tam.length-1]-tam[0])/(tam.length-1)).toFixed(2):null;

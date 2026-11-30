@@ -113,7 +113,8 @@ let shotN=0, liveShots=0;
       const bigQ=bs.some(x=>/직접 뛰기|직접/.test(x.t))&&bs.some(x=>/자동/.test(x.t));
       let p=null; if(bigQ) p=live()?find(bs,/직접/):find(bs,/자동 진행|자동/);
       p=p||find(bs,/재계약|수락|합류|시즌 결산|이적시장|계속|다음|확인|좋아|완료|시작|받기|5경기 더|▶|›/,/직접 뛰기/)||bs.find(x=>/primary/.test(x.cls)&&!DANGER.test(x.t))||find(bs,/닫기|홈으로/)||bs.find(x=>/ab-x|mt-x|-x$/.test(x.cls+' '+x.id));
-      if(p) await tap(p,'창'); else await pg.keyboard.press('Escape'); return; }
+      if(!p){ const ch=bs.filter(x=>!DANGER.test(x.t)&&x.t); if(ch.length) p=ch[Math.floor(Math.random()*ch.length)]; } /* 선택지 창(기자회견 등): 아무거나 고름 */
+      if(p) await tap(p,p&&/primary|›|▶|계속|확인/.test(p.cls+p.t)?'창':'창 선택지'); else await pg.keyboard.press('Escape'); return; }
     if(L.scr.includes('screen-title')){ const p=bs.find(x=>/새 커리어|커리어 시작/.test(x.t))||find(bs,/시작/); if(p) await tap(p,'타이틀'); return; }
     if(L.scr.includes('screen-hub')){
       if(detourLeft>0){ detourLeft--; const p=find(bs,/추천 배분|적용|올리기|확정/); if(p){ await tap(p,'성장'); return; } }

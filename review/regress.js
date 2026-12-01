@@ -1300,6 +1300,23 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['mktD','srvD'].includes(k)||v===true)&&eT.length===0;
     ok('v171e 시즌 결산 목표 4줄 한 화면 · 시즌 중 시장 경고 제안에서 버튼 안 겹침·44px · A매치 상대 이름 나라별 · 찬스판 점유율 표본 보정', okAll, JSON.stringify({...R,eT:eT.slice(0,2)}));
     await cT.close(); }
+  // v171f: 2부 활약 뒤 국내 상위 리그 제안 = 강등권(전력 하위 3) 아님 · 추천이 강등권 구단을 고르지 않음 · 시장 표 '팀 전력' 줄 · 홈 추천 배분 한 번에 · 골 ≤ 슈팅
+  { const cU=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pu=await cU.newPage(); const eU=[]; pu.on('pageerror',e=>eU.push(e.message));
+    await pu.goto(FILE); await pu.waitForTimeout(500); await pu.tap('#go-create'); await pu.waitForTimeout(300); await pu.tap('#btn-new'); await pu.waitForTimeout(400);
+    const R=await pu.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=12; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      const d2=Object.keys(S.divs).find(k=>k==='kr-2')||Object.keys(S.divs).find(k=>/-2$/.test(k)); const co=d2.split('-')[0]; if(divOf(S.clubId).id!==d2){ const c=S.divs[d2].clubs[0]; S.clubId=c; } Object.keys(S.player.stats).forEach(k=>S.player.stats[k]+=10); /* 시즌 1 활약 뒤 OVR 54 안팎 */
+      const sv=JSON.stringify(S); let bad=0, ups=0, recBad=0, n=0;
+      for(let k=0;k<6;k++){ S=JSON.parse(sv); S.history=(S.history||[]).filter(m=>m.season!==S.season); for(let i=0;i<30;i++) S.history.push({season:S.season,round:i+1,type:'league',goals:1,assists:0,rating:7.3,bench:false,club:S.clubId}); S.pstats=S.pstats||{}; S.pstats.me={g:20,a:4,club:S.clubId};
+        let O=[]; try{ O=makeOffers(); }catch(e){ o.err=e.message; } n++; const up=O.filter(x=>x.dom==='up'); ups+=up.length; bad+=up.filter(x=>strBottom(CLUBS[x.clubId])).length; const rk=offRank(O,true); if(rk.best>=0&&strBottom(CLUBS[O[rk.best].clubId])&&O.some(x=>!strBottom(CLUBS[x.clubId]))) recBad++; }
+      o.up=ups>0; o.rec=recBad===0; o.upD=[n,ups,bad,recBad]; /* 1부 구단 중 역할을 주는 곳이 강등권뿐이면 제안은 남기되 추천하지 않고 표에 '강등권' */
+      // 시장 표에 팀 전력 줄
+      { S=JSON.parse(sv); S.history=(S.history||[]).filter(m=>m.season!==S.season); for(let i=0;i<30;i++) S.history.push({season:S.season,round:i+1,type:'league',goals:1,assists:0,rating:7.3,bench:false,club:S.clubId}); S.pstats=S.pstats||{}; S.pstats.me={g:20,a:4,club:S.clubId}; S.offers=makeOffers(); S.offersFor='end'; show('screen-hub'); tab='transfer'; renderHub(); await w(200); clr(); o.row=[...document.querySelectorAll('.ofx-c.lab')].some(x=>/팀 전력/.test(x.textContent))&&/\d+\/\d+위/.test(document.querySelector('.ofx').textContent); const upO=S.offers.find(x=>x.dom==='up'); if(upO&&strBottom(CLUBS[upO.clubId])){ offerGrid.all=true; renderHub(); await w(100); clr(); const col=[...document.querySelectorAll('.ofx-c[data-pick]')].filter(x=>x.dataset.pick==String(S.offers.indexOf(upO))); o.tag=col.some(x=>/강등권/.test(x.textContent)); offerGrid.all=false; } }
+      // 홈 추천 배분 한 번에
+      { S=JSON.parse(sv); S.player.points=12; const o0=ovr(); show('screen-hub'); tab='home'; renderHub(); await w(150); clr(); const it=[...document.querySelectorAll('#tab-home button')].find(x=>/추천대로 올리기/.test(x.textContent)); if(it){ it.click(); await w(100); } o.alloc=!!it&&S.player.points<12&&tab==='home'; o.allocD=[!!it,S.player.points,o0,ovr()]; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['upD','allocD','err'].includes(k)||v===true)&&eU.length===0;
+    ok('v171f 2부 활약 뒤 국내 상위 리그 제안 유지 · 강등권 구단이면 표에 강등권·추천 안 함 · 시장 표 팀 전력 줄 · 홈에서 추천 배분 한 번에', okAll, JSON.stringify({...R,eU:eU.slice(0,2)}));
+    await cU.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

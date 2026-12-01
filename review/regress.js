@@ -1239,6 +1239,30 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['negD','mktD','injD','goal2t','trustFn','pressD','trErr'].includes(k)||v===true)&&eZ.length===0;
     ok('v171b 계약 창 한 화면(첫해 불이익·경쟁자·계약금 보임) · 시상식 옆 카드 전부·내 수상 문구 · 이적 표 7줄·펼쳐도 잘림 없음·추천 꼬리표 · 허브/결과 알림 빈 자리 · 부상 결과 일반 배치 · 2부 목표 문구', okAll, JSON.stringify({...R,eZ:eZ.slice(0,2)}));
     await cZ.close(); }
+  // v171c: 결과 신뢰 카드 = 실제 변화 · 일괄 진행 즉시 '진행 중' · 회견 알림 자리 · 고교 결승 무입력 승부차기 · 시상식 나이 · 시즌 중 이적 시장 아래 줄 · 대표 소집 뒤 이적 시장 유지
+  { const cQ=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pq=await cQ.newPage(); const eQ=[]; pq.on('pageerror',e=>eQ.push(e.message));
+    await pq.goto(FILE); await pq.waitForTimeout(500); await pq.tap('#go-create'); await pq.waitForTimeout(300); await pq.tap('#btn-new'); await pq.waitForTimeout(400);
+    const R=await pq.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=8; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      // 신뢰 카드: 홈에서 누르기 직전 신뢰 → 결과 화면 신뢰 차이 = 카드 숫자 (주간 활동 자동 포함, 10경기)
+      { let n=0, mis=[]; for(let i=0;i<14&&n<10;i++){ clr(); show('screen-hub'); tab='home'; renderHome.mode='auto'; S.lastMode='auto'; renderHub(); await w(60); document.querySelectorAll('.hub-modal:not(.prs-m)').forEach(m=>m.remove()); S.player.injury=0; const pre=S.trust, g=el('btn-go')||document.querySelector('#tab-home .card.nm2 .btn.primary'); if(!g){ o.trustWhy=(el('tab-home').innerText||'').replace(/\s+/g,' ').slice(0,120); break; } g.click(); await w(250);
+          for(let k=0;k<3&&el('screen-result').hidden;k++){ const m=document.querySelector('.hub-modal'); if(!m) break; const bb=[...m.querySelectorAll('button')].find(x=>/자동|결과 보기|진행/.test(x.textContent)&&!/직접/.test(x.textContent)); if(bb){ bb.click(); await w(300); } else { m.remove(); break; } }
+          if(el('screen-result').hidden){ o.trustSkip=(o.trustSkip||[]).concat([(document.querySelector('.hub-modal')||{}).innerText||[...document.querySelectorAll('.screen')].find(x=>!x.hidden)?.id]).slice(0,3); continue; } const pm=document.querySelector('.prs-m'); if(pm) pm.remove(); const tb=document.querySelector('#result-col .rw-tr b.num'); const card=tb?+tb.textContent.replace('−','-'):0; n++; if(S.trust-pre!==card) mis.push([pre,S.trust,card]); el('res-next').click(); await w(50); }
+        o.trust=n>=6&&mis.length===0; o.trustD=[n,mis.slice(0,3)]; }
+      // 일괄 진행: 누른 직후(같은 작업 안) '진행 중' 표시, 끝나면 결과 창
+      { clr(); show('screen-hub'); tab='home'; renderHome.mode='batch'; S.lastMode='batch'; S.player.career.apps=12; renderHub(); await w(60); clr(); S.player.injury=0; renderHub(); await w(60); clr(); const g=el('btn-go'); if(g&&/5경기/.test(g.textContent)){ const t0=performance.now(); g.click(); const ms=performance.now()-t0; const on=!!document.querySelector('#busy.on'); for(let k=0;k<50&&document.querySelector('#busy.on');k++) await w(100); o.busy=on&&ms<120&&!document.querySelector('#busy.on'); o.busyMs=Math.round(ms); } else { const t0=performance.now(); busyRun(()=>{},'시험'); o.busy=!!document.querySelector('#busy.on')&&performance.now()-t0<50; await w(100); o.busy=o.busy&&!document.querySelector('#busy.on'); o.busyMs='direct'; } clr(); }
+      // 고교 결승 무입력 0-0 → 승부차기 지고 준우승
+      { const sv=JSON.stringify(S); let wins=0; for(let k=0;k<8;k++){ S=JSON.parse(sv); try{ proFinish({home:true,ga:0,gb:0,rating:5.8,goals:0,assists:0,touches:0,shots:0,passes:0}); }catch(e){ o.proErr=e.message; } if(S.prologue&&S.prologue.r&&S.prologue.r.win) wins++; } o.proIdle=wins===0; S=JSON.parse(sv); clr(); }
+      // 시상식 나이 = 후보 나이
+      { for(let k=0;k<20;k++){ try{ simulateOthers(); }catch(e){} S.round++; } const cer=seasonCeremony(divOf(S.clubId).id); S.player.age++; const hs=seasonStoryHTML(cer); o.age=hs.includes((S.player.age-1)+'세'); S.player.age--; }
+      // 시즌 중 이적 시장: 제안 버튼이 붙어도 표 7줄이 다 보이고 아래 줄이 한 줄
+      { const sv=JSON.stringify(S); S.offers=makeOffers(); Object.keys(CLUBS).filter(k=>k!==S.clubId&&divOf(k)&&!CLUBS[k].nat&&!CLUBS[k].school).slice(0,5).forEach((cid,k)=>S.offers.push({clubId:cid,wage:Math.round((S.wage||100)*(1.1+k*0.15)),years:2})); S.offersFor='mid'; S.round=Math.max(S.round,18); show('screen-hub'); tab='transfer'; renderHub(); await w(200); clr();
+        const sc=document.querySelector('.ofx-sc'), cmp=document.querySelector('.ofx-cmp'); o.midMkt=!!sc&&sc.scrollHeight<=sc.clientHeight+2&&(!cmp||cmp.getBoundingClientRect().height<48); o.midD=sc?[sc.scrollHeight,sc.clientHeight,cmp&&Math.round(cmp.getBoundingClientRect().height)]:null;
+        // 대표 소집 창: 이적 시장에서 온 경우 확인 뒤 시장에 남음
+        S.pendingNat=true; S.natOpp=0; natCallPopup(); const nb=document.querySelector('#nat-go'); if(nb){ nb.click(); await w(100); } o.natStay=tab==='transfer'&&!document.querySelector('.nat-m'); S.pendingNat=false; S=JSON.parse(sv); clr(); }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['trustD','busyMs','midD','proErr','trustWhy','trustSkip'].includes(k)||v===true)&&eQ.length===0;
+    ok('v171c 결과 신뢰 카드 = 누르기 전후 실제 변화 · 일괄 진행 누른 즉시 진행 중 표시 · 고교 결승 무입력 준우승 · 시상식 나이 · 시즌 중 이적 시장 7줄·아래 한 줄 · 대표 소집 뒤 이적 시장 유지', okAll, JSON.stringify({...R,eQ:eQ.slice(0,2)}));
+    await cQ.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

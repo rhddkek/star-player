@@ -647,8 +647,8 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   { const cL=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pL=await cL.newPage(); const eL=[]; pL.on('pageerror',e=>eL.push(e.message)); await pL.goto(FILE); await pL.click('#go-create'); await pL.waitForTimeout(300);
     const cr=await pL.evaluate(()=>{ const r=el('btn-new').getBoundingClientRect(); return {b:Math.round(r.bottom),h:innerHeight}; }); await pL.click('#btn-new'); await pL.waitForTimeout(400);
     const L=await pL.evaluate(async()=>{ document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); proSkipAll(1); S.tutSeen=true; S.compIntro=false; goKey('home'); await new Promise(r=>setTimeout(r,200)); if(!document.querySelector('.hub-modal')) document.body.append(h('<div class="hub-modal"><div class="card">시험 창</div></div>')); window.__lastPtr=performance.now(); toast('가로 알림 테스트'); const t=el('toast'); const tr=t.getBoundingClientRect();
-      goKey('career:record'); await new Promise(r=>setTimeout(r,300)); const labs=[...document.querySelectorAll('.fl-tabs button')].map(x=>x.textContent.trim()); return {tland:t.classList.contains('tland'),top:Math.round(tr.top),labs}; });
-    ok('v95 가로: 커리어 시작 버튼 화면 안 · 알림은 위쪽 · 기록 옆 탭 이름에 숫자만 있는 탭 없음', cr.b<=cr.h&&L.tland&&L.top<60&&!L.labs.some(x=>/^\d+$/.test(x))&&eL.length===0, JSON.stringify({cr,...L,eL:eL.slice(0,2)}));
+      const mc=[...document.querySelectorAll('.hub-modal')].pop(); const cr=mc&&([...mc.children].find(x=>x.getBoundingClientRect().height>40)||mc.firstElementChild).getBoundingClientRect(); const ov=!!cr&&!(tr.bottom<=cr.top+1||tr.top>=cr.bottom-1); goKey('career:record'); await new Promise(r=>setTimeout(r,300)); const labs=[...document.querySelectorAll('.fl-tabs button')].map(x=>x.textContent.trim()); return {tland:t.classList.contains('tland'),top:Math.round(tr.top),ov,labs}; });
+    ok('v95 가로: 커리어 시작 버튼 화면 안 · 창이 열려 있으면 알림은 창과 겹치지 않게(v170) · 기록 옆 탭 이름에 숫자만 있는 탭 없음', cr.b<=cr.h&&L.tland&&!L.ov&&!L.labs.some(x=>/^\d+$/.test(x))&&eL.length===0, JSON.stringify({cr,...L,eL:eL.slice(0,2)}));
     await cL.close(); }
   // v96: 제안 현실성 · 선발 보장 12경기 · 평점 상한 · 중계 구간 내 선수 AI · 응원가 · 이달의 선수 · 내 응원가 · 시작 화면
   { const v=await pg.evaluate(()=>{ const sv=JSON.stringify(S); const oT=toast, oR=renderHub, oM=M; toast=()=>{}; renderHub=()=>{}; const r={}; const oRn=Math.random;
@@ -723,7 +723,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await ps.goto(FILE); await ps.waitForTimeout(500); await ps.tap('#go-create'); await ps.waitForTimeout(300); await ps.tap('#btn-new'); await ps.waitForTimeout(400);
     await ps.evaluate(()=>{ proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); }); await ps.waitForTimeout(800); await ps.evaluate(()=>{ const g=el('lu-go'); if(g) g.click(); }); await ps.waitForTimeout(2500);
     const R=await ps.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); M.freeze=0; const u=M.user; u.x=W/2; u.y=60; setOwner(u); await w(400); const se=el('sit'); const o={in:!!se.closest('.score'),txt:se.textContent,w:Math.round(se.getBoundingClientRect().width)}; const sc=document.querySelector('#screen-match .score').getBoundingClientRect(); o.top=Math.round(se.getBoundingClientRect().top-sc.top); o.h=Math.round(sc.height);
-      S.player.career.apps=10; const h1=actHint(); S.player.career.apps=0; const h0=actHint(); o.h1=h1&&h1.t; o.h0=h0&&h0.t; return o; });
+      M.freeze=1; setOwner(u); S.player.career.apps=10; const h1=actHint(); S.player.career.apps=0; const h0=actHint(); /* v170: 400ms 사이 공을 뺏기면 수비 안내가 나와 흔들리던 것 — 공을 다시 쥐여 주고 확인 */ o.h1=h1&&h1.t; o.h0=h0&&h0.t; return o; });
     ok('v136 상황 띠가 점수판 안(한 단어) · 공 잡았을 때 긴 안내는 첫 3경기만 단어로', R.in&&R.txt.length<=6&&R.w>=60&&R.top>=0&&R.top<R.h&&!R.h1&&/패스 · 스루 · 돌파/.test(R.h0||'')&&eS.length===0, JSON.stringify({...R,eS:eS.slice(0,2)}));
     await cS.close(); }
   // v137: 경기 템포 75% · 수비 대형 좁히기 · 몸싸움 휘청 · 카메라 뒤로
@@ -1139,6 +1139,30 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okAll=Object.entries(R).every(([k,v])=>['touchBad','simEq','simGap','pNear','pFar','popKinds'].includes(k)||v===true);
     ok('v169 상대 슛 결과 모델 · 띄운 슛 · 자동 경기 골 2.6~2.9 · 첫 3경기 홈 · 커리어 목표 · 알림 대기 · 누르는 영역 44(6화면) · 큰 글씨 하나 · HUD 11px · 미니맵 왼쪽 위 · 고교 결승 상대 약화', okAll&&eX.length===0, JSON.stringify({R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v170: 재평가 반영 — 넘치는 홈 카드 접기 · 입단 카드 선발 진입선 = 입단 뒤 값 · 조사 · 국내 제안 · 알림 창 밖 · 결과 신뢰 합산
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={};
+      for(let k=0;k<40&&!(S&&S.player);k++) await w(100);
+      o.josa=josa('정우','과','와')==='정우와'&&josa('민혁','과','와')==='민혁과'&&josa('정우','이','가')==='정우가';
+      // 입단 카드 = 입단 직후
+      S.prologue={stage:'offers',r:{my:0,op:2,win:false,pk:false,rating:6.6,goals:0,assists:0},offers:proOffers({rating:6.6,goals:0,assists:0})}; const sv=JSON.stringify(S); const mis=[];
+      const nOff=S.prologue.offers.length; for(let i=0;i<nOff;i++){ S=JSON.parse(sv); showProOffers(); const ban=document.querySelectorAll('.pro-o .po-ban')[i].innerText.replace(/\s+/g,' '); const m=ban.match(/신뢰 (\d+) → 선발 (\d+)/); proJoin(i); document.querySelectorAll('.hub-modal').forEach(x=>x.remove()); if(m){ if(+m[1]!==S.trust||+m[2]!==trustThr().up) mis.push(ban+' / '+S.trust+'·'+trustThr().up); } else if(/바로 선발/.test(ban)&&!S.starter) mis.push(ban+' starter='+S.starter); }
+      o.offerCard=mis.length===0; o.offerMis=mis.slice(0,2);
+      // 홈 카드가 넘쳐도 진행 버튼은 카드 안 (국내 1부 벤치로 입단한 상태에서)
+      S=JSON.parse(sv); proJoin(Math.min(2,nOff-1)); document.querySelectorAll('.hub-modal').forEach(x=>x.remove());
+      S.tutSeen=true; S.compIntro=false; S.player.career.apps=5; tab='home'; show('screen-hub'); renderHub(); await w(60); document.querySelectorAll('.hub-modal').forEach(x=>x.remove()); const c=document.querySelector('#screen-hub .card.nm2'); const g=el('btn-go'); if(c&&g){ g.before(h('<div class="inj-why rust-why" style="height:90px">시험용 긴 경고 줄</div>')); nm2Fit(); await w(250); document.querySelectorAll('.hub-modal').forEach(x=>x.remove()); await w(30); const cr=c.getBoundingClientRect(), gr=g.getBoundingClientRect(); const hh=document.elementFromPoint(gr.x+gr.width/2,gr.y+gr.height/2); o.fit=gr.bottom<=Math.min(cr.bottom,innerHeight)+1&&gr.top>=cr.top&&!!hh&&(hh===g||g.contains(hh)); o.fitCls=c.className+' '+Math.round(gr.bottom)+'/'+Math.round(cr.bottom)+' '+(hh&&hh.className); } else o.fit=true;
+      // 국내 제안: 벤치 시즌이면 국내 선발 구단 하나
+      renderHub(); S.history=(S.history||[]).filter(m=>m.season!==S.season); for(let k=0;k<12;k++) S.history.push({season:S.season,round:k+1,type:'league',goals:0,assists:0,rating:6.1,bench:true,injured:false,dnp:false,club:S.clubId});
+      const off=makeOffers(); const mine=CLUBS[S.clubId]; o.dom=off.some(x=>x.dom==='start'&&CLUBS[x.clubId].country===mine.country&&x.clubId!==S.clubId);
+      // 알림: 창이 열린 채 누른 직후 알림은 창 카드와 겹치지 않음
+      const t=el('toast'); toast.q=[]; t.classList.remove('show'); const md=h('<div class="hub-modal"><div class="card" style="width:400px;margin:auto">시험 창<br>내용</div></div>'); document.body.append(md); await w(30); window.__lastPtr=performance.now(); toast('창 밖 알림'); const tr=t.getBoundingClientRect(), cr2=md.querySelector('.card').getBoundingClientRect(); o.toastOut=t.classList.contains('show')&&(tr.bottom<=cr2.top+1||tr.top>=cr2.bottom-1); md.remove();
+      // 화면이 바뀌면 알림을 지움
+      t.classList.add('show'); show('screen-result'); o.toastClr=!t.classList.contains('show'); show('screen-hub');
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['offerMis','fitCls'].includes(k)||v===true);
+    ok('v170 입단 카드 선발 진입선 = 입단 뒤 값 · 넘치는 홈 카드에서 진행 버튼 카드 안 · 조사(과/와 두 인자) · 벤치 시즌 국내 선발 제안 · 창 열린 채 알림은 창 밖 · 화면 바뀌면 알림 지움', okAll&&eX.length===0, JSON.stringify({R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

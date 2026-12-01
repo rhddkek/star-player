@@ -1282,6 +1282,24 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['idxD','batchLt','endMs','msT'].includes(k)||v===true)&&eR.length===0;
     ok('v171d 득점표 색인 캐시 = 전체 훑기 · 화면 일괄 진행 경기마다 나눔(300ms 안) · 시즌 마감 400ms 안 · 이정표 = 커리어 목표', okAll, JSON.stringify({...R,eR:eR.slice(0,2)}));
     await cR.close(); }
+  // v171e: 시즌 결산 4목표 한 화면 · 시즌 중 시장(경고 있는 제안) 버튼 안 가림·44px · A매치 상대 이름 나라별 · 찬스판 점유율 초반 '-'
+  { const cT=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pt=await cT.newPage(); const eT=[]; pt.on('pageerror',e=>eT.push(e.message));
+    await pt.goto(FILE); await pt.waitForTimeout(500); await pt.tap('#go-create'); await pt.waitForTimeout(300); await pt.tap('#btn-new'); await pt.waitForTimeout(400);
+    const R=await pt.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=12; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr(); const sv=JSON.stringify(S);
+      // 시장: 선발 낮은 제안을 고른 채 '구단에 제안'·제안 버튼이 서로 안 겹치고 44px
+      { S.offers=makeOffers(); Object.keys(CLUBS).filter(k=>k!==S.clubId&&divOf(k)&&!CLUBS[k].nat&&!CLUBS[k].school).slice(0,4).forEach((cid,k)=>S.offers.push({clubId:cid,wage:Math.round((S.wage||100)*(1.1+k*0.15)),years:2})); const big=Object.values(CLUBS).filter(c=>!c.nat&&divOf(c.id)&&compOvrOf(c)>=ovr()+12)[0]; if(big){ S.offers.push({clubId:big.id,wage:900,years:3}); offerGrid.sel=S.offers.length-1; } S.offersFor='mid'; S.round=Math.max(S.round,18); try{ winterWindow([]); }catch(e){}
+        show('screen-hub'); tab='transfer'; renderHub(); await w(200); clr(); const rv=document.querySelector('.ofx-rv #rv-open'), bs=[...document.querySelectorAll('.ofx-b .btn')]; const r1=rv&&rv.offsetParent?rv.getBoundingClientRect():null; const ov=r1?bs.some(b=>{ const q=b.getBoundingClientRect(); return q.left<r1.right-2&&q.right>r1.left+2&&q.top<r1.bottom&&q.bottom>r1.top; }):false; o.mkt=!ov&&bs.every(b=>b.getBoundingClientRect().height>=43.5)&&(!r1||r1.height>=43.5); o.mktD=[r1&&Math.round(r1.left),r1&&Math.round(r1.right),bs.map(b=>Math.round(b.getBoundingClientRect().left)+'/'+Math.round(b.getBoundingClientRect().height)).join(',')]; S=JSON.parse(sv); offerGrid.sel=null; clr(); }
+      // 결산: 목표 4줄이어도 버튼이 화면 안
+      { sgEnsure(); if(!S.sg.goals.some(g=>g.k==='st')) S.sg.goals.splice(2,0,{k:'st',t:'리그 선발',n:10}); S.seasonLog=[{season:0,club:S.clubId,div:divOf(S.clubId).id,apps:30,g:5,a:3,avg:6.5,rank:5,ovr:45}]; let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } clr(); show('screen-hub'); renderHub(); endSeason(); await w(300); for(let k=0;k<6&&!document.querySelector('.srv-bt');k++){ const sk=document.querySelector('#cer-skip'); if(sk){ sk.click(); await w(300); } const go=document.querySelector('#cer-go'); if(!document.querySelector('.srv-bt')&&go){ go.click(); await w(250); } }
+        const bt=document.querySelector('.srv-bt .btn.primary')||document.querySelector('.srv-bt .btn'); const q=bt&&bt.getBoundingClientRect(); o.srv=!!q&&q.bottom<=innerHeight+1&&(S.lastGoals&&S.lastGoals.res.length)===4; o.srvD=q?[Math.round(q.top),Math.round(q.bottom)]:null; S=JSON.parse(sv); clr(); show('screen-hub'); }
+      // A매치 상대 이름 나라별
+      o.natNm=CLUBS['nat-o3'].country==='sa'&&CLUBS['nat-o2'].country==='ir'&&CLUBS['nat-o5'].country==='fr'&&!/[a-z]/i.test(playerName('nat-o3',5));
+      // 찬스판 점유율: 표본이 적으면 50 근처
+      { M=null; startMatch(false); await w(300); M.tstats[0].poss=10; M.tstats[1].poss=0; const a=possPct(); M.tstats[0].poss=9000; M.tstats[1].poss=3000; const b2=possPct(); o.poss=a<55&&b2===75; cancelAnimationFrame(raf); M=null; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['mktD','srvD'].includes(k)||v===true)&&eT.length===0;
+    ok('v171e 시즌 결산 목표 4줄 한 화면 · 시즌 중 시장 경고 제안에서 버튼 안 겹침·44px · A매치 상대 이름 나라별 · 찬스판 점유율 표본 보정', okAll, JSON.stringify({...R,eT:eT.slice(0,2)}));
+    await cT.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

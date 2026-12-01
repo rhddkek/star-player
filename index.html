@@ -3430,6 +3430,9 @@ body.land-fit #screen-match .skrow button span{margin-top:0}
  .ofx-f:has(.ofx-b) .ofx-cmp{flex:none!important;margin-right:0!important}
  .ofx-f:has(.ofx-b) .ofx-b{min-width:0;flex:1 1 auto;justify-content:flex-end}
  .ofx-f:has(.ofx-b) .ofx-b .btn{padding-inline:12px!important}
+ .ofx-w:has(.ofx-f .ofx-b) .ofx-c:not(.hd){padding-top:1px!important;padding-bottom:1px!important;min-height:24px!important} /* v171d: 아래 버튼을 44px로 키운 만큼 표 줄 간격을 줄임 */
+ .ofx-f:has(.ofx-b) .ofx-cmp em{display:none!important} /* v171d: '벤치 길면 감각↓'은 표의 붉은 '선발 ~N%'로 — 아래 줄이 넘쳐 '구단에 제안'이 가려지던 것 */
+ .ofx-f .ofx-b .btn,.ofx-w>.ofx-no,.ofx-f .ofx-rv #rv-open{min-height:55px!important;padding-top:4px!important;padding-bottom:4px!important} /* v171d: 아래 줄 버튼 32~37 → 44px (허브 zoom 0.8 → CSS 55px) */
 }
 
 /* v171b: 진행 중 표시 */
@@ -3446,6 +3449,20 @@ body.land-fit #screen-match .skrow button span{margin-top:0}
 @keyframes ctxPopA{0%{transform:translateX(-50%) scale(1.35);background:#ffd25a;color:#1a1200}100%{transform:translateX(-50%) scale(1)}}
 @keyframes ctxPopB{0%{transform:translateX(-50%) scale(1.35);background:#ffd25a;color:#1a1200}100%{transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){ #screen-match .ctl .mainrow button .ctxt{animation:none!important} }
+
+/* v171d: 시즌 결산(가로) — 목표가 4줄이면 내용 468px가 화면 393px를 넘어 '이적시장으로' 버튼이 9px만 보이던 것. 목표를 두 칸으로, 숫자 카드·설명 줄을 줄여 한 화면 */
+@media (orientation:landscape) and (max-height:520px){
+ body .srv2 .srv-g{grid-template-columns:1fr 1fr!important;column-gap:14px!important;row-gap:0!important}
+ body .srv2 .srv-g>.row:first-child{grid-column:1/-1}
+ body .srv2 .srv-g .row{padding:1px 0!important;font-size:.82rem!important;min-width:0}
+ body .srv2 .srv-g .row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ body .srv2 .srv-big b{font-size:1.6rem!important}
+ body .srv2 .srv-big>div{padding:4px 8px 5px!important}
+ body .srv2 .srv-cmp{display:none!important}
+ body .srv2 .srv-h{margin-bottom:4px!important}
+ body .srv2 .srv-bt{margin-top:6px!important;padding-top:6px!important}
+ body .srv2 .srv-bt .btn{min-height:44px!important}
+}
 /* v169: 홈 다음 경기 카드 — VS 영역 위아래 빈칸을 줄여 모드 버튼·시작 버튼을 44px로 (허브 zoom 0.8 → CSS 55px). 세로 385px 미만 화면은 칸이 모자라 그대로 */
 @media (min-aspect-ratio:1/1) and (min-height:385px){
 body.land-fit #screen-hub .card.nm2 > .nm2-vs{min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:6px 0 2px!important;margin:0!important}
@@ -4092,7 +4109,7 @@ function aiAge(clubId,i){ { const c=CLUBS[clubId]; if(c&&!c.nat&&!c.school&&i>=0
 function clubStr(c){ return c.str; }
 function mySlot(){ const cp=S&&S.comp; if(cp&&cp.club===S.clubId&&cp.pid!=null&&cp.num!=null) return cp.num; return S.player.pos==='FW'?9:S.player.pos==='MF'?7:2; } /* v162: 내가 뛰면 빠지는 자리 = 경쟁자 자리 */
 const NAT_ME={id:'nat-kr',name:'대한민국',short:'KOR',c1:'#c8102e',c2:'#ffffff',str:70,country:'kr',nat:true,homeDiv:null};
-const NAT_OPPS=[['일본','JPN','#1a3a8f','#ffffff',70,'jp'],['호주','AUS','#f2c200','#0a5c3a',66,'en'],['이란','IRN','#ffffff','#239f40',68,'en'],['사우디','KSA','#0b7a3b','#ffffff',65,'en'],['브라질','BRA','#f2d400','#1f8f3f',92,'es'],['프랑스','FRA','#1f3a93','#ffffff',90,'es'],['독일','GER','#ffffff','#000000',88,'de'],['스페인','ESP','#c8102e','#f2c200',89,'es'],['잉글랜드','ENG','#ffffff','#1f3a93',87,'en'],['아르헨티나','ARG','#79c4ea','#ffffff',91,'es']];
+const NAT_OPPS=[['일본','JPN','#1a3a8f','#ffffff',70,'jp'],['호주','AUS','#f2c200','#0a5c3a',66,'en'],['이란','IRN','#ffffff','#239f40',68,'ir'],['사우디','KSA','#0b7a3b','#ffffff',65,'sa'],['브라질','BRA','#f2d400','#1f8f3f',92,'br'],['프랑스','FRA','#1f3a93','#ffffff',90,'fr'],['독일','GER','#ffffff','#000000',88,'de'],['스페인','ESP','#c8102e','#f2c200',89,'es'],['잉글랜드','ENG','#ffffff','#1f3a93',87,'en'],['아르헨티나','ARG','#79c4ea','#ffffff',91,'ar']];
 CLUBS[NAT_ME.id]=NAT_ME;
 NAT_OPPS.forEach((n,i)=>{ CLUBS['nat-o'+i]={id:'nat-o'+i,name:n[0],short:n[1],c1:n[2],c2:n[3],str:n[4],country:n[5],nat:true,homeDiv:null}; });
 const SPONSORS=[{rep:0,name:'없음',pct:0},{rep:150,name:'동네 에이전시',pct:0.1},{rep:800,name:'스포츠 에이전시',pct:0.2},{rep:2500,name:'글로벌 에이전시',pct:0.4},{rep:6000,name:'월드 에이전시',pct:0.75}];
@@ -4215,7 +4232,7 @@ function toast(msg,fromQ){ const t=document.getElementById('toast'); if(!t) retu
     const lowT=land&&(hubOn||resOn)&&!modal&&!resT; /* v132: 가로 화면에선 아래쪽 — 위쪽 탭을 가리지 않음 */ t.classList.toggle('tbot',lowT); t.classList.toggle('tland',land&&!!modal); t.classList.toggle('top',!!modal);
     let bt=''; if(!modal&&hub&&!hub.hidden&&tb){ const r=tb.getBoundingClientRect(); if(r.height>0&&r.top>innerHeight*0.6&&r.width>innerWidth*0.5) bt=Math.round(innerHeight-r.top+10)+'px'; }
     if(bt) t.style.setProperty('bottom',bt,'important'); else t.style.removeProperty('bottom');
-    if(lowT&&!bt){ t.style.removeProperty('left'); const sp=toastSpot(t); if(sp&&sp.alt){ t.style.setProperty('left',Math.round(sp.x)+'px','important'); t.style.setProperty('top',Math.round(sp.y)+'px','important'); t.style.setProperty('bottom','auto','important'); } else if(!resT){ t.style.removeProperty('top'); } } /* v171: 가로 허브 알림 — 기본 자리(왼쪽 아래)에 글자·버튼이 있으면 빈 자리로 (이적 시장 '예상 선발' 줄을 덮던 것) */
+    if(lowT&&!bt){ t.style.removeProperty('left'); let sp=toastSpot(t); if(sp&&sp.n>0&&t.getBoundingClientRect().width>300){ t.style.setProperty('max-width','300px','important'); const sp2=toastSpot(t); if(sp2&&sp2.n<sp.n) sp=sp2; else t.style.removeProperty('max-width'); } /* v171d: 긴 알림이 빈 자리를 못 찾으면 두 줄로 좁혀 다시 찾음 (머리줄을 덮던 것) */ if(sp&&sp.alt){ t.style.setProperty('left',Math.round(sp.x)+'px','important'); t.style.setProperty('top',Math.round(sp.y)+'px','important'); t.style.setProperty('bottom','auto','important'); } else if(!resT){ t.style.removeProperty('top'); } } /* v171: 가로 허브 알림 — 기본 자리(왼쪽 아래)에 글자·버튼이 있으면 빈 자리로 (이적 시장 '예상 선발' 줄을 덮던 것) */
     t.classList.remove('tmod'); if(modal){ const cd=[...modal.children].find(x=>x.getBoundingClientRect().height>40)||modal.firstElementChild; const cr=cd&&cd.getBoundingClientRect(); if(cr&&cr.height){ const below=innerHeight-cr.bottom, above=cr.top; const y=below>=36?cr.bottom+(below-32)/2:above>=36?(above-32)/2:null; if(y!=null){ t.style.setProperty('top',Math.round(y)+'px','important'); t.style.setProperty('bottom','auto','important'); t.classList.add('tmod'); } } } /* v170: 창이 열려 있으면 창 제목 대신 창 아래(또는 위) 빈 곳에 */ }catch(e){}
   t._scr=[...document.querySelectorAll('.screen')].findIndex(x=>!x.hidden)+':'+(typeof tab!=='undefined'?tab:''); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),String(msg).length>34?2800:1800); }
 function el(id){ return document.getElementById(id); }
@@ -4644,7 +4661,7 @@ function endLbl(){ if(!natEligible()) return '시즌 결산 ›'; if(wcSeason()&
 function queueWorldCup(){ if(!wcSeason()||S.natDone['wc'+S.season]||!natEligible()) return false; S.natDone['wc'+S.season]=true; S.natDone['end'+S.season]=true; /* v167: 월드컵 뒤 A매치가 또 붙던 것 */
   const opps=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-0.5); S.wc={stage:0,names:['조별 1차전','조별 2차전','조별 3차전','16강','8강','4강','결승'],opps,pts:0,gd:0,out:false}; S.pendingNat=true; S.natOpp=opps[0]; return true; }
 function natEligible(){ return S.player.rep>=1200&&ovr()>=60&&S.player.injury<=0&&!rusty(); }
-function queueNat(key){ if(S.natDone[key]||!natEligible()) return false; S.natDone[key]=true; S.pendingNat=true; S.natOpp=S.player.rep>=5000?irnd(4,9):irnd(0,3); setTimeout(()=>{ try{ natCallPopup(); }catch(e){} },120); return true; }
+function queueNat(key){ if(S.natDone[key]||!natEligible()) return false; S.natDone[key]=true; S.pendingNat=true; S.natOpp=Math.random()<(S.player.rep>=5000?0.5:0.15)?irnd(4,9):irnd(0,3); /* v171d: 명성 5000부터 소집 25건이 전부 세계 6강이던 것 → 아시아 상대와 섞음 · 이름도 나라별 (이란·사우디·브라질·프랑스·아르헨티나) */ setTimeout(()=>{ try{ natCallPopup(); }catch(e){} },120); return true; }
 function natCallPopup(){ if(!S||!S.pendingNat||el('screen-hub').hidden) return; if(document.querySelector('.hub-modal:not(.nat-m)')){ clearTimeout(natCallPopup._t); natCallPopup._t=setTimeout(natCallPopup,500); return; } /* v115: 다른 창 위에 겹쳐 뜨지 않고 차례대로 */ document.querySelectorAll('.nat-m').forEach(x=>x.remove()); const p=S.player, opp=CLUBS['nat-o'+(S.natOpp||0)]; const first=!(p.natl&&p.natl.caps); const wc=S.wc&&!S.wc.out&&S.wc.stage<7?S.wc:null;
   const m=h(`<div class="hub-modal nat-m"><div class="card nat-c"><div class="nat-l"><div class="nat-kit"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M9 1h7l4 4 4-4h7l8 8-6 6-3-2v22H10V13l-3 2-6-6z" fill="${NAT_ME.c1}" stroke="#ffffffcc" stroke-width="1.4" stroke-linejoin="round"/></svg><em>${S.number}</em></div><b>${first?'첫 국가대표 소집':'국가대표 소집'}</b><small>${esc(p.name)} · ${S.number}번</small></div>
     <div class="nat-r"><div class="nat-t">${wc?'월드컵 '+wc.names[wc.stage]:'A매치 · 친선전'}</div><div class="nat-vs"><b>${esc(NAT_ME.name)}</b><i>VS</i><b>${opp?esc(opp.name):'상대 미정'}</b></div>
@@ -7839,7 +7856,7 @@ function updateUser(dt){
   M.sta=clamp(M.sta-drain*dt-(M.sprinting&&!(M.boostT>0)?3.4*aMulC('drain',['sprint'])*(hasItem('chef')?0.75:1)*(trait('runner')?0.65:1)*(1.2-ustat('sta')/250):0)*dt,0,100); if(!M.sprinting){ const cap=100-(M.min||0)*0.28*(1.2-ustat('sta')/250); if(M.sta<cap) M.sta=Math.min(cap,M.sta+(moving<0.5?4.0:2.0)*dt); } // 숨 고르기: 쉬면 회복, 경기 후반일수록 회복 한도↓
   const regen=0.12*(hasItem('mansion')?1.6:1)*(M.buffT>0?2:1)*(S.echo&&S.echo.left>0&&!S.echo.neg?1.3:1); M.mpMax=M.mpMax||mpMaxOf(); M.mp=clamp(M.mp+regen*dt,0,M.mpMax); // 기력은 경기 중 거의 안 찬다
   { const st=M.stats, sv=M._mpS||(M._mpS={g:0,a:0,t:0,k:0,o:0}); const gain=(st.goals-sv.g)*25+(st.assists-sv.a)*15+(st.tackles-sv.t)*6+((st.keyPass||0)-sv.k)*6+((st.onT||0)-sv.o)*3; if(gain>0&&!M.practice){ M.mp=Math.min(M.mpMax,M.mp+gain); M.mpFlash=0.9; } M._mpS={g:st.goals,a:st.assists,t:st.tackles,k:st.keyPass||0,o:st.onT||0}; M.mpFlash=Math.max(0,(M.mpFlash||0)-dt); }
-  M.buffT=Math.max(0,M.buffT-dt); M.dashT=Math.max(0,M.dashT-dt); M.dashB=Math.max(0,(M.dashB||0)-dt); M.sprintT=Math.max(0,(M.sprintT||0)-dt); M.rollImm=Math.max(0,(M.rollImm||0)-dt); M.request=Math.max(0,M.request-dt); M.zoneT=Math.max(0,(M.zoneT||0)-dt); M.phantomT=Math.max(0,(M.phantomT||0)-dt);
+  M.buffT=Math.max(0,M.buffT-dt); M.dashT=Math.max(0,M.dashT-dt); if(M.dashT>0&&M.ball.owner===u){ const gl=goalOf(0); if(Math.abs(u.y-gl.y)<16.5&&Math.abs(u.x-W/2)<20){ M.dashT=0; u.vx*=0.35; u.vy*=0.35; popup(u.x,u.y-1.6,'박스 안! 슛!','#ffe066'); } } /* v171d: 질풍 돌파가 박스에 닿으면 멈춰 공을 발밑에 — 슛 없이 1.7초 뛰면 골라인을 넘어 골킥이던 것 */ M.dashB=Math.max(0,(M.dashB||0)-dt); M.sprintT=Math.max(0,(M.sprintT||0)-dt); M.rollImm=Math.max(0,(M.rollImm||0)-dt); M.request=Math.max(0,M.request-dt); M.zoneT=Math.max(0,(M.zoneT||0)-dt); M.phantomT=Math.max(0,(M.phantomT||0)-dt);
   skillTick(dt);
   if(M.phantomT>0||M.dashT>0||M.tornT>0){ M.ghostT=(M.ghostT||0)-dt; if(M.ghostT<=0){ M.ghostT=0.06; (M.ghosts=M.ghosts||[]).push({x:u.x,y:u.y,fx:u.fx,fy:u.fy,vx:u.vx,vy:u.vy,runPh:u.runPh,life:0.42}); } }
   for(let i=0;i<4;i++) M.cds[i]=Math.max(0,M.cds[i]-dt);
@@ -8066,8 +8083,8 @@ function crackPath(x0,y0,x1,y1,T){ const d=Math.hypot(x1-x0,y1-y0), n=Math.max(4
   (M.cracks=M.cracks||[]).push({pts,br,t:0,T:Math.max(2.4,T+1.6),fl:Math.max(0.25,T)}); }
 function crackStar(x,y,R){ const pts=[], br=[]; (M.cracks=M.cracks||[]).push({star:true,x,y,R,arms:Array.from({length:7},(_,i)=>{ const a=i/7*Math.PI*2+rnd(-.3,.3); const L=R*rnd(0.6,1.1); return [[x,y],[x+Math.cos(a)*L*0.5+rnd(-.3,.3),y+Math.sin(a)*L*0.5+rnd(-.3,.3)],[x+Math.cos(a)*L,y+Math.sin(a)*L]]; }),t:0,T:2.2,fl:0.15}); }
 const SK_FX_COL={shot:'#ff8a3d',pass:'#4aa3ff',dash:'#59e0ff',roll:'#59f0c6',tackle:'#9fb4ff',buff:'#ffd25a'};
-function skJuice(sk){ const col=SK_FX_COL[sk.type]||'#9fd0ff'; const u=M.user; M.skBan={name:sk.name,id:sk.id,col,t:0.55,T:0.55,small:true}; skChip(sk.name,col); M.slow=Math.max(M.slow||0,0.08); M.punch=0.18;
-  comicPop(u.x,u.y-2.2,SK_ONO[sk.id]||sk.name,col);
+function skJuice(sk){ const col=SK_FX_COL[sk.type]||'#9fd0ff'; const u=M.user; M.skBan={name:sk.name,id:sk.id,col,t:0.55,T:0.55,small:true}; M.skQuiet={n:String(sk.name).replace(/\s/g,''),t:M.t+1.4}; /* v171d: 내 필살기는 띠 하나 + 의성어 하나 — 칩·머리 위 이름까지 5겹이던 것 */ M.slow=Math.max(M.slow||0,0.08); M.punch=0.18;
+  comicPop(u.x+(u.x<W/2?3.2:-3.2),u.y-3.4,SK_ONO[sk.id]||sk.name,col); /* 선수를 덮지 않게 옆 위로 */
   (M.rings=M.rings||[]).push({x:u.x,y:u.y,max:4.6,life:0.5,L:0.5,c:col}); (M.rings).push({x:u.x,y:u.y,max:2.6,life:0.3,L:0.3,c:'#ffffff'}); burst(u.x,u.y-0.6,col,26); playFx('shock',u.x,u.y,{size:3.4,under:true,dy:0.3}); sfx('ult_sting');
   if(!CUT_IMG[sk.id]&&ICO[sk.id]!=null&&ART.icons[ICO[sk.id]]){ const im=new Image(); im.src=ART.icons[ICO[sk.id]]; CUT_IMG[sk.id]=im; } }
 function mpMaxOf(){ return Math.min(260,Math.round((S.player.mpMax||100)*(1+((typeof gearTotal==='function'?gearTotal().mp:0)||0)))); }
@@ -8946,8 +8963,8 @@ function chanceEnd(res){ const C=M.chance, cur=C&&C.cur, u=M.user; if(!cur||cur.
   popup(u.x,u.y-2.6,`${'★'.repeat(st)}${'☆'.repeat(3-st)} ${lab}`,st>=2?'#ffe066':st?'#cfe8ff':'#ff9a9a'); chFeed(`찬스 결과: ${lab} ${'★'.repeat(st)||'✕'}`); resetInput(); chHUD(); }
 function simFlag(on){ const u=M&&M.user; if(!u) return; u._sim=!!on; u.isUser=!on; } /* v96 */
 function chanceToSim(){ const C=M.chance; C.phase='sim'; simFlag(true); C.trail=[]; el('screen-match').classList.add('chsim'); resetInput(); chHUD(); }
-function simFeedTick(dt){ const C=M.chance; C.ft+=dt*0.6; if(C.ft<7) return; C.ft=0; const me=M.me.short||M.me.name, op=M.opp.short||M.opp.name; const t0=M.tstats[0], t1=M.tstats[1]; const ps=Math.round(t0.poss/((t0.poss+t1.poss)||1)*100); const D=DS(1);
-  const L=[`점유율 ${me} ${ps}% : ${100-ps}% ${op}`, (M.mom||0)>0.35?`${me} 흐름`:(M.mom||0)<-0.35?`${op} 흐름`:'팽팽한 중원', `슈팅 ${t0.shots} : ${t1.shots}`]; if(D) L.push(`상대 ${D.n} → ${CH_SHORT[D.k]}`);
+function simFeedTick(dt){ const C=M.chance; C.ft+=dt*0.6; if(C.ft<7) return; C.ft=0; const me=M.me.short||M.me.name, op=M.opp.short||M.opp.name; const t0=M.tstats[0], t1=M.tstats[1]; const ps=possPct(); const D=DS(1);
+  const L=[M.min<10?'초반 탐색전':`점유율 ${me} ${ps}% : ${100-ps}% ${op}`, (M.mom||0)>0.35?`${me} 흐름`:(M.mom||0)<-0.35?`${op} 흐름`:'팽팽한 중원', `슈팅 ${t0.shots} : ${t1.shots}`]; if(D) L.push(`상대 ${D.n} → ${CH_SHORT[D.k]}`);
   chFeed(L[Math.floor(Math.random()*L.length)]); }
 function drawSimView(){ const TL=!!cv._tilt, LD=isLand(); const c=TL?CTX2:ctx; const cw=TL?cv2._w:cv._w, ch=TL?cv2._h:cv._h;
   if(TL){ ctx.fillStyle='#0b1220'; ctx.fillRect(0,0,cv._w,cv._h); }
@@ -8971,13 +8988,14 @@ function drawSimView(){ const TL=!!cv._tilt, LD=isLand(); const c=TL?CTX2:ctx; c
   if(panW){ simPanel(c,panX,oy,panW,ph); }
   c.restore(); }
 /* v95: 가로 중계 화면 오른쪽 — 점유율 · 슈팅 · 내 평점 · 찬스 */
-function simPanel(c,x,y,w,h){ const t0=M.tstats[0]||{}, t1=M.tstats[1]||{}; const ps=Math.round((t0.poss||0)/(((t0.poss||0)+(t1.poss||0))||1)*100); if(!M._spT||performance.now()-M._spT>900){ M._spT=performance.now(); try{ const pl=Math.min(1,(M.min-(M.min0||0))/(90-(M.min0||0))); M._spR=clamp(calcRating(M.stats,M.score[0],M.score[1],Math.max(0.05,pl),true).rating,3,10); }catch(e){ M._spR=null; } }
+function possPct(){ const t0=M.tstats[0]||{}, t1=M.tstats[1]||{}; const tot=(t0.poss||0)+(t1.poss||0); const raw=(t0.poss||0)/(tot||1)*100; return Math.round(50+(raw-50)*Math.min(1,tot/9000)); } /* v171d: 찬스판 점유율 — 초반 표본이 적을 때 0:100·86:14로 출렁이던 것 → 표본이 쌓일수록 실제 값 */
+function simPanel(c,x,y,w,h){ const t0=M.tstats[0]||{}, t1=M.tstats[1]||{}; const ps=possPct(); if(!M._spT||performance.now()-M._spT>900){ M._spT=performance.now(); try{ const pl=Math.min(1,(M.min-(M.min0||0))/(90-(M.min0||0))); M._spR=clamp(calcRating(M.stats,M.score[0],M.score[1],Math.max(0.05,pl),true).rating,3,10); }catch(e){ M._spR=null; } }
   const C=M.chance; const stars=C?C.log.reduce((a,q)=>a+q.stars,0):0; const rr=(X,Y,W2,H2,R)=>{ c.beginPath(); if(c.roundRect) c.roundRect(X,Y,W2,H2,R); else c.rect(X,Y,W2,H2); };
   c.save(); c.fillStyle='rgba(255,255,255,.05)'; rr(x,y,w,h,12); c.fill(); c.strokeStyle='rgba(255,255,255,.08)'; c.lineWidth=1; c.stroke();
   const me=M.me.short||M.me.name, op=M.opp.short||M.opp.name; let yy=y+14; const pad=12, iw=w-pad*2; c.textBaseline='top';
   const lab=(t)=>{ c.font='700 11px "Noto Sans KR",sans-serif'; c.fillStyle='rgba(255,255,255,.55)'; c.textAlign='left'; c.fillText(t,x+pad,yy); yy+=16; };
   lab('점유율'); c.fillStyle=M.myTeamColor||'#e05050'; rr(x+pad,yy,iw*ps/100,8,4); c.fill(); c.fillStyle=M.oppColor||'#4070d0'; rr(x+pad+iw*ps/100+2,yy,Math.max(0,iw*(100-ps)/100-2),8,4); c.fill(); yy+=12;
-  c.font='800 12px "Noto Sans KR",sans-serif'; c.fillStyle='#fff'; c.textAlign='left'; c.fillText(ps+'%',x+pad,yy); c.textAlign='right'; c.fillText((100-ps)+'%',x+w-pad,yy); yy+=24;
+  c.font='800 12px "Noto Sans KR",sans-serif'; c.fillStyle='#fff'; c.textAlign='left'; const early=M.min<10; c.fillText(early?'-':ps+'%',x+pad,yy); c.textAlign='right'; c.fillText(early?'-':(100-ps)+'%',x+w-pad,yy); yy+=24;
   lab('슈팅 (유효)'); c.font='800 15px "Noto Sans KR",sans-serif'; c.fillStyle='#fff'; c.textAlign='left'; c.fillText(`${t0.shots||0} (${t0.onT||0})`,x+pad,yy); c.textAlign='right'; c.fillText(`${t1.shots||0} (${t1.onT||0})`,x+w-pad,yy); yy+=18; c.font='600 10px "Noto Sans KR",sans-serif'; c.fillStyle='rgba(255,255,255,.5)'; c.textAlign='left'; c.fillText(String(me).slice(0,6),x+pad,yy); c.textAlign='right'; c.fillText(String(op).slice(0,6),x+w-pad,yy); yy+=22;
   lab('내 평점'); c.font='900 24px "Noto Sans KR",sans-serif'; c.fillStyle=M._spR>=7?'#7ff0c8':M._spR&&M._spR<6?'#ff9a9a':'#fff'; c.textAlign='left'; c.fillText(M._spR?M._spR.toFixed(1):'-',x+pad,yy); yy+=34;
   if(C&&yy+34<y+h){ lab('찬스'); c.font='800 13px "Noto Sans KR",sans-serif'; c.fillStyle='#ffd25a'; c.textAlign='left'; c.fillText(`${Math.min(C.log.length,C.max)}/${C.max} · ★${stars}`,x+pad,yy); yy+=20; }
@@ -9182,7 +9200,7 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
   try{ drawCine(ctx,cw,ch); }catch(e){} if(M.flash){ ctx.save(); ctx.globalAlpha=(M.flash.a||0.28)*(M.flash.t/M.flash.T); ctx.fillStyle=M.flash.c; ctx.fillRect(0,0,cw,ch); ctx.restore(); }
   if(M.dashT>0||M.tornT>0){ ctx.save(); const a=Math.min(1,(M.dashT||M.tornT)*2); ctx.globalAlpha=0.35*a; ctx.strokeStyle=M.tornT>0?'#b6ffd9':'#e6fbff'; ctx.lineWidth=2; for(let i=0;i<18;i++){ const ang=i/18*Math.PI*2+(M.t*7%1); const r1=Math.max(cw,ch)*0.36+((i*37+Math.floor(M.t*30))%5)*14, r2=r1+40+(i%3)*20; ctx.beginPath(); ctx.moveTo(cw/2+Math.cos(ang)*r1,ch/2+Math.sin(ang)*r1); ctx.lineTo(cw/2+Math.cos(ang)*r2,ch/2+Math.sin(ang)*r2); ctx.stroke(); } ctx.restore(); }
   if(M.skBan){ const sb=M.skBan, pr=1-sb.t/sb.T; const inK=Math.min(1,pr/0.16), outK=pr>0.8?(pr-0.8)/0.2:0; const bh=sb.small?Math.min(30,ch*0.045):Math.min(54,ch*0.08), by=sb.small?ch*0.2:ch*0.36; const off=(1-inK)*cw-outK*cw;
-    ctx.save(); ctx.translate(off,0); ctx.globalAlpha=1-outK*0.5; ctx.fillStyle='rgba(8,12,22,.88)'; ctx.beginPath(); ctx.moveTo(cw*0.18,by); ctx.lineTo(cw+10,by-bh*0.25); ctx.lineTo(cw+10,by+bh*0.85); ctx.lineTo(cw*0.12,by+bh*1.05); ctx.closePath(); ctx.fill(); ctx.strokeStyle=sb.col; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.translate(off,0); ctx.globalAlpha=1-outK*0.5; ctx.fillStyle='rgba(8,12,22,.88)'; ctx.beginPath(); const mmR=14+Math.min(98,cw*0.12)+16; ctx.moveTo(Math.max(cw*0.18,mmR+20),by); ctx.lineTo(cw+10,by-bh*0.25); ctx.lineTo(cw+10,by+bh*0.85); ctx.lineTo(Math.max(cw*0.12,mmR),by+bh*1.05); ctx.closePath(); /* v171d: 필살기 띠가 미니맵 머리 '공격 ▶'를 덮던 것 → 미니맵 오른쪽부터 */ ctx.fill(); ctx.strokeStyle=sb.col; ctx.lineWidth=3; ctx.stroke();
     const im=CUT_IMG[sb.id]; const isz=bh*0.95; if(im&&im.complete&&im.naturalWidth){ ctx.imageSmoothingEnabled=false; ctx.drawImage(im,cw*0.22,by+bh*0.4-isz/2,isz,isz); }
     const fs=Math.round(sb.small?Math.min(18,cw*0.045):Math.min(30,cw*0.07)); ctx.font=`${fs}px "Black Han Sans","Noto Sans KR",sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.lineWidth=5; ctx.strokeStyle='#000'; ctx.strokeText(sb.name,cw*0.22+isz+10,by+bh*0.42); ctx.fillStyle='#fff'; ctx.fillText(sb.name,cw*0.22+isz+10,by+bh*0.42); ctx.fillStyle=sb.col; ctx.globalAlpha=0.55; ctx.fillText(sb.name,cw*0.22+isz+12,by+bh*0.42+2); ctx.restore(); }
   if(M.cutin){ const c=M.cutin, pr=1-c.t/c.T; const inK=Math.min(1,pr/0.18), outK=pr>0.78?(pr-0.78)/0.22:0; const wideC=!!CUT_ART[c.id]; const bh=wideC?Math.min(170,ch*0.27,cw*0.3):Math.min(92,ch*0.13), by=wideC?ch*0.3:ch*0.36; const off=(1-inK)*-cw+outK*cw;
@@ -9419,7 +9437,7 @@ function actHint(){ // 지금 가장 쓸모 있는 행동 하나만
 function ahDom(ah){ const e=el('ahint'); if(!e) return; const t=ah?ah.t:''; if(e._t!==t){ e._t=t; e.textContent=t; e.style.background=(ah&&ah.c)||''; e.classList.toggle('show',!!t); e._p=0; }
   if(t&&!e._p){ const tops=[...document.querySelectorAll('.ctl button')].filter(x=>x.offsetParent&&x.getBoundingClientRect().height>0).map(x=>x.getBoundingClientRect().top); if(tops.length){ e.style.bottom=Math.round(innerHeight-Math.min(...tops)+8)+'px'; e._p=1; } } }
 const POP_DUP=new Set(['패스 와요!','원터치 패스 준비','원터치 슛 준비','트래핑 중…','크로스 온다!','스루패스 온다!']);
-function popup(x,y,t,c){ if(!M) return; const u=M.user; if(u&&Math.abs(x-u.x)<1.6&&y<u.y+0.6&&y>u.y-4.2){ if(POP_DUP.has(t)) return; M.upop={t,c,life:1.0}; return; }
+function popup(x,y,t,c){ if(!M) return; const u=M.user; if(M.skQuiet&&M.t<M.skQuiet.t&&String(t).replace(/[\s!]/g,'').includes(M.skQuiet.n)) return; if(u&&Math.abs(x-u.x)<1.6&&y<u.y+0.6&&y>u.y-4.2){ if(POP_DUP.has(t)) return; M.upop={t,c,life:1.0}; return; }
   if(M.popups.some(p=>p.t===t&&p.life>0.6&&Math.abs(p.x-x)<6)) return; let yy=y; for(let k=0;k<3;k++){ if(!M.popups.some(p=>Math.abs(p.x-x)<7&&Math.abs(p.y-yy)<1.15)) break; yy-=1.25; } const near=M.popups.filter(p=>Math.abs(p.x-x)<8&&Math.abs(p.y-y)<6); if(near.length>=2) near[0].life=Math.min(near[0].life,0.12); M.popups.push({x,y:yy,t,c,life:1.0}); }
 function burst(x,y,c,n){ for(let i=0;i<n;i++){ const a=rnd(0,Math.PI*2), s=rnd(2,9); M.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.3,0.8),c,s:rnd(0.15,0.4)}); } }
 function pzTacCommit(){ if(!M||M._pzTac0==null) return; const t0=M._pzTac0; M._pzTac0=null; if(M.tactic[0]===t0){ M.tacSwT=M._pzTacSw0; return; } M.tacSwT=M.t+50; tick(`📋 전술 지시: ${TACTICS.find(t=>t.id===M.tactic[0]).name} · 적응 중 (약 10분)`); }

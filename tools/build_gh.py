@@ -3,7 +3,7 @@
 # 스크립트 안의 data: 그림·소리를 꺼내 __D["해시"] 로 바꾸고, 종류별 묶음 파일(이름에 내용 해시)로 저장. PNG는 무손실 WebP로.
 import re,os,hashlib,base64,io,shutil,json
 from PIL import Image
-SRC='/home/claude/star-player.html'; OUT='/home/claude/star-player'; AD=OUT+'/assets'
+SRC=os.environ.get('SP_SRC','/home/claude/star-player.html'); OUT=os.environ.get('SP_OUT','/home/claude/star-player'); AD=OUT+'/assets' # 실험용: SP_SRC·SP_OUT으로 다른 곳에 빌드
 CACHE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'webpcache'); os.makedirs(CACHE,exist_ok=True)
 src=open(SRC,encoding='utf-8').read()
 assert not src.lstrip().lower().startswith('<!doctype')

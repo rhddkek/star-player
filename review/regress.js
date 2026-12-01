@@ -1326,10 +1326,10 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // 시즌 목표와 같은 지표를 임무로 겹치지 않음 (기록 도전 제외)
       { let dup=0, n=0; const roles=['core','starter','sub','prospect']; for(const rl of roles){ S.role=rl; S.sg=null; const G=sgEnsure(); const ks=G.goals.map(g=>g.k); for(let i=0;i<15;i++){ const x=storyPick(); if(!x) continue; n++; if(x.id!=='record'&&ks.includes(x.k)) dup++; } } o.noDup=dup===0&&n>20; o.dupD=[dup,n]; S.role=null; S.sg=null; }
       show('screen-hub'); tab='home'; renderHub(); await w(400); clr(); await w(900); const m=document.querySelector('.sv-m'); o.modal=!!m;
-      if(m){ const bt=m.querySelector('#sv-go').getBoundingClientRect(), cd=m.querySelector('.sv-c').getBoundingClientRect(); o.mIn=cd.top>=0&&cd.bottom<=innerHeight&&cd.left>=0&&cd.right<=innerWidth&&bt.height>=44; o.mD=[Math.round(cd.top),Math.round(cd.bottom),Math.round(bt.height)]; o.mTxt=/시즌 2 개막/.test(m.innerText)&&/구단 기대/.test(m.innerText)&&/임무/.test(m.innerText); m.querySelector('#sv-go').click(); await w(200); }
+      if(m){ const bt=m.querySelector('#sv-go').getBoundingClientRect(), cd=m.querySelector('.sv-c').getBoundingClientRect(); o.mIn=cd.top>=0&&cd.bottom<=innerHeight&&cd.left>=0&&cd.right<=innerWidth&&bt.height>=44; o.mD=[Math.round(cd.top),Math.round(cd.bottom),Math.round(bt.height)]; o.mTxt=/시즌 2 개막/.test(m.innerText)&&/구단 기대/.test(m.innerText)&&/임무/.test(m.innerText); o.two=m.querySelectorAll('[data-svi]').length===Math.min(2,(S.storyOpts||[]).length); m.querySelector('#sv-go').click(); await w(200); }
       o.once=(renderHub(),await w(900),!document.querySelector('.sv-m'));
       const ln=document.querySelector('.sgoal .sty'); o.line=!!ln&&new RegExp(S.story.t).test(ln.innerText);
-      { const s=S.story, p0=S.player.points; for(let i=0;i<s.n+1;i++) S.history.push({season:S.season,round:i+1,type:s.k==='ccg'?'cc':'league',a:S.clubId,b:s.opp||'x',opp:s.opp||'x',ga:2,gb:0,goals:1,assists:1,rating:7.4,bench:false,injured:false,dnp:false,club:S.clubId}); const nt=[]; storyCheck(nt); o.done=!!s.done&&S.player.points===p0+1&&nt.length===1; const n2=[]; storyCheck(n2); o.noTwice=n2.length===0; const n3=[]; storySettle(n3); o.settle=!!(S.lastStory&&S.lastStory.ok)&&n3.length===0; }
+      { const s=S.story, p0=S.player.points; const mk=i=>{ const opp=s.opp||(s.tops&&s.tops[0])||'x'; const aw=s.k==='awD'; return {season:S.season,round:i+1,type:s.k==='ccD'?'cc':s.k==='cupD'?'cup':'league',a:aw?opp:S.clubId,b:aw?S.clubId:opp,opp,ga:aw?0:2,gb:aw?2:0,goals:1,assists:1,rating:8.2,bench:false,injured:false,dnp:false,club:S.clubId}; }; for(let i=0;i<Math.max(s.n+1,22);i++) S.history.push(mk(i)); /* v173: 임무 종류마다 맞는 경기 기록 */ const nt=[]; storyCheck(nt); o.done=!!s.done&&S.player.points===p0+1&&nt.length===1; const n2=[]; storyCheck(n2); o.noTwice=n2.length===0; const n3=[]; storySettle(n3); o.settle=!!(S.lastStory&&S.lastStory.ok)&&n3.length===0; }
       // 아시안컵: 월드컵 2시즌 뒤 · 아시아 상대 · 끝까지 진행
       { S.player.rep=3000; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=Math.max(S.player.stats[k],72)); S.player.injury=0; S.natDone={}; o.acQ=acSeason()&&endLbl()==='아시안컵 합류 ›'&&queueAsianCup(); const asia=new Set([0,1,2,3,10,11,12]); o.acOpp=S.wc.kind==='ac'&&S.wc.names.length===6&&S.wc.opps.every(i=>asia.has(i)); o.acLbl=/^아시안컵 조별 1차전/.test(nextEvent().label);
         let n=0; while(n<10&&ntLive()&&S.pendingNat){ autoMatch(true); clr(); n++; } o.acEnd=!S.pendingNat&&(S.wc.out||S.wc.stage===6)&&(S.wc.stage===6?(S.trophies||[]).some(t=>t.kind==='ac'):true); o.acD=[n,S.wc.stage,S.wc.out]; }
@@ -1345,6 +1345,34 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['dupD','mD','acD'].includes(k)||v===true)&&K.first&&K.freeze&&K.second&&eV.length===0&&reqJ.length===0;
     ok('v172 시즌 이야기(시즌 목표와 안 겹침·완수 즉시 보상 1번) · 개막 브리핑 1번 · 아시안컵 끝까지 · 시장 표 구단 기대 · 알림이 머리줄 피함 · 처음 쓰는 스킬 컷인·두 번째부터 띠 · 글꼴 자체 제공', okAll, JSON.stringify({...R,K,eV:eV.slice(0,2),reqJ:reqJ.length}));
     await cV.close(); }
+  // v173: 리그 골 목표 = 지난 시즌 리그 골 × 리그 수준 · 임무는 직접 뛴 경기만 · 대표팀의 눈 → 소집 기준 낮춤 · 임무 경기 앞 멈춤·칩 · 안내 2.2초 · ✕와 첫 줄 · 계약 버튼 44px · 제안 온 구단 프로필 · 돈 넘치면 포인트
+  { const cW=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pw=await cW.newPage(); const eW=[]; pw.on('pageerror',e=>eW.push(e.message));
+    await pw.goto(FILE); await pw.waitForTimeout(500); await pw.tap('#go-create'); await pw.waitForTimeout(300); await pw.tap('#btn-new'); await pw.waitForTimeout(400);
+    const R=await pw.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=40; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      S.player.pos='FW'; const d=divOf(S.clubId).id, [co,dn]=d.split('-'); const other=co+'-'+(dn==='1'?'2':'1'); const pDiv=S.divs[other]?other:d;
+      S.seasonLog=[{season:1,club:S.clubId,g:26,a:3,apps:34,lg:30,avg:7.2,rank:2,ovr:ovr(),div:pDiv}]; for(let i=0;i<30;i++) S.history.push({season:1,round:i+1,type:'league',a:S.clubId,b:'x',opp:'x',ga:1,gb:0,goals:i<20?1:0,assists:0,rating:7,club:S.clubId}); for(let i=0;i<4;i++) S.history.push({season:1,round:31+i,type:'cup',a:S.clubId,b:'x',opp:'x',ga:2,gb:0,goals:2,assists:0,rating:8,club:S.clubId});
+      S.season=2; startSeason(); S.role='starter'; S.sg=null; const G=sgEnsure(); const gk=G.goals.find(g=>g.k==='g'); const L=seasonLen(d); const tier=pDiv!==d?Math.min(1.25,Math.max(0.55,divMult(pDiv)/divMult(d))):1; o.goalN=!!gk&&gk.n===Math.max(3,Math.min(40,Math.round(Math.max(20*0.9*tier,L*0.24)))); o.goalD=[gk&&gk.n,pDiv,d,+tier.toFixed(2)];
+      // 임무: 자동 경기는 안 셈
+      S.story={id:'home',k:'hwD',n:2,t:'t',lab:'홈',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1};
+      const hm=(auto)=>({season:S.season,round:1,type:'league',a:S.clubId,b:'x',opp:'x',ga:2,gb:0,goals:0,assists:0,rating:6.5,bench:false,injured:false,dnp:false,auto,club:S.clubId});
+      S.history.push(hm(true),hm(true),hm(true)); o.autoNo=stVal(S.story)===0; S.history.push(hm(false)); o.dirYes=stVal(S.story)===1;
+      // 대표팀의 눈
+      const st0=JSON.stringify(S.player.stats); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=0); let g=0; while(ovr()<56&&g++<200) Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); S.player.rep=900; S.player.injury=0; const e0=natEligible(); S.natScout=S.season; o.natScout=!e0&&natEligible(); S.natScout=null; S.player.stats=JSON.parse(st0);
+      // 좁은 임무(라이벌전 등)는 그 경기 앞에서 멈춤 · 넓은 임무는 다음 경기 칩
+      const ev=nextEvent(); S.story={id:'derby',k:'rvwD',opp:ev.opp.id,n:1,t:'라이벌 시즌',lab:'x전 직접 뛰어 승리',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1}; const bg=bigMatch(ev); o.narrow=!!bg&&bg.tags.includes('시즌 이야기');
+      S.story={id:'away',k:ev.home?'hwD':'awD',n:2,t:'t',lab:'원정',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1}; o.broadNoStop=!bigMatch(ev)||!bigMatch(ev).tags.includes('시즌 이야기'); tab='home'; show('screen-hub'); renderHub(); await w(150); clr(); o.chip=/임무 경기/.test((document.querySelector('#tab-home .nm2')||{}).textContent||'');
+      // 행동 안내: 바뀌는 순간 2.2초
+      { const e=el('ahint'); ahDom({t:'테스트 안내'}); const s1=e.classList.contains('show'); await w(2400); const s2=e.classList.contains('show'); ahDom({t:'받는 중',pri:1}); await w(2400); const s3=e.classList.contains('show'); ahDom(null); o.fade=s1&&!s2&&s3; }
+      // 돈이 넘치면 포인트
+      { S.player.money=S.wage*400; const C=storyCands(); o.rich=C.length>0&&C.every(x=>x.pt===2&&x.money===0); S.player.money=1000; }
+      // 일괄 결과 창 ✕와 첫 줄
+      { S.trust=95; S.rival=null; S.story=null; autoBatch(2); await w(200); const x=document.querySelector('.ab-m .ab-x'), r1=document.querySelector('.ab-m .ab-l .ab-r'); if(x&&r1){ const a=x.getBoundingClientRect(), c=r1.getBoundingClientRect(); o.abx=a.bottom<=c.top+2||a.left>=c.right-2; o.abxD=[Math.round(a.bottom),Math.round(c.top)]; } else o.abx='창 없음'; clr(); }
+      // 계약 창 버튼 · 제안 온 구단 프로필
+      { S.offers=[]; try{ S.offers=makeOffers(); }catch(e){} const i=S.offers.findIndex(x=>!x.renew); if(i>=0){ S.offersFor='end'; tab='transfer'; renderHub(); await w(150); clr(); negotiate(i); await w(150); const bs=[...document.querySelectorAll('.neg-m .neg-b .btn')].map(b=>b.getBoundingClientRect().height); o.negBtn=bs.length>0&&bs.every(h=>h>=43.5); o.negD=bs.map(Math.round); clr(); clubProfile(S.offers[i].clubId); await w(100); const pm=document.querySelector('.cprof'); o.prof=!!pm&&/제안 도착/.test(pm.textContent)&&!/가능성 거의 없음/.test(pm.textContent); const cx=document.querySelector('#cp-x'); o.closeH=!!cx&&cx.getBoundingClientRect().height>=43.5; clr(); } else { o.negBtn='제안 없음'; o.prof='제안 없음'; o.closeH='제안 없음'; } S.offers=[]; S.offersFor=null; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['goalD','abxD','negD'].includes(k)||v===true||v==='제안 없음'||v==='창 없음')&&eW.length===0;
+    ok('v173 리그 골 목표(리그 기록·리그 수준) · 임무는 직접 뛴 경기만 · 대표팀의 눈 소집 기준 · 임무 경기 멈춤·칩 · 안내 2.2초 · 일괄 ✕ · 계약 버튼 44px · 제안 온 구단 프로필 · 돈 넘치면 포인트', okAll, JSON.stringify({...R,eW:eW.slice(0,2)}));
+    await cW.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

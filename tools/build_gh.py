@@ -74,13 +74,14 @@ head='''<!doctype html>
 '''
 reg='''<script>/* v150: 홈 화면 설치·오프라인 (깃허브 페이지에서만) */ if('serviceWorker' in navigator&&/github\\.io$/.test(location.hostname)){ addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); } try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} try{ if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches&&screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}</script>\n'''
 html=head+body+reg+'\n</html>\n'
-# v172: 본문 글꼴을 assets에 함께 (jsdelivr 요청 제거 — 아티팩트·오프라인에서 막히던 것)
+# v172·v173: 글꼴을 assets에 함께 (jsdelivr·Google Fonts 요청 제거 — 아티팩트·오프라인에서 막히던 것)
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath('/home/claude/star-player/tools/mkfont.py'))); import mkfont
-fn=mkfont.build(html,AD)
-LNK='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-assert LNK in html
-html=html.replace(LNK,'<style>@font-face{font-family:"StarSans";src:url(assets/%s) format("woff2-variations"),url(assets/%s) format("woff2");font-weight:45 920;font-style:normal;font-display:swap}</style>'%(fn,fn))
-sizes[fn]=os.path.getsize(os.path.join(AD,fn))
+fcss=mkfont.build(html,AD)
+for LNK in ['<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&family=Noto+Serif+KR:wght@500;900&family=Noto+Sans+KR:wght@400;500;700&family=Barlow+Condensed:wght@600;800&display=swap">']:
+    assert LNK in html, LNK[:60]
+html=html.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">',fcss).replace('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&family=Noto+Serif+KR:wght@500;900&family=Noto+Sans+KR:wght@400;500;700&family=Barlow+Condensed:wght@600;800&display=swap">','')
+for f in os.listdir(AD):
+    if f.endswith('.woff2'): sizes[f]=os.path.getsize(os.path.join(AD,f))
 open(OUT+'/index.html','w',encoding='utf-8').write(html)
 json.dump(sorted(sizes),open(OUT+'/assets/files.json','w'))
 print('index',len(html.encode()),'assets',len(D),sizes,'total',sum(sizes.values()))

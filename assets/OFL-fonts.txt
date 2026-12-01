@@ -1,5 +1,11 @@
-Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
-with Reserved Font Name Pretendard.
+스타 플레이어에 넣은 글꼴 (모두 SIL Open Font License 1.1, 게임에 쓰는 글자만 남긴 부분 집합)
+- StarSans 45 920 (Pretendard를 줄여 이름만 바꾼 파일): Copyright © 2023 Kil Hyung-jin
+- Jua 400: Copyright 2018 The BM JUA Project Authors
+- Black Han Sans 400: Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans)
+- Noto Serif KR 500: (c) 2017-2024 Adobe (http://www.adobe.com/).
+- Noto Serif KR 900: (c) 2017-2024 Adobe (http://www.adobe.com/).
+- Barlow Condensed 600: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- Barlow Condensed 800: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

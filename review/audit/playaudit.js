@@ -92,6 +92,7 @@ let shotN=0, liveShots=0;
       rec[st.own==='me'?'meT':st.own==='mate'?'mateT':st.own==='opp'?'oppT':'looseT']++; if(!st.own&&st.fly) rec.flyT=(rec.flyT||0)+1; const dB=Math.hypot(st.bx-st.ux,st.by-st.uy); rec.dSum+=dB; rec.popups=Math.max(rec.popups,st.pop);
       let tx,ty; const dirG=st.gy===0?-1:1;
       if(st.own==='me'){ tx=36+(Math.random()-0.5)*4; ty=st.gy; const dG=Math.hypot(36-st.ux,st.gy-st.uy);
+        if(dG<24&&Date.now()-(rec.skT||0)>9000&&Math.random()<0.5){ rec.skT=Date.now(); rec.skills=(rec.skills||0)+1; await keyset(new Set()); await pg.keyboard.press('c'); await sleep(120); if(liveShots<12){ liveShots++; await pg.screenshot({path:path.join(OUT,'shots',`live_${String(liveShots).padStart(2,'0')}_skill.png`)}).catch(()=>{}); } shotT=Date.now(); lastAct=Date.now(); continue; } /* 스킬 슬롯 1(c)도 써 봄 — 평가자가 필살기 연출을 볼 수 있게 */
         if(dG<22&&Date.now()-shotT>1500){ await keyset(new Set()); await pg.keyboard.down('x'); await sleep(dG<12?180:320); await pg.keyboard.up('x'); shotT=Date.now(); lastAct=Date.now(); continue; }
         if(st.near<2.4&&st.mate&&Date.now()-lastAct>700){ await pg.keyboard.press('z'); lastAct=Date.now(); } }
       else if(st.own==='mate'){ tx=Math.max(8,Math.min(64,st.bx+(st.ux<36?-8:8))); ty=st.by+dirG*14; }
@@ -103,7 +104,7 @@ let shotN=0, liveShots=0;
       await sleep(70); }
     await keyset(new Set());
     const f1=await ev(()=>__AU.frames), lt1=await ev(()=>({n:__AU.lt,ms:__AU.ltMs})); const sec=(Date.now()-M0)/1000; const L=rec.last||{}; const pt=Math.max(1,rec.meT+rec.mateT+rec.oppT+rec.looseT);
-    R.live.push({kind,realSec:Math.round(sec),fps:Math.round((f1-f0)/sec),longTasks:lt1.n-lt0.n,longMs:Math.round(lt1.ms-lt0.ms),score:L.score,myStats:L.stats,teamStats:L.ts,minReached:Math.round(L.min||0),
+    R.live.push({kind,skills:rec.skills||0,realSec:Math.round(sec),fps:Math.round((f1-f0)/sec),longTasks:lt1.n-lt0.n,longMs:Math.round(lt1.ms-lt0.ms),score:L.score,myStats:L.stats,teamStats:L.ts,minReached:Math.round(L.min||0),
       share:{me:+(rec.meT/pt*100).toFixed(1),mate:+(rec.mateT/pt*100).toFixed(1),opp:+(rec.oppT/pt*100).toFixed(1),loose:+(rec.looseT/pt*100).toFixed(1),flight:+((rec.flyT||0)/pt*100).toFixed(1)},nonPlayPct:+(rec.nonPlayT/Math.max(1,rec.ticks)*100).toFixed(1),avgDistBall:+(rec.dSum/pt).toFixed(1),replaySkips:rec.replaySkips,stalls:rec.stalls}); }
 
   // ---------- 화면별 정책 ----------
@@ -168,7 +169,7 @@ let shotN=0, liveShots=0;
   md.push(`# 플레이 감사 보고 · ${new Date().toISOString().slice(0,16).replace('T',' ')}`,'',`대상: ${FILE0} · 실행 ${rep.minutes}분 · 시즌 ${SEASONS} + 후반 ${LATE?'있음':'없음'} · 실경기 목표 ${LIVE}`,'');
   md.push('## 핵심 수치',`- 총 탭 ${R.taps} · 진행한 경기 ${rep.matches} · 경기당 탭 ${perMatch??'-'}`,`- 처음 킥오프까지: ${R.firstKick?R.firstKick.taps+'탭 · '+R.firstKick.min+'분':'도달 못 함'}`,`- 로딩 ${R.loadMs}ms · 탭 실패 ${R.tapFail.length} · 막힘 ${R.stuck.length} · 페이지 오류 ${R.errors.length} · 콘솔 오류 ${R.consoleErr.length}`,'');
   md.push('## 시즌별',...R.seasons.map(s=>s.err?`- 오류 ${s.err}`:`- [${s.tag}] 시즌 ${s.season} · ${s.club}(${s.div}) ${s.rank}/${s.of}위 · OVR ${s.ovr} · ${s.age}세 · 출전 ${s.apps}(명단 제외 ${s.dnp}) · 골 리그 ${s.goals.lg}/컵 ${s.goals.cup}/대표 ${s.goals.nat} (리그 득점표 ${s.pstatsG}) · 도움 ${s.assists} · 평점 ${s.avgRt} · 돈 ${Math.round(s.money).toLocaleString()}만 · 신뢰 ${s.trust} · 누적 탭 ${s.taps} · ${s.min}분`),'');
-  md.push('## 실경기 (키보드 봇이 직접 뜀)',...R.live.map(l=>`- ${l.kind}: 실제 ${l.realSec}초 · ${l.minReached}′까지 · 스코어 ${l.score&&l.score.join('-')} · fps ${l.fps} · 긴 작업 ${l.longTasks}회 ${l.longMs}ms · 공 소유 비율(나 ${l.share.me}% / 동료 ${l.share.mate}% / 상대 ${l.share.opp}% / 주인 없음 ${l.share.loose}% — 그중 패스·슛 비행 ${l.share.flight}%) · 플레이 아닌 시간 ${l.nonPlayPct}% · 공과 평균 거리 ${l.avgDistBall}m · 내 기록 ${JSON.stringify(l.myStats)} · 막힘 ${l.stalls}`),'');
+  md.push('## 실경기 (키보드 봇이 직접 뜀)',...R.live.map(l=>`- ${l.kind}: 실제 ${l.realSec}초 · ${l.minReached}′까지 · 스코어 ${l.score&&l.score.join('-')} · fps ${l.fps} · 긴 작업 ${l.longTasks}회 ${l.longMs}ms · 스킬 ${l.skills||0}번 · 공 소유 비율(나 ${l.share.me}% / 동료 ${l.share.mate}% / 상대 ${l.share.opp}% / 주인 없음 ${l.share.loose}% — 그중 패스·슛 비행 ${l.share.flight}%) · 플레이 아닌 시간 ${l.nonPlayPct}% · 공과 평균 거리 ${l.avgDistBall}m · 내 기록 ${JSON.stringify(l.myStats)} · 막힘 ${l.stalls}`),'');
   md.push('## 반복해서 뜬 창 (횟수)',...top(R.modals,15).map(([k,v])=>`- ${v}× ${k}`),'');
   md.push('## 화면 방문 (횟수)',...top(R.screens,20).map(([k,v])=>`- ${v}× ${k}`),'');
   md.push('## 버튼 → 실제 행선지',...top(R.pairs,60).map(([k,v])=>`- ${k} (${v})`),'');

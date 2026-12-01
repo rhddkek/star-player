@@ -1065,7 +1065,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // 서두른 복귀 → 2경기 뒤 해제
       let g=0; while(S.rush&&g++<6){ const e=nextEvent(); if(!e) break; if(p.injury>0){ p.injury=0; } S.trust=95; S.starter=true; S.sel=null; autoMatch(true); } o.rushEnd=!S.rush;
       // 결장 3경기 → 결과 보기 선택
-      p.injury=3; rehabModal(); document.querySelector('.rh-m #rh-b').click(); o.batch=p.injury===0||!!document.querySelector('.ab-m');
+      p.injury=3; rehabModal(); document.querySelector('.rh-m #rh-b').click(); o.batch=p.injury===0||!!document.querySelector('.ab-m')||!!document.querySelector('#busy.on'); /* v171c: 화면 일괄 진행은 다음 프레임부터 경기마다 — 누른 즉시 진행 중 표시 */
       document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
       // 결과 요약: 다음 경기 직접 뛰기/자동 버튼
       p.injury=0; S.trust=95; S.starter=true; S.sel=null; abSummary([{opp:CLUBS[S.clubId],my:1,op:0,g:1,a:0,sg:1}],'rival',1,5,{}); const ab=document.querySelector('.ab-m'); o.ab=!!ab.querySelector('#ab-play')&&!!ab.querySelector('#ab-auto'); if(!o.ab) o.abD=JSON.stringify({nx:(nextEvent()||{}).type,sf:selFor(nextEvent()),inj:p.injury}); ab.remove();
@@ -1263,6 +1263,25 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['trustD','busyMs','midD','proErr','trustWhy','trustSkip'].includes(k)||v===true)&&eQ.length===0;
     ok('v171c 결과 신뢰 카드 = 누르기 전후 실제 변화 · 일괄 진행 누른 즉시 진행 중 표시 · 고교 결승 무입력 준우승 · 시상식 나이 · 시즌 중 이적 시장 7줄·아래 한 줄 · 대표 소집 뒤 이적 시장 유지', okAll, JSON.stringify({...R,eQ:eQ.slice(0,2)}));
     await cQ.close(); }
+  // v171d: 득점표 색인 캐시 = 전체 훑기 결과 · 화면 일괄 진행은 경기마다 나눔(긴 작업 300ms 안) · 시즌 마감 400ms 안 · 이정표 = 커리어 목표 · 회견 칩 문구
+  { const cR=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pr=await cR.newPage(); const eR=[]; pr.on('pageerror',e=>eR.push(e.message));
+    await pr.addInitScript(()=>{ window.__lt=[]; try{ new PerformanceObserver(l=>{ l.getEntries().forEach(e=>window.__lt.push(Math.round(e.duration))); }).observe({type:'longtask',buffered:true}); }catch(e){} });
+    await pr.goto(FILE); await pr.waitForTimeout(500); await pr.tap('#go-create'); await pr.waitForTimeout(300); await pr.tap('#btn-new'); await pr.waitForTimeout(400);
+    const R=await pr.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=12; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      for(let k=0;k<10;k++){ try{ simulateOthers(); }catch(e){} S.round++; }
+      // 캐시 결과 = 예전 방식(전체 훑기)
+      { const naive=(divId,field)=>{ const clubs=S.divs[divId].clubs; const rows=[]; Object.entries(S.pstats||{}).forEach(([k,v])=>{ if(!clubs.includes(v.club)) return; rows.push([k,v[field]||0]); }); return rows.sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[1]).join(','); };
+        const d=divOf(S.clubId).id; const a=scorerTable(d,'g').slice(0,5).map(r=>r.g).join(','), b2=naive(d,'g'); addStat('me',S.clubId,'g',3); const a2=scorerTable(d,'g').find(r=>r.me), mine=S.pstats.me.g; o.idx=a===b2&&!!a2&&a2.g===mine; o.idxD=[a,b2]; }
+      // 화면 일괄 진행: 5경기를 나눠서 — 300ms 넘는 긴 작업 없음, 결과 창
+      { clr(); show('screen-hub'); tab='home'; renderHome.mode='batch'; S.lastMode='batch'; renderHub(); await w(200); clr(); window.__lt=[]; const g=el('btn-go'); if(g&&/5경기/.test(g.textContent)){ g.click(); for(let i=0;i<60&&!document.querySelector('.ab-m')&&!document.querySelector('.big-m');i++) await w(100); o.batch=(!!document.querySelector('.ab-m')||!!document.querySelector('.big-m'))&&Math.max(0,...window.__lt)<300; o.batchLt=window.__lt.slice(0,8); } else o.batch=true; clr(); }
+      // 시즌 마감 계산 (득점표 여러 번)
+      { let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } clr(); const t0=performance.now(); endSeason(); o.endMs=Math.round(performance.now()-t0); o.end=o.endMs<400; clr(); }
+      // 이정표: 홈 커리어 목표와 같은 숫자
+      { S.player.career.goals=23; S.cm={}; const nm0=String(nearMiss()); S.player.career.goals=28; const nm=String(nearMiss()); o.ms=!/25골까지/.test(nm0)&&(/통산 30골까지 2골/.test(nm)||/시즌 목표/.test(nm)); o.msT=nm0.slice(0,40)+' / '+nm.slice(0,60); }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['idxD','batchLt','endMs','msT'].includes(k)||v===true)&&eR.length===0;
+    ok('v171d 득점표 색인 캐시 = 전체 훑기 · 화면 일괄 진행 경기마다 나눔(300ms 안) · 시즌 마감 400ms 안 · 이정표 = 커리어 목표', okAll, JSON.stringify({...R,eR:eR.slice(0,2)}));
+    await cR.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

@@ -39,7 +39,10 @@ const INIT=`(()=>{ const A=window.__AU={last:[],lt:0,ltMs:0,frames:0};
       if(tx&&r.right>0&&r.left<W&&r.top<H&&r.bottom>0){ const fs=parseFloat(cs.fontSize); if(fs<11&&!seen.has('fs'+tx)){ seen.add('fs'+tx); P.push({k:'작은 글씨',v:fs.toFixed(1)+'px',t:tx.slice(0,30)}); }
         if((e.scrollWidth>e.clientWidth+2&&cs.overflowX!=='visible'&&cs.overflowX!=='auto'&&cs.overflowX!=='scroll')||(cs.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)){ if(!seen.has('ov'+tx)){ seen.add('ov'+tx); P.push({k:'글자 잘림',t:tx.slice(0,30),v:e.scrollWidth+'>'+e.clientWidth}); } }
         if((r.right>W+2||r.left<-2)&&cs.position!=='fixed'&&!e.closest('.sc,.scroll,[style*=overflow]')){ const sp=e.parentElement&&getComputedStyle(e.parentElement).overflowX; if(sp!=='auto'&&sp!=='scroll'&&!seen.has('off'+tx)){ seen.add('off'+tx); P.push({k:'화면 밖',t:tx.slice(0,30),v:Math.round(r.left)+'~'+Math.round(r.right)}); } } } }
-    const B=A.btns(); for(const b of B){ if(Math.min(b.w,b.h)<36&&!seen.has('tg'+b.t+b.id)){ seen.add('tg'+b.t+b.id); P.push({k:'작은 터치 영역',t:b.t||b.id||b.cls.slice(0,20),v:b.w+'×'+b.h}); } }
+    const B=A.btns(); // 누르는 영역: 가운데에서 ±22px 지점을 눌렀을 때 그 버튼이 잡히는지 (보이는 크기와 별도)
+    const hitOK=(e,x,y)=>{ if(x<0||y<0||x>W-1||y>H-1) return true; const h=document.elementFromPoint(x,y); return !!h&&(h===e||e.contains(h)); };
+    for(const b of B){ const e=A.last[b.k]; const cx=b.x+b.w/2, cy=b.y+b.h/2; const ew=b.w>=44||(hitOK(e,cx-21,cy)&&hitOK(e,cx+21,cy)), eh=b.h>=44||(hitOK(e,cx,cy-21)&&hitOK(e,cx,cy+21));
+      if((!ew||!eh)&&!seen.has('tg'+b.t+b.id)){ seen.add('tg'+b.t+b.id); P.push({k:'작은 터치 영역',t:b.t||b.id||b.cls.slice(0,20),v:'보이는 '+b.w+'×'+b.h+' · 누르는 '+(ew?'44+':b.w)+'×'+(eh?'44+':b.h)}); } }
     for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i],c=B[j]; const ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x), oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y); if(ox>6&&oy>6) P.push({k:'버튼 겹침',t:(a.t||a.id)+' ↔ '+(c.t||c.id),v:ox+'×'+oy}); }
     // 시스템 문구에 남은 해요체·합니다체 (따옴표 대사 제외)
     const poli=[]; for(const e of els){ for(const n of e.childNodes){ if(n.nodeType!==3) continue; const s=n.textContent.trim(); if(!s||/["“”]/.test(s)) continue; const m=s.match(/[가-힣]+(요|니다)[.!?]?$/); if(m&&!/필요|중요|주요/.test(m[0])) poli.push(s.slice(-40)); } }

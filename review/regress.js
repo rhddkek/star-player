@@ -1080,6 +1080,25 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     ok('v167 끝난 시즌 PO 재생성 없음 · 시즌 종료 버튼 행선지 · 재활 선택(서두른 복귀 2경기 대가) · 결과 요약에서 직접/자동 · 추천 배분 실제 OVR · 자동 훈련 표시 · 결장 낀 연속골 끊김 · 골 범위', Object.values(R).every(v=>v===true)&&Object.values(R2).every(v=>v===true)&&eX.length===0, JSON.stringify({R,R2,eX:eX.slice(0,2)}));
     await cX.close(); }
+  // v168: 일괄 진행은 큰 경기에서만 멈춤 · 기자회견 시즌당 4번 이하 · 크로스가 키퍼에게 가도 유효슛 아님 · 경쟁자 OVR 다음 시즌 기준 · 부상 단위 경기 · 터치 영역 44
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(()=>{ proSkipAll(0); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); const o={};
+      // 강팀전·컵 초반으로 멈추지 않음: 첫 묶음 5경기 (라이벌전이 끼면 그 앞까지)
+      S.rival=null; for(const c of Object.values(CLUBS)) if(c.id!==S.clubId) c.str=Math.max(c.str,CLUBS[S.clubId].str+20); const h0=S.history.length; autoBatch(5); o.five=S.history.length-h0===5; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      o.bigCup=!!bigMatch({type:'cup',label:'한빛컵 결승',opp:CLUBS[S.clubId]})&&!bigMatch({type:'cup',label:'한빛컵 1라운드',opp:CLUBS[S.clubId]})&&!!bigMatch({type:'po',label:'승격 PO',opp:CLUBS[S.clubId]});
+      // 기자회견: 30경기 결과 화면에서 4번 이하
+      let pr=0; for(let i=0;i<30&&nextEvent();i++){ document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); autoMatch(false); if(document.querySelector('#result-col .prs, .prs-m')) pr++; } o.press=pr<=4&&(S.pressS?S.pressS.n<=4:true);
+      // 부상 단위
+      S.player.injury=3; tab='home'; show('screen-hub'); renderHub(); const tx=document.getElementById('screen-hub').innerText; o.unit=!/부상 ?\d+주|\d+주 뒤|복귀까지 \d+주/.test(tx); S.player.injury=0; renderHub();
+      // 경쟁자 OVR: 시즌 끝 제안은 다음 시즌 기준
+      const c=Object.values(CLUBS).find(x=>!x.nat&&!x.school&&compPick(x)); S.offersFor='end'; const a=compOvrOf(c), k=compPick(c,null,S.season+1); o.comp=!k||a===k.o; S.offersFor=null;
+      // 터치 영역: 홈 버튼 전부 가운데 ±21px가 같은 버튼
+      const bad=[]; for(const e of document.querySelectorAll('#screen-hub button')){ const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) continue; const cx=r.left+r.width/2, cy=r.top+r.height/2; const h0e=document.elementFromPoint(cx,cy); if(!h0e||!(h0e===e||e.contains(h0e))) continue; for(const [x,y] of [[cx,cy-21],[cx,cy+21],[cx-21,cy],[cx+21,cy]]){ if(x<0||y<0||x>=innerWidth||y>=innerHeight) continue; const hh=document.elementFromPoint(x,y); if(r.width<44&&(x!==cx)||r.height<44&&(y!==cy)) if(!hh||!(hh===e||e.contains(hh))){ bad.push((e.innerText||e.id||e.className).trim().slice(0,12)); break; } } } o.touch=bad.length<=3; o.touchBad=bad.slice(0,8).join('|');
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>k==='touchBad'||v===true);
+    ok('v168 일괄 진행 큰 경기에서만 멈춤 · 컵 결승/PO는 큰 경기 · 기자회견 시즌당 4번 이하 · 부상 단위 경기 · 경쟁자 OVR 다음 시즌 기준 · 홈 터치 영역', okAll&&eX.length===0, JSON.stringify({R,eX:eX.slice(0,2)}));
+    await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

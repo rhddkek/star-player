@@ -1398,7 +1398,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // 개막 창을 안 봤으면 경기 시작 대신 개막 창
       { S.story=storyPick(); if(S.story){ S.story.seen=0; tab='home'; show('screen-hub'); renderHub(); await w(60); clr(); clearTimeout(svModal._t); const g=el('btn-go'); if(g){ g.click(); await w(80); o.svGate=!!document.querySelector('.sv-m')&&!M; } else o.svGate='버튼 없음'; clr(); S.story.seen=1; } else o.svGate='이야기 없음'; }
       // 행동 안내: 최소 1.6초 · 같은 안내 경기당 2번
-      { M=null; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); const e=el('ahint'); M.t=10; ahDom({t:'안내 A'}); M.t=10.5; ahDom({t:'안내 B'}); const hold=e._t==='안내 A'; M.t=12.5; ahDom({t:'안내 B'}); const sw=e._t==='안내 B'; M.t=15; ahDom({t:'안내 A'}); M.t=17; ahDom({t:'안내 B'}); M.t=19; ahDom({t:'안내 A'}); const cap=e._t!=='안내 A'; o.hint=hold&&sw&&cap; o.hintD=[hold,sw,cap,e._t];
+      { M=null; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); const e=el('ahint'); M.t=40; ahDom({t:'안내 A'}); M.t=40.5; ahDom({t:'안내 B'}); const hold=e._t==='안내 A'; M.t=45.5; ahDom({t:'안내 B'}); const sw=e._t==='안내 B'; M.t=48; ahDom({t:'안내 A'}); M.t=50; ahDom({t:'안내 B'}); M.t=52; ahDom({t:'안내 A'}); const cap=e._t!=='안내 A'; /* v175: 처음 보는 안내는 5초(첫 30초 8초) 간격이라 시각을 30초 뒤로 */ o.hint=hold&&sw&&cap; o.hintD=[hold,sw,cap,e._t];
         // 지난 경기 자막이 다음 경기에 남지 않음
         const tk=el('ticker'); tk.innerHTML='<b>90+1\'</b> 추가시간 +2분'; tk.classList.add('show'); ambience(false); M=null; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); o.ticker=!tk.classList.contains('show')&&!tk.textContent; ambience(false); M=null; show('screen-hub'); }
       // A매치 줄은 대표팀
@@ -1410,6 +1410,34 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okAll=Object.entries(R).every(([k,v])=>['skipD','storyMixD','recD','domD','abContD','hintD','headD','injD'].includes(k)||v===true||v==='제안 없음'||v==='칸 없음')&&eX.length===0;
     ok('v174 직접 뛴 시간 60% · 이야기 꾸준함/도전 · 돈 판정 · 추천은 강등권 제외 · 국내 상위 리그 중위권 제안 · 큰 경기 자동은 그 시즌 안 물음 · 멈춤에서 자동이면 일괄 이어서 · 개막 창 먼저 · 안내 빈도 · 자막 · A매치 줄 · 부상 버튼 · 꼬리 점 · 머리줄 44px · 돋보기', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v175: 일괄 창 왼쪽 칸 묶음 · 줄어든 창 버튼 44px · 국기 · 시상식 첫 장 경기 흐름 · 시상식 중 알림 미룸 · 창이 열리면 알림 거둠 · 처음 보는 안내 간격 · 1년 만의 이적 한 번 · 이야기 절반 보상·도전 안 함 · 살 수 있는 것 · 부상 버튼
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.player.career.apps=40; S.noReplay=true; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr(); S.rival=null; tab='home'; renderHub(); await w(100); clr();
+      // 붐비는 일괄 창: '다음' 칸이 버튼 위 · 버튼 높이(줄어든 뒤) 44px · 주간 활동은 내 기록 칸 안
+      { S.story={id:'away',ic:'🧳',t:'원정 응원단',k:'awD',n:2,lab:'원정 경기 직접 뛰어 승리',u:'번',season:S.season,club:S.clubId,seen:1,done:false,pt:1,rep:60}; const nm0=window.nearMiss; window.nearMiss=()=>'Lv.6까지 XP 110'; const nx=nextEvent(); const L=[]; for(let k=0;k<6;k++) L.push({opp:nx.opp,my:k%3,op:1,g:k%2,a:0,sg:k,lbl:''}); abSummary(L,'big',6,6,{shot:6,pass:2}); await w(120); window.nearMiss=nm0; const m=document.querySelector('.ab-m'); const q=m.querySelector('.ab-side>.ab-nx').getBoundingClientRect(), bb=m.querySelector('.ab-b').getBoundingClientRect(); const hs=[...m.querySelectorAll('.ab-b .btn')].map(x=>x.getBoundingClientRect().height); o.abFit=q.bottom<=bb.top+1&&hs.every(h=>h>=43.5)&&!!m.querySelector('.ab-me .ab-wk')&&!/^\s*·/.test(m.querySelector('.ab-nx .nw').textContent); o.abD=[Math.round(q.bottom),Math.round(bb.top),hs.map(Math.round)]; clr(); S.story=null; }
+      // 국가대표는 국기
+      { const f=embHTML(CLUBS['nat-o0'],26), k=embHTML(NAT_ME,26), c=embHTML(CLUBS[S.clubId],26); o.flag=f.includes('emb-f')&&k.includes('emb-f')&&!c.includes('emb-f'); }
+      // 시상식 첫 장: 경기 흐름
+      { for(let i=0;i<6;i++) autoMatch(true); o.flow=seasonStoryHTML({season:S.season,div:divOf(S.clubId).id}).includes('st-flow'); }
+      // 시상식 중 알림은 미룸 → 시상식이 끝나면 뜸
+      { const t=el('toast'); t.classList.remove('show'); toast.q=[]; show('screen-cer'); toast('알림 미룸 검사'); await w(80); const s1=t.classList.contains('show'); show('screen-hub'); tab='home'; renderHub(); await w(100); clr(); for(let i=0;i<20&&!(t.classList.contains('show')&&t.textContent==='알림 미룸 검사');i++) await w(100); o.cerToast=!s1&&t.textContent==='알림 미룸 검사'; t.classList.remove('show'); }
+      // 알림이 뜬 뒤 창이 열려 겹치면 알림을 거둠
+      { const t=el('toast'); toast.q=[]; toast('창 열림 검사'); await w(50); const on=t.classList.contains('show'); const r=t.getBoundingClientRect(); const md=h(`<div class="hub-modal"><div class="card" style="position:fixed;left:0;top:0;width:100vw;height:100vh"></div></div>`); document.body.append(md); await w(30); o.yield=on&&!t.classList.contains('show')&&(toast.q||[]).includes('창 열림 검사'); md.remove(); toast.q=[]; }
+      // 처음 보는 안내는 첫 30초에 8초 간격
+      { M=null; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); const e=el('ahint'); M.t=1; ahDom({t:'안내 가'}); const a1=e._t==='안내 가'; M.t=5; ahDom({t:'안내 나'}); const b1=e._t!=='안내 나'; M.t=9.5; ahDom({t:'안내 나'}); const b2=e._t==='안내 나'; o.hintGate=a1&&b1&&b2; o.hintGateD=[a1,b1,b2]; ambience(false); M=null; show('screen-hub'); }
+      // 1년 만의 이적: '계약' 줄 이름 아래 한 번
+      { S.joinS=S.season; S.contractEnd=S.season+2; S.hops=[]; const ids=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.id!==S.clubId).slice(0,3).map(c=>c.id); S.offers=ids.map(id=>({clubId:id,wage:S.wage*2,years:2})); S.offersFor='end'; offerGrid.sel=null; tab='transfer'; renderHub(); await w(120); clr(); o.hop=document.querySelectorAll('.ofx-c.lab small.bad').length===1&&document.querySelectorAll('.ofx-c em.bad').length===0; o.hopD=[document.querySelectorAll('.ofx-c.lab small.bad').length,document.querySelectorAll('.ofx-c em.bad').length]; S.offers=[]; S.offersFor=null; tab='home'; renderHub(); await w(60); clr(); }
+      // 이야기 정산: 절반이면 보상 절반 · 직접 뛴 경기가 없으면 '도전 안 함'
+      { const hm=(home)=>({season:S.season,round:30,type:'league',a:home?S.clubId:'x',b:home?'x':S.clubId,opp:'x',ga:2,gb:0,goals:0,assists:0,rating:6.8,bench:false,injured:false,dnp:false,auto:false,club:S.clubId,lf:1}); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:3,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const p0=S.player.points; S.history.push(hm(true),hm(true)); const n=[]; const r=storySettle(n); o.half=r.st==='half'&&S.player.points===p0+1&&/절반/.test(n.join()); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:1,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const r2=storySettle([]); o.skip=r2.st==='skip'; S.story=null; }
+      // 살 수 있는 것은 홈 목표 칸에
+      { S.player.money=900000; tab='home'; renderHub(); await w(80); clr(); o.buy=!!document.querySelector('[data-bgk="buy"]'); S.player.money=1000; }
+      // 부상 큰 버튼: 줄어든 뒤에도 44px
+      { S.player.injury=3; tab='home'; renderHub(); await w(80); clr(); const a=el('btn-auto'); o.inj44=!!a&&a.getBoundingClientRect().height>=43.5; o.injD=a&&Math.round(a.getBoundingClientRect().height); S.player.injury=0; renderHub(); await w(60); clr(); }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['abD','hintGateD','hopD','injD'].includes(k)||v===true)&&eX.length===0;
+    ok('v175 일괄 창 왼쪽 칸 · 버튼 44px · 국기 · 시상식 경기 흐름 · 시상식 중 알림 미룸 · 창 열리면 알림 거둠 · 처음 보는 안내 간격 · 1년 만의 이적 한 번 · 이야기 절반·도전 안 함 · 살 수 있는 것 · 부상 버튼', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

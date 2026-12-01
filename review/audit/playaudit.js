@@ -99,7 +99,7 @@ let shotN=0, liveShots=0;
       const wx=tx-st.ux, wy=ty-st.uy, m=Math.hypot(wx,wy)||1; const sx=-wy/m, sy=wx/m; // 가로 화면: 화면 오른쪽 = 공격 방향
       const want=new Set(); if(m>0.8){ if(sx>0.38) want.add('ArrowRight'); if(sx<-0.38) want.add('ArrowLeft'); if(sy>0.38) want.add('ArrowDown'); if(sy<-0.38) want.add('ArrowUp'); if(m>6) want.add('Shift'); }
       await keyset(want);
-      if(elapsedMin()>MAXMIN||(Date.now()-M0)>9*60000){ R.notes.push(`실경기 시간 초과(${kind}) → 메뉴에서 남은 경기 자동`); await keyset(new Set()); const bs=await btns(); const mb=bs.find(x=>x.t==='메뉴'); if(mb) await tap(mb,'시간 초과'); await sleep(300); const bs2=await btns(); const sk=find(bs2,/남은 경기 자동|건너뛰/); if(sk) await tap(sk,'시간 초과'); await sleep(300); const bs3=await btns(); const ok=find(bs3,/자동|확인|넘기기/); if(ok) await tap(ok,'시간 초과'); }
+      if(elapsedMin()>MAXMIN||(Date.now()-M0)>9*60000){ rec.to=(rec.to||0)+1; if(rec.to>4){ R.notes.push(`시간 초과 처리 5회 실패(${kind}) — 실경기 중단`); break; } R.notes.push(`실경기 시간 초과(${kind}) → 메뉴에서 남은 시간 자동`); await keyset(new Set()); const bs=await btns(); const mb=bs.find(x=>x.t==='메뉴'); if(mb) await tap(mb,'시간 초과'); await sleep(300); const bs2=await btns(); const sk=find(bs2,/남은 (경기|시간) 자동|건너뛰/); if(sk) await tap(sk,'시간 초과'); await sleep(300); const bs3=await btns(); const ok=find(bs3,/^자동 진행|자동|확인|넘기기/,/복귀/); if(ok) await tap(ok,'시간 초과'); }
       await sleep(70); }
     await keyset(new Set());
     const f1=await ev(()=>__AU.frames), lt1=await ev(()=>({n:__AU.lt,ms:__AU.ltMs})); const sec=(Date.now()-M0)/1000; const L=rec.last||{}; const pt=Math.max(1,rec.meT+rec.mateT+rec.oppT+rec.looseT);

@@ -3417,6 +3417,7 @@ body.land-fit #screen-hub #hub-col .ofx-more{min-height:55px!important;min-width
 .neg-m .neg-b{position:sticky}.neg-m .neg-b::before{content:'';position:absolute;left:-12px;right:-12px;top:-30px;height:30px;background:linear-gradient(to bottom,rgba(246,239,223,0),#f6efdf 85%);pointer-events:none}
 body.land-fit #screen-hub #hub-col #tab-skill .skd .btn{min-height:55px!important}
 .hub-modal.hl-m .hl-go{min-height:54px!important} /* v170: 스킬 습득 버튼·속보 계속 버튼 누르는 높이 44 */
+#screen-result .pg-x{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25} /* v170: 결과 화면 '다음 …' 줄이 말줄임으로 잘리던 것 → 두 줄 허용 */
 </style>
 
 <!-- ============ TITLE / NEW PLAYER ============ -->
@@ -7436,7 +7437,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   if(!pl.isUser&&pl.role!=='GK'&&!M.setPiece&&(pl.kpFinT>M.t||pl.maeFinT>M.t)&&M.t-(pl.gotT||0)<0.45&&(pl.kpFinT>M.t?(gd<17||gd<23&&theirs.some(q=>q.role!=='GK'&&dist(q,pl)<3.5)):gd<21)){ const kp=pl.kpFinT>M.t; const f=kp?(pl.kpP||1)*1.25:1.15; pl.kpFinT=0; pl.maeFinT=0; pl.brkT=0; if(mfFinish(pl,goal,f,kp?'원터치 마무리!!':'원터치!!',kp?'#6ff0d0':'#ffd86b')) return; }
   if(pl.maeFinT>M.t&&M.t-(pl.gotT||0)>=0.45) pl.maeFinT=0;
   if(pl.brkT>M.t&&!pl.isUser&&pl.role!=='GK'&&!M.setPiece){ const ah=theirs.filter(q=>q.role!=='GK'&&(q.y-pl.y)*dir>-0.5&&Math.abs(q.x-pl.x)<9&&(q.y-pl.y)*dir<10);
-    if(gd<15.5||(gd<24&&ah.length)){ if(pl.touchT<=0.05){ pl.brkT=0; if(pl.kpFinT>M.t){ const f=(pl.kpP||1)*1.25; pl.kpFinT=0; if(mfFinish(pl,goal,f,'마무리!!','#6ff0d0')) return; } shoot(pl,goal.x+(pl.x<goal.x?1:-1)*rnd(1.4,3.0),goal.y,{power:0.85}); return; } }
+    if(gd<15.5||(gd<24&&ah.length)){ if(pl.touchT<=0.05){ pl.brkT=0; if(pl.kpFinT>M.t){ const f=(pl.kpP||1)*1.25; pl.kpFinT=0; if(mfFinish(pl,goal,f,'마무리!!','#6ff0d0')) return; } aiShootQ(pl,goal,goal.x+(pl.x<goal.x?1:-1)*rnd(1.4,3.0),{power:0.85}); return; } }
     else if(!ah.length){ pl.boostT=Math.max(pl.boostT||0,0.3); pl.ai.tx=goal.x+(pl.x-goal.x)*0.35; pl.ai.ty=goal.y-dir*9; return; } }
   if(pl.kickoffPassT!=null&&team===0){ pl.kickoffPassT=null; const uu=M.user; if(uu!==pl&&dist(uu,pl)<30){ passTo(pl,uu,{sure:true,power:0.5}); return; } }
   if(team===0&&pl.deliveryT>0&&pl.finK){ pl.deliveryT=0; const fk=pl.finK; pl.finK=null; const air=M.ball.z>1.2; mfFinish(pl,goal,pl.delP||1,pl.finTxt||'원터치!!',pl.finCol||'#ffe066',{volley:fk==='volley'||air&&fk!=='god',header:air&&fk==='god',god:fk==='god'}); return; } /* v145: 스쿱 발리 · 신의 한 수 마무리 */
@@ -7490,7 +7491,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   }
   // ── 크로스: 측면 깊은 곳이면 박스 안으로 ──
   { const eX=stl==='earlyX'||pk==='wing'; const deep=eX?(team===0?pl.y<40:pl.y>H-40):(team===0?pl.y<29:pl.y>H-29); const wide=Math.abs(pl.x-W/2)>(eX?14:15.5); const byl=team===0?pl.y<13:pl.y>H-13; if(deep&&wide&&pl.dwLog!==pl.gotT){ pl.dwLog=pl.gotT; const dg=M.dbg||(M.dbg={}); dg['dw'+team]=(dg['dw'+team]||0)+1; } if(deep&&wide&&Math.random()<(byl?0.9:stl==='earlyX'?0.65:pk==='wing'?0.6:stl==='cutIn'?0.3:pk==='tiki'?0.35:0.55)){ /* v126: 크로스를 더 자주 · 끝줄 근처면 거의 항상 */ const dg=M.dbg||(M.dbg={}); if(stl==='earlyX') dg['earlyX'+team]=(dg['earlyX'+team]||0)+1; const box=mine.filter(q=>q!==pl&&q.role!=='GK'&&Math.abs(q.x-W/2)<15&&Math.abs(q.y-goal.y)<22); const t=box.sort((a,c)=>Math.abs(a.y-goal.y)-Math.abs(c.y-goal.y))[0]; if(t){ const dg2=M.dbg||(M.dbg={}); dg2['cross'+team]=(dg2['cross'+team]||0)+1; passTo(pl,t,{power:0.9,lead:0.5,cross:Math.random()<0.6?'high':'low'}); if(team===0) M.crossT=M.t; if(t.isUser) popup(t.x,t.y-2.4,'크로스 온다!','#9fd0ff'); return; } } }
-  if(stale&&gd<30){ shoot(pl,goal.x+rnd(-2.6,2.6),goal.y,{power:0.7}); return; }
+  if(stale&&gd<30){ aiShootQ(pl,goal,goal.x+rnd(-2.6,2.6),{power:0.7}); return; }
   if(tac==='long'&&pl.role==='DF'&&Math.random()<0.12){ const fw=mine.filter(q=>q.role==='FW'&&nearest(theirs,q)[1]>2.5).sort((a,c)=>nearest(theirs,c)[1]-nearest(theirs,a)[1]); const t=fw[0]; if(t){ passTo(pl,t,{air:true,power:0.95}); return; } }
   // 침착함: 압박이 없으면 잡고 고개 들 시간 (0.3~0.9초), 그동안은 앞으로 몰고 감
   if(pl.composeT==null){ const r0=Math.random(); pl.composeT=nod<1.6?0.12+r0*0.15:nod<3?0.3+r0*0.3:pk==='tiki'?0.4+r0*0.35:pk==='build'&&ownH?0.65+r0*0.6:pk==='counter'?0.2+r0*0.3:0.5+r0*0.5; } /* v169: 받자마자 차던 것(0.3초 안 46%) → 압박·계획에 따라 0.15~1.2초 잡고 봄 */
@@ -7555,7 +7556,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   if(composing&&!urgP&&(!pressured||nod>1.3)){ /* 잡고 보기: 아래 드리블로 · v169 가벼운 압박이면 한 번은 잡아 둠 */ }
   else if(best&&wantPass&&pressured&&bRisk>=0.5&&safe&&safe!==best&&sRk<bRisk-0.25&&sRk<0.45){ doPass(safe); return; } /* v169: 붙었을 땐 점수 높은 패스보다 막히지 않을 패스 (붙은 상태 패스가 바로 앞에서 끊기던 것) */
   else if(best&&wantPass&&((bs>2&&(bRisk<(dist(pl,best)>28?0.3:0.45)||nod<1.1||stale))||(stale&&bRisk<0.8)||(pressured&&bs>-2&&(bRisk<(dist(pl,best)>28?0.3:0.55)||nod<1.1)))){ /* v169: 막힐 패스(위험 0.5↑ 성공 58%)는 덜 차고 몸으로 지킴 */ doPass(best); return; } /* v164: 위험한 패스보다 몸으로 버티기·벗겨내기 */
-  if(stale&&gd<34){ shoot(pl,goal.x+rnd(-2.6,2.6),goal.y,{power:0.7}); return; }
+  if(stale&&gd<34){ aiShootQ(pl,goal,goal.x+rnd(-2.6,2.6),{power:0.7}); return; }
   if(best&&bs>14&&bRisk<0.4&&!composing&&!carrying&&Math.random()<0.2){ doPass(best); return; } // 아주 좋은 패스길은 놓치지 않음
   if(pressured&&!carrying&&pl.role==='DF'&&(!best||bs<=-2)){ kick(pl,rnd(-0.5,0.5),dir,24,5); return; } // 걷어내기
   // 드리블: 골 방향 + 상대 회피 (+ 내 선수 쪽으로 살짝 끌어 연결)
@@ -7601,6 +7602,7 @@ function aiShotOn(pl,goal,gd,o){ const [,od]=nearest(M.players.filter(q=>q.team!
 function aiShotMiss(pl,goal,gd,o){ const side=Math.random()<0.5?-1:1; const dg=M.dbg||(M.dbg={});
   if(Math.random()<0.42&&!o.header){ dg['over'+pl.team]=(dg['over'+pl.team]||0)+1; return shoot(pl,goal.x+rnd(-3,3),goal.y,{...o,power:o.power||0.75,over:true}); }
   dg['wide'+pl.team]=(dg['wide'+pl.team]||0)+1; return shoot(pl,goal.x+side*(GOAL_W/2+rnd(0.7,1.4+gd*0.07)),goal.y,{...o,power:o.power||0.7}); }
+function aiShootQ(pl,goal,aimx,o={}){ const gd=dist(pl,goal); if(pl.touchT<=0.05&&Math.random()>aiShotOn(pl,goal,gd,o)*(o.fk?0.75:1)) return aiShotMiss(pl,goal,gd,o); return shoot(pl,aimx,goal.y,o); } /* v170: 단독 돌파·오래 끈 슛·직접 프리킥도 같은 슛 결과 모델 (실경기 상대 유효슛 64%의 나머지 경로) */
 function aiShot(pl,goal,o={}){ if(!o.force&&aiShotSkill(pl,goal,dist(pl,goal))) return; const dg=M.dbg||(M.dbg={}); dg['shot'+pl.team]=(dg['shot'+pl.team]||0)+1; const gk=M.players.find(q=>q.role==='GK'&&q.team!==pl.team); const gd=dist(pl,goal); const off=gk&&Math.abs(gk.y-goal.y)>4; const r=Math.random();
   if(pl.touchT<=0.05&&Math.random()>aiShotOn(pl,goal,gd,o)) return aiShotMiss(pl,goal,gd,o);
   if(off&&gd<26&&r<0.5) return shoot(pl,goal.x+rnd(-1.5,1.5),goal.y,{power:0.5,lob:true,...o});
@@ -7615,7 +7617,7 @@ function aiSetPiece(pl,team,mine,theirs,goal,sp){
   if(sp.type==='corner'){ if(team===0&&M.cornerRun&&M.t-sp.t0<2.4) return; /* 내 선수가 자리 잡을 시간 */ const box=mine.filter(q=>q!==pl&&q.role!=='GK'&&Math.abs(q.x-W/2)<14&&Math.abs(q.y-goal.y)<16); const uIn=box.find(q=>q.isUser); const [,uo]=uIn?nearest(theirs,uIn):[null,0]; const t=(uIn&&(M.cornerToUser||uo>1.6||Math.random()<0.5||(pl.buddy&&(M.buddySt||0)>=2)))?uIn:box[Math.floor(Math.random()*box.length)]; M.cornerRun=null; M.cornerToUser=false; if(t&&t.isUser&&pl.buddy&&(M.buddySt||0)>=2){ M.setPlayT=M.t+3; popup(pl.x,pl.y-2.2,'세트 플레이! (호흡)','#ffd25a'); }
     if(t) passTo(pl,t,{cross:'high',corner:true}); else { const tx=W/2+rnd(-5,5), ty=goal.y+(team===0?9:-9), d=Math.hypot(tx-pl.x,ty-pl.y), T=clamp(0.85+d*0.011,1.05,1.3), k=loftKick(T,d); kick(pl,tx-pl.x,ty-pl.y,k.sp,(2.4+11*T*T)/T); M.ball.crossH=true; M.ball.cornX=true; } return; } /* v87: 코너는 머리 높이(2.4m)로 떨어지게 */
   if(sp.type==='pen'){ shoot(pl,goal.x+rnd(-3,3),goal.y,{power:0.8}); return; }
-  if(sp.type==='fk'){ const gd=dist(pl,goal); { const uu=M.user; if(team===0&&uu!==pl&&dist(uu,pl)<30&&open(uu)>2.5&&gd>=27){ passTo(pl,uu,{power:0.5}); return; } } if(!sp.indirect&&gd<(M.wallPl?30:27)&&Math.random()<(M.wallPl?0.75:0.6)){ if(M.wallPl) fkKick(pl,{ax:rnd(-0.9,0.9),spin:[-1,0,1,1][Math.floor(Math.random()*4)]},rnd(0.5,0.8)); else shoot(pl,goal.x+rnd(-2.5,2.5),goal.y,{power:0.75}); return; }
+  if(sp.type==='fk'){ const gd=dist(pl,goal); { const uu=M.user; if(team===0&&uu!==pl&&dist(uu,pl)<30&&open(uu)>2.5&&gd>=27){ passTo(pl,uu,{power:0.5}); return; } } if(!sp.indirect&&gd<(M.wallPl?30:27)&&Math.random()<(M.wallPl?0.75:0.6)){ if(M.wallPl) fkKick(pl,{ax:rnd(-0.9,0.9),spin:[-1,0,1,1][Math.floor(Math.random()*4)]},rnd(0.5,0.8)); else aiShootQ(pl,goal,goal.x+rnd(-2.5,2.5),{power:0.75,fk:true}); return; }
     if(gd<40&&Math.abs(pl.x-W/2)>13&&Math.random()<0.7){ const box=mine.filter(q=>q!==pl&&q.role!=='GK'&&Math.abs(q.x-W/2)<14&&Math.abs(q.y-goal.y)<17); const uIn=box.find(q=>q.isUser); const t=uIn&&Math.random()<0.55?uIn:box[Math.floor(Math.random()*box.length)]; if(t){ passTo(pl,t,{cross:'high',corner:true}); return; } } /* v87: 측면 프리킥은 박스 안으로 크로스 */
     let best=null,bs=-1e9; mine.forEach(q=>{ if(q===pl||q.role==='GK') return; const d=dist(q,pl); if(d<4||d>35) return; const sc=open(q)*1.4+(pl.y-q.y)*(team===0?1:-1)*0.4-d*0.1; if(sc>bs){bs=sc;best=q;} });
     if(best) passTo(pl,best,{power:0.55}); else kick(pl,0,team===0?-1:1,22,5); return; }

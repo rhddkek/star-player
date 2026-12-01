@@ -3308,14 +3308,12 @@ tr[data-pid]{cursor:pointer}tr[data-pid]:active{background:rgba(60,180,140,.12)}
 /*</u16>*/
 
 /* v168: 터치 영역 최소 44×44 — 보이는 크기는 두고 누르는 영역만 넓힘 (경기 화면 제외). 자주 누르는 닫기·± ·선택지는 보이는 크기도 키움 */
-:where(#screen-hub,#screen-result,#screen-cer,#screen-title,#screen-pro,.hub-modal) :where(button,.btn,[role=button]):not(.neg3 button):not(.st2 .pm button){position:relative}
-:where(#screen-hub,#screen-result,#screen-cer,#screen-title,#screen-pro,.hub-modal) :where(button,.btn,[role=button]):not(.neg3 button):not(.st2 .pm button)::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);background:transparent;pointer-events:auto}
+.hit44::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,var(--h44,44px));height:max(100%,var(--h44,44px));transform:translate(-50%,-50%);background:transparent;pointer-events:auto}
 .nohit::after{display:none!important}
 .ab-x,.mt-x,.gp-x,.up-x{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 .st2 .pm button::after{inset:auto!important;left:50%!important;top:50%!important;width:max(100%,48px)!important;height:44px!important;transform:translate(-50%,-50%)}
 .prs-b{min-height:44px!important}
-#screen-hub .gearbtn{width:40px!important;height:40px!important}
-#screen-hub .gearbtn.bellbtn{margin-right:8px}
+@media (min-aspect-ratio:1/1){ #screen-hub .gearbtn{width:40px!important;height:40px!important} #screen-hub .gearbtn.bellbtn{margin-right:8px} }
 @media (min-aspect-ratio:1/1){ #screen-hub .card.nm2 > .hm-mode{margin-bottom:14px!important} }
 </style>
 
@@ -10283,6 +10281,13 @@ function fitNow(){ if(fitBusy) return; fitBusy=true; try{ const p=document.query
 <script>/* v115: 실행 뒤 남아 있던 패널을 새 값으로 다시 열기 */
 (function(){ const _rh=renderHub; let pend=null; const tryRe=()=>{ if(!pend) return; if(document.querySelector('.hub-modal')){ setTimeout(tryRe,250); return; } const f=pend; pend=null; try{ f(); }catch(e){} };
   renderHub=function(){ const mm=document.querySelector('.hub-modal.more-m'); const re=mm&&mm._re; if(re){ mm.remove(); } const r=_rh.apply(this,arguments); if(re){ pend=re; setTimeout(tryRe,0); } return r; }; })();
+</script>
+<script>/* v168: 44px보다 작은 버튼만 누르는 영역을 44×44로 넓힘 (보이는 크기 유지). 경기 중엔 쉼 */
+(function(){ const SC='#screen-hub,#screen-result,#screen-cer,#screen-title,#screen-pro,.hub-modal'; let q=0;
+  function run(){ q=0; const sm=document.getElementById('screen-match'); if(sm&&!sm.hidden) return;
+    document.querySelectorAll(':is('+SC+') :is(button,.btn,[role=button])').forEach(e=>{ if(e.closest('.neg3')||e.matches('.st2 .pm button')) return; const r=e.getBoundingClientRect(); if(!r.width||!r.height) return; const small=r.width<44||r.height<44; if(small!==e.classList.contains('hit44')) e.classList.toggle('hit44',small); if(small){ const z=e.offsetWidth?r.width/e.offsetWidth:1; const v=Math.ceil(44/(z||1))+'px'; if(e._h44!==v){ e._h44=v; e.style.setProperty('--h44',v); if(getComputedStyle(e).position==='static') e.style.position='relative'; } } }); } /* 확대·축소(zoom 0.8)된 화면에서도 실제 44px */
+  const kick=()=>{ if(!q) q=requestAnimationFrame(run); };
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',kick); addEventListener('orientationchange',kick); kick(); })();
 </script>
 <script>/* v116: 구단 이름·버튼 글자가 칸에 맞게 (잘림·두 줄·겹침 정리) */
 (function(){

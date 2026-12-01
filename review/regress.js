@@ -752,7 +752,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   // v141: GPT 시즌 3·4 후기 — 큰 경기 예고 · 명단 제외 사유 · 찬스 목표 맞춤 · 자동 진행 내 기록 · 시즌 결산
   { const cG=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pq=await cG.newPage(); const eG=[]; pq.on('pageerror',e=>eG.push(e.message));
     await pq.goto(FILE); await pq.waitForTimeout(500); await pq.tap('#go-create'); await pq.waitForTimeout(300); await pq.tap('#btn-new'); await pq.waitForTimeout(400);
-    const R=await pq.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); proSkipAll(1); S.tutSeen=true; S.compIntro=false; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); const o={}; const p=S.player; const d=divOf(S.clubId).id;
+    const R=await pq.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); proSkipAll(1); S.tutSeen=true; S.compIntro=false; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); S.rival=null; /* v168: 라이벌전도 큰 경기 — 첫 묶음이 라이벌전 앞에서 멈추지 않게 */ const o={}; const p=S.player; const d=divOf(S.clubId).id;
       o.big0=bigMatch(nextEvent())===null; S.trust=80; autoBatch(5); await w(150); const am=document.querySelector('.ab-m'); o.me=!!am&&/선발|교체|출전 없음/.test((am.querySelector('.ab-me b')||{}).textContent||''); o.hlOk=!am||[...am.querySelectorAll('.ab-hl')].every(x=>x.textContent.length>0); document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
       let n=0; while(nextEvent()&&n<150){ const e=nextEvent(); if(e.type==='league'&&S.round>=seasonLen(d)) break; autoMatch(true); n++; } const ev=nextEvent(); o.last=!!ev&&ev.type==='league'&&S.round===seasonLen(d);
       if(!o.last){ o.skip='최종전 전에 시즌이 끝남(무작위)'; return o; }

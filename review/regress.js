@@ -1277,7 +1277,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // 시즌 마감 계산 (득점표 여러 번)
       { let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } clr(); const t0=performance.now(); endSeason(); o.endMs=Math.round(performance.now()-t0); o.end=o.endMs<400; clr(); }
       // 이정표: 홈 커리어 목표와 같은 숫자
-      { S.player.xp=0; S.player.career.goals=23; S.cm={}; const nm0=String(nearMiss()); /* v172: 레벨업 직전(XP 1)이면 그 줄이 먼저 나와 흔들리던 것 */ S.player.career.goals=28; const nm=String(nearMiss()); o.ms=!/25골까지/.test(nm0)&&(/통산 30골까지 2골/.test(nm)||/시즌 목표/.test(nm)); o.msT=nm0.slice(0,40)+' / '+nm.slice(0,60); }
+      { const rq0=window.radarInfo; window.radarInfo=()=>null; /* v179: 스카우트 제안 직전 줄(1.2)이 먼저 나와 흔들리던 것 */ S.player.xp=0; S.player.career.goals=23; S.cm={}; const nm0=String(nearMiss()); /* v172: 레벨업 직전(XP 1)이면 그 줄이 먼저 나와 흔들리던 것 */ S.player.career.goals=28; const nm=String(nearMiss()); o.ms=!/25골까지/.test(nm0)&&(/통산 30골까지 2골/.test(nm)||/시즌 목표/.test(nm)); o.msT=nm0.slice(0,40)+' / '+nm.slice(0,60); window.radarInfo=rq0; }
       return o; });
     const okAll=Object.entries(R).every(([k,v])=>['idxD','batchLt','endMs','msT'].includes(k)||v===true)&&eR.length===0;
     ok('v171d 득점표 색인 캐시 = 전체 훑기 · 화면 일괄 진행 경기마다 나눔(300ms 안) · 시즌 마감 400ms 안 · 이정표 = 커리어 목표', okAll, JSON.stringify({...R,eR:eR.slice(0,2)}));
@@ -1449,7 +1449,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       S.clubId=red.id; tab='home'; renderHub(); await w(100); clr(); const raw=uimgRaw('face'); uimg('face'); o.idle=await idle(); const u=uimg('face'); o.blob=u!==raw&&/^blob:|^data:/.test(u); const [h0]=await hueAt(raw,0.32,0.85), [h1,s1]=await hueAt(u,0.32,0.85); o.navyRaw=h0>=205&&h0<=250; o.redNow=(h1>=330||h1<=20)&&s1>0.3; o.hD=[Math.round(h0),Math.round(h1)];
       renderHub(); await w(150); clr(); o.homeImg=[...document.querySelectorAll('#tab-home img')].some(e=>/^blob:/.test(e.getAttribute('src')||''));
       // 남색 구단이면 그대로
-      const navy=L.find(c=>kitArtSkip(pickKit(c,[]))); if(navy){ S.clubId=navy.id; o.navySame=uimg('face')===uimgRaw('face'); } else o.navySame='남색 구단 없음';
+      const navy=L.find(c=>kitArtSkip(pickKit(c,[]))); if(navy){ S.clubId=navy.id; o.navySame=!kartCol()&&uimg('hero')===uimgRaw('hero'); } /* v179: 얼굴은 홈 그림을 잘라 쓰므로 원본 비교는 'hero'로 */ else o.navySame='남색 구단 없음';
       // 경기 중에는 그 경기 유니폼 색
       S.clubId=red.id; S.player.injury=0; S.trust=95; S.sel=null; { let g9=0; while(nextEvent()&&nextEvent().type!=='league'&&g9++<10) autoMatch(true); } /* 다음 경기가 A매치·부상이면 경기가 안 열리던 검사 흔들림 */ renderHome.mode='play'; S.lastMode='play'; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); M.paused=true; const mc=M.myTeamColor; o.matchCol=kitArtColor()===mc; ambience(false); M=null; show('screen-hub');
       // 멈춤 이유: 아직 넘기지 않은 꼬리표 · 일괄이 끝났고 다음이 큰 경기면 제목에
@@ -1500,6 +1500,24 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okAll=Object.entries(R).every(([k,v])=>['msTagD'].includes(k)||v===true)&&eX.length===0;
     ok('v178 대표팀 점수판 약칭 · n호골 꼬리표 · 직접 뛰기 방식 표시 · 라이벌전 시즌 한 번 · 창 열려 있으면 긴 알림 미룸', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v179: 얼굴은 홈 그림에서 잘라 씀 · 진 경기 회견 그림 · 계약 창·시즌 회고 전신 · 스킬 선물 그림도 구단 색(남색 머리카락은 그대로)
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      const idle=async()=>{ for(let k=0;k<80;k++){ await w(100); if(!KART_Q.length&&!KART_T&&!KART_BUSY) return true; } return false; };
+      const load=async u=>{ const im=new Image(); await new Promise(r=>{ im.onload=r; im.onerror=r; im.src=u; }); return im; };
+      const L=Object.values(CLUBS).filter(c=>!c.nat&&!c.school); const red=L.map(c=>({c,d:colorDist(pickKit(c,[]),'#c8102e')})).sort((a,b)=>a.d-b.d)[0].c; S.clubId=red.id;
+      { uimg('face'); await idle(); const f=await load(uimg('face')), hr=await load(uimgRaw('hero')); const ew=Math.round((FACE_CROP[2]-FACE_CROP[0])*hr.naturalWidth), eh=Math.round((FACE_CROP[3]-FACE_CROP[1])*hr.naturalHeight); o.faceHero=/^blob:|^data:/.test(uimg('face'))&&Math.abs(f.naturalWidth-ew)<=1&&Math.abs(f.naturalHeight-eh)<=1; o.faceD=[f.naturalWidth,f.naturalHeight,ew,eh]; }
+      { o.pressKey=pressKey({home:true,ga:0,gb:2})==='press_lose'&&pressKey({home:false,ga:2,gb:0})==='press_lose'&&pressKey({home:true,ga:1,gb:1})==='press'&&pressKey({home:false,ga:0,gb:3})==='press';
+        o.pressArt=!!uimgRaw('press_lose')&&uimgRaw('press_lose')!==uimgRaw('press'); const l0=S.look; const other=Object.keys(UI2_LOOK||{}).find(l=>l!=='field'&&!(UI2_LOOK[l]||{}).press_lose); if(other){ S.look=other; o.pressFall=uimgRaw('press_lose')===uimgRaw('press'); S.look=l0; } else o.pressFall=true; }
+      { const ids=L.filter(c=>c.id!==S.clubId).slice(0,2).map(c=>c.id); S.offers=ids.map(id=>({clubId:id,wage:S.wage*2,years:2})); S.offersFor='end'; tab='home'; renderHub(); await w(100); clr(); negotiate(0); await w(300); const im=document.querySelector('.neg-art img.art-full'); const r=im&&im.getBoundingClientRect(), pr=im&&im.parentElement.getBoundingClientRect(); o.negFull=!!im&&getComputedStyle(im).objectFit==='cover'&&Math.abs(r.width-pr.width)<3&&Math.abs(r.height-pr.height)<3; clr(); S.offers=[]; S.offersFor=null; }
+      { const d=divOf(S.clubId).id; const sl=S.seasonLog; S.seasonLog=[{season:S.season,club:S.clubId,apps:35,g:13,a:8,avg:6.26,rank:14,ovr:54,div:d}]; let html=''; try{ html=seasonReviewHTML({season:S.season,div:d},[],[]); }catch(e){ o.srvErr=String(e).slice(0,80); } S.seasonLog=sl; o.srvFull=/class="art-full"/.test(html); }
+      { const raw=uimgRaw('g_hd'); uimg('g_hd'); await idle(); const u=uimg('g_hd'); const cnt=async(src)=>{ const im=await load(src); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,c.width,c.height).data; let dark=0, redN=0; for(let i=0;i<d.length;i+=4){ if(d[i+3]<128) continue; const [h,s,l]=rgbHsl(d[i],d[i+1],d[i+2]); if(h>=198&&h<=252&&s>=0.25&&l>0.12&&l<0.27) dark++; if((h>=340||h<=15)&&s>0.4&&l>0.2&&l<0.7) redN++; } return [dark,redN]; }; const a=await cnt(raw), b2=await cnt(u); o.giftRed=u!==raw&&b2[1]>400&&a[1]<100; o.giftHair=b2[0]>=80; o.giftD=[a,b2];
+        S.introSk='pending'; giftPick(()=>{}); await w(200); const gi=document.querySelector('.gift-pick .gp-im'); o.giftUse=!!gi&&(gi.getAttribute('src')===uimg('g_'+(gi.closest('[data-gsel]')||{}).dataset.gsel)); clr(); S.introSk=null; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['faceD','giftD'].includes(k)||v===true)&&eX.length===0;
+    ok('v179 얼굴은 홈 그림에서 · 진 경기 회견 그림 · 계약 창·시즌 회고 전신 · 스킬 선물 그림 구단 색(머리카락 그대로)', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

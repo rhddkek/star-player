@@ -1519,6 +1519,23 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['faceD','giftD'].includes(k)||v===true)&&eX.length===0;
     ok('v179 얼굴은 홈 그림에서 · 진 경기 회견 그림 · 계약 창·시즌 회고 전신 · 스킬 선물 그림 구단 색(머리카락 그대로)', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
+  // v180: 계약 창은 계약할 구단 색 · 시즌 회고는 그 시즌 구단 색(대표 소집 뒤에도) · 새 전신·골 세리머니 그림은 선수 옷만 색 바꿈
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      const idle=async()=>{ for(let k=0;k<80;k++){ await w(100); if(!KART_Q.length&&!KART_T&&!KART_BUSY) return true; } return false; };
+      const px1=async(src,fx,fy)=>{ const im=new Image(); await new Promise(r=>{ im.onload=r; im.onerror=r; im.src=src; }); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); return [...x.getImageData(Math.round(c.width*fx),Math.round(c.height*fy),1,1).data].slice(0,3).join(','); };
+      const L=Object.values(CLUBS).filter(c=>!c.nat&&!c.school); const near=col=>L.map(c=>({c,d:colorDist(pickKit(c,[]),col)})).sort((a,b)=>a.d-b.d)[0].c; const red=near('#c8102e'), grn=near('#1f8f3f');
+      S.clubId=red.id; tab='home'; renderHub(); await w(100); clr(); renderHome.ev={type:'nat'}; const natC=kitArtColor();
+      { S.offers=[{clubId:grn.id,wage:S.wage*2,years:2}]; S.offersFor='end'; negotiate(0); await w(100); await idle(); await w(150); const im=document.querySelector('.neg-art img'); o.negKc=!!im&&im.dataset.kc===pickKit(grn,[])&&natC!==pickKit(grn,[]); o.negSwap=!!im&&/^blob:/.test(im.getAttribute('src')); clr(); S.offers=[]; S.offersFor=null; }
+      { const d=divOf(S.clubId).id, sl=S.seasonLog; S.seasonLog=[{season:S.season,club:S.clubId,apps:30,g:10,a:3,avg:6.8,rank:5,ovr:50,div:d}]; const html=seasonReviewHTML({season:S.season,div:d},[],[]); S.seasonLog=sl; o.srvKc=html.includes(`data-kc="${pickKit(red,[])}"`); }
+      { renderHome.ev={type:'nat'}; showCeremony(null,[],()=>{}); o.cerClear=renderHome.ev===null; }
+      { const raw=uimgRaw('res_win'); uimg('res_win'); await idle(); const u=uimg('res_win'); const bg0=await px1(raw,0.05,0.6), bg1=await px1(u,0.05,0.6), j0=await px1(raw,0.45,0.85), j1=await px1(u,0.45,0.85); o.winBg=u!==raw&&bg0===bg1; o.winJersey=j0!==j1; o.winD=[bg0,bg1,j0,j1]; }
+      { const l0=S.look; const other=Object.keys(UI2_LOOK||{}).find(l=>l!=='field'&&(UI2_LOOK[l]||{}).stat); if(other){ S.look=other; o.lookOld=uimgRaw('stat')!==UI2_IMG.stat; S.look=l0; } else o.lookOld=true; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['winD'].includes(k)||v===true)&&eX.length===0;
+    ok('v180 계약 창 = 계약할 구단 색 · 시즌 회고 = 그 시즌 구단 색 · 시상식은 대표 소집 색 지움 · 골 세리머니 그림은 옷만 색 바꿈', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

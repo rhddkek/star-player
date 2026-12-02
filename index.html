@@ -7889,7 +7889,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   const openLane=!theirs.some(q=>q.role!=='GK'&&pointSegDist(q,pl,goal)<1.6&&dist(q,pl)<10);
   const angle=Math.abs(pl.x-W/2)/Math.max(4,gd); // 측면 깊숙이 각이 좁으면 낮춤
   const stl=pl.style; const shotQ=(gd<30?clamp((32-gd)/18,0.1,1)*(openLane?1:0.6)*(angle>0.75?0.5:1)*(pl.role==='FW'?1.15:pl.role==='MF'?0.85:0.35):0)*(stl==='cutIn'?1.3:stl==='playmaker'||stl==='target'?0.75:1)*(0.85+0.3*MD.sel);
-  const userBetter=team===0&&u!==pl&&(()=>{ const ug=dist(u,goal); const [,uo]=nearest(theirs,u); return ug<gd-5&&uo>3&&ug<24&&laneRisk(pl,u,theirs)<0.4; })();
+  const userBetter=team===0&&u!==pl&&(()=>{ const ug=dist(u,goal); const [,uo]=nearest(theirs,u); return ug<gd-AIK('ubGap',5)&&uo>3&&ug<24&&laneRisk(pl,u,theirs)<0.4; })();
   if(team===0&&M.crossT&&M.t-M.crossT<1.6&&gd<20){ M.crossT=0; aiShot(pl,goal,{oneTouch:true}); return; } if(team===1&&M.crossT1&&M.t-M.crossT1<1.6&&gd<20){ M.crossT1=0; aiShot(pl,goal,{oneTouch:true}); return; } // 크로스 원터치 마무리
   const fromU=team===0&&!u.isAI&&M.lastPasser===u&&u!==pl&&M.t-M.lastPassT<5; const ub2=userBetter&&shotQ<0.72&&!fromU; /* v126: 내 패스를 받은 동료는 되돌려주지 않고 직접 마무리 */
   if(fromU&&gd<24&&angle<0.85&&!M.setPiece&&(openLane||gd<13)&&Math.random()<(gd<16?0.8:0.45)){ aiShot(pl,goal); return; }
@@ -7901,14 +7901,14 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   const held=M.t-(pl.gotT||M.t); const stale=held>((!ownH&&Math.abs(pl.x-W/2)>13)?6.5:4.2); /* v126: 더 오래 몰 수 있게 */
   if(team===0&&u!==pl){
     const ud=dist(pl,u); const [,uod]=nearest(theirs,u); const laneOk=laneRisk(pl,u,theirs)<0.5;
-    const starving=M.t-(M.lastUserTouchT||0)>(M.stats.touches?16:7);
+    const starving=M.t-(M.lastUserTouchT||0)>(M.stats.touches?16:7)*AIK('starveK',1);
     const attackThird=team===0?pl.y<35:pl.y>H-35;
     if(M.reqThru>0&&u.y<pl.y-3&&ud<42&&laneRisk(pl,thruPoint(u,0.6),theirs)<0.6){ throughBall(pl,u,0.6); M.reqThru=0; return; }
     if(team===0&&u.y<pl.y-6&&u.vy<-3&&ud<36&&Math.random()<(trait('runner')?0.55:0.3)){ const P=thruPoint(u,0.55); const [,po]=nearest(theirs.filter(q=>q.role!=='GK'),P); if(po>4&&laneRisk(pl,P,theirs)<0.4){ throughBall(pl,u,0.55); return; } }
     if(M.request>0&&ud<45&&laneOk&&uod>1.8){ passTo(pl,u,{sure:true}); M.request=0; M.stats.reqOk=(M.stats.reqOk||0)+1; popup(u.x,u.y-2.4,'패스 와요!','#9fd0ff'); return; }
     if(M.request>0&&pl.buddy&&(M.buddySt||0)>=2&&ud<40&&uod>1.4){ passTo(pl,u,{sure:true,lift:!laneOk,lead:0.7}); M.request=0; M.stats.reqOk=(M.stats.reqOk||0)+1; popup(u.x,u.y-2.4,'(호흡) 패스 와요!','#9fd0ff'); return; }
     if(pl.buddy&&(M.buddySt||0)>=1&&!attackThird&&ud>4&&ud<30&&laneOk&&uod>2.4&&Math.random()<0.12*(M.buddySt||0)){ passTo(pl,u,{sure:true}); return; }
-    if(userBetter&&Math.random()<0.55){ passTo(pl,u,{sure:true}); return; }
+    if(userBetter&&Math.random()<AIK('ubP',0.55)){ passTo(pl,u,{sure:true}); return; }
     if(starving&&!attackThird&&ud>3&&ud<38&&laneOk&&uod>2.4&&Math.random()<0.3){ passTo(pl,u,{sure:true}); return; }
   }
   // ── 크로스: 측면 깊은 곳이면 박스 안으로 ──

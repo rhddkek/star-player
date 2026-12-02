@@ -1,0 +1,11 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target crashed 
+    at /home/claude/star-player/review/aiq2.js:5:18 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.4

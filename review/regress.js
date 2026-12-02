@@ -521,7 +521,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         r.cover={avg:+(sum/n).toFixed(1),dbg:(M.dbg||{}).cover||0}; }
       // ③ 엔진 기록: 양 팀 AI 한 경기 (그리기 끔)
       { M=null; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.botUser=true; M.chanceReq=false; M.chance=null; const real=M.user; real.isUser=false; M.user={x:-60,y:-60,vx:0,vy:0,fx:0,fy:-1,team:0,i:99,role:'FW',isUser:true,st:{...real.st},hx:-60,hy:-60,ai:{},sta:1};
-        const oFT=fullTime; let over=false; fullTime=function(){ over=true; M.over=true; }; let fr=0; while(!over&&fr<7000){ t+=33.3; lastT=t-33.3; loop(t); fr++; if(M.ball.owner===M.user){ setOwner(real); M.restart=null; M.setPiece=null; } /* 시험용 가짜 내 선수가 킥오프 공을 받으면 진짜 선수에게 */ if(M.htWait>0){ M.htWait=0; } if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } if(M.replay) endReplay(); } fullTime=oFT;
+        const oFT=fullTime; let over=false; fullTime=function(){ over=true; M.over=true; }; let fr=0; while(!over&&fr<10000){ t+=33.3; lastT=t-33.3; loop(t); fr++; if(M.ball.owner===M.user){ setOwner(real); M.restart=null; M.setPiece=null; } /* 시험용 가짜 내 선수가 킥오프 공을 받으면 진짜 선수에게 */ if(M.htWait>0){ M.htWait=0; } if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } if(M.replay) endReplay(); } fullTime=oFT;
         r.sim={min:Math.round(M.min),shots:[M.tstats[0].shots,M.tstats[1].shots],passes:[(M.dbg||{}).pc0||0,(M.dbg||{}).pc1||0]}; }
       M=null; draw=oDraw; updateHUD=oHUD; window.requestAnimationFrame=oRAF; banner=oBan; show('screen-hub'); S.startLock=0;
       // ④ 선발 선택: 능력치 차이가 크면 선발 못 함 · 비슷하면 대부분 선발 (가끔 로테이션)
@@ -723,7 +723,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await ps.goto(FILE); await ps.waitForTimeout(500); await ps.tap('#go-create'); await ps.waitForTimeout(300); await ps.tap('#btn-new'); await ps.waitForTimeout(400);
     await ps.evaluate(()=>{ proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); }); await ps.waitForTimeout(800); await ps.evaluate(()=>{ const g=el('lu-go'); if(g) g.click(); }); await ps.waitForTimeout(2500);
     const R=await ps.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); M.freeze=0; const u=M.user; u.x=W/2; u.y=60; setOwner(u); await w(400); const se=el('sit'); const o={in:!!se.closest('.score'),txt:se.textContent,w:Math.round(se.getBoundingClientRect().width)}; const sc=document.querySelector('#screen-match .score').getBoundingClientRect(); o.top=Math.round(se.getBoundingClientRect().top-sc.top); o.h=Math.round(sc.height);
-      M.freeze=1; setOwner(u); S.player.career.apps=10; const h1=actHint(); S.player.career.apps=0; const h0=actHint(); /* v170: 400ms 사이 공을 뺏기면 수비 안내가 나와 흔들리던 것 — 공을 다시 쥐여 주고 확인 */ o.h1=h1&&h1.t; o.h0=h0&&h0.t; return o; });
+      M.freeze=1; M.setPiece=null; M.restart=null; cancelAnimationFrame(raf); setOwner(u); S.player.career.apps=10; const h1=actHint(); /* v182: 경기가 길어져 400ms 사이 공이 넘어가 수비 안내가 나오던 것 — 루프를 멈추고 확인 */ S.player.career.apps=0; const h0=actHint(); /* v170: 400ms 사이 공을 뺏기면 수비 안내가 나와 흔들리던 것 — 공을 다시 쥐여 주고 확인 */ o.h1=h1&&h1.t; o.h0=h0&&h0.t; return o; });
     ok('v136 상황 띠가 점수판 안(한 단어) · 공 잡았을 때 긴 안내는 첫 3경기만 단어로', R.in&&R.txt.length<=6&&R.w>=60&&R.top>=0&&R.top<R.h&&!R.h1&&/패스 · 스루 · 돌파/.test(R.h0||'')&&eS.length===0, JSON.stringify({...R,eS:eS.slice(0,2)}));
     await cS.close(); }
   // v137: 경기 템포 75% · 수비 대형 좁히기 · 몸싸움 휘청 · 카메라 뒤로
@@ -734,7 +734,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       o.ppm=+(M.cam.ppm).toFixed(1); o.vh=+(393/M.cam.ppm).toFixed(1);
       const a=M.players.find(q=>q.team===0&&q.role==='DF'), c=M.players.find(q=>q.team===1&&q.role==='FW'); M.paused=false; a.st.str=95; c.st.str=20; let lost=0; for(let i=0;i<40;i++){ a.bumpAt=c.bumpAt=-9; a.bumpT=c.bumpT=0; a.x=30; a.y=50; c.x=30.6; c.y=50; a.vx=4; c.vx=-4; a.vy=c.vy=0; a.stun=c.stun=0; a.tackleT=c.tackleT=0; a.rollT=c.rollT=0; M.setPiece=null; bodyContact(0.016); if(c.bumpT>0) lost++; } o.lost=lost; c.bumpT=0.3; const v1=maxSpeed(c); c.bumpT=0; o.slow=+(v1/maxSpeed(c)).toFixed(2);
       const sp=(hx,bx)=>shapePoint({hx,hy:60,i:3,role:'MF',st:{}},0,false,50,bx,null).x; o.wL=+sp(8,36).toFixed(1); o.wR=+sp(64,36).toFixed(1); return o; });
-    ok('v137·v138 경기 템포 95%(경기 시계는 그대로) · 카메라 뒤로 · 힘센 쪽이 몸싸움에서 이김(휘청 = 속도 60%) · 수비 대형 좁힘', R.k===0.95&&R.sim>0.82&&R.sim<1.02&&R.clock>0.5&&R.clock<0.7&&R.vh>29&&R.lost>=26&&R.slow===0.6&&(R.wR-R.wL)<40&&eT.length===0, JSON.stringify({...R,eT:eT.slice(0,2)}));
+    ok('v137·v138 경기 템포 95%(경기 시계는 그대로) · 카메라 뒤로 · 힘센 쪽이 몸싸움에서 이김(휘청 = 속도 60%) · 수비 대형 좁힘', R.k===0.95&&R.sim>0.82&&R.sim<1.02&&Math.abs(R.clock-0.45)<0.08&&R.vh>29&&R.lost>=26&&R.slow===0.6&&(R.wR-R.wL)<40&&eT.length===0, JSON.stringify({...R,eT:eT.slice(0,2)}));
     await cT.close(); }
   // v140: 외출(자유 시간) — 내 선수의 생활 (히로인 없음)
   { const cL=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pl=await cL.newPage(); const eL=[]; pl.on('pageerror',e=>eL.push(e.message));
@@ -1553,6 +1553,22 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okAll=pro.hs!==undefined&&Object.entries(R).every(([k,v])=>['toastD'].includes(k)||v===true)&&eX.length===0;
     ok('v181 돈 쓸 곳 · 긴 홈 알림 머리줄 위 · 경기 화면 알림 미룸 · 첫 스킬 띠 안 멈춤 · 대회 단계 자동 · 수상 줄 구단 · 혼잣말 · 이야기 짝 · 고교 유니폼', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v182: 경기 길이 '보통'(분당 0.45 · '짧게' 0.6) · 하이라이트는 예전 속도 · 피로는 경기 길이와 무관 · 공 가진 동료 7m 안으로 안 몰림 · 리그 시뮬 전력 반영
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      S.mlen=undefined; o.clkStd=matchClk()===0.45; S.mlen='short'; o.clkShort=matchClk()===0.6; S.mlen='std';
+      { let a=0,b2=0; for(let i=0;i<4000;i++){ const [x,y]=simMatch(70,60,0); a+=x; b2+=y; } o.simShare=+(a/(a+b2)).toFixed(3); o.sim=o.simShare>0.66&&o.simShare<0.72&&(a+b2)/4000>2.4&&(a+b2)/4000<3.0; }
+      { S.player.injury=0; S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); await w(300); const g=el('lu-go'); if(g) g.click(); await w(150); el('m-overlay').hidden=true; M.paused=false; M.introT=0; await w(1200);
+        cancelAnimationFrame(raf); M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null; M.introT=0; let tt=performance.now(); lastT=tt; const m0=M.min; for(let i=0;i<30;i++){ tt+=33.3; lastT=tt-33.3; loop(tt); } cancelAnimationFrame(raf); const dm=M.min-m0; o.rate=+dm.toFixed(3); o.st=M.state; o.rateOk=dm>0.4&&dm<0.5;
+        const own=M.players.find(q=>q.team===0&&!q.isUser&&q.role==='MF'); M.setPiece=null; M.restart=null; M.freeze=0; setOwner(own,{clean:true}); own.gotT=M.t; M.decisionT=0; M.decT=[0,0]; for(let i=0;i<6;i++){ updateAI(0.033); }
+        const close=M.players.filter(q=>q.team===0&&q!==own&&!q.isUser&&q.role!=='GK'&&q.ai&&q.ai.tx!=null&&!q.chase&&!(q.runT>M.t)&&!(q.ovT>M.t)&&M.ball.passTarget!==q&&Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y)<6.8); o.mateSpace=close.length===0||M.ball.owner!==own; o.mateD=close.map(q=>+Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y).toFixed(1));
+        const q=M.players.find(x=>x.team===1&&x.role==='MF'); q.sta=1; q.vx=maxSpeed(q); q.vy=0; staTick(q,1); const d45=1-q.sta; S.mlen='short'; q.sta=1; staTick(q,1); const d60=1-q.sta; S.mlen='std'; o.fatigue=Math.abs(d45/d60-0.75)<0.02;
+        cancelAnimationFrame(raf); ambience(false); M=null; show('screen-hub'); }
+      return o; });
+    const okAll=['clkStd','clkShort','sim','rateOk','mateSpace','fatigue'].every(k=>R[k]===true)&&eX.length===0;
+    ok('v182 경기 길이 보통·짧게 · 경기 시계 · 동료 간격 · 피로 같게 · 리그 시뮬 전력 반영', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

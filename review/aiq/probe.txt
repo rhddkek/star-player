@@ -1,0 +1,95 @@
+{
+ "src": {
+  "S|short|doPass L7973": "87% n19.5",
+  "S|mid|doPass L7973": "84% n19.0",
+  "S|long|ownerAI L7884": "90% n5.0",
+  "S|long|doPass L7973": "71% n3.5",
+  "S|long|ownerAI L7914": "100% n2.5",
+  "S|short|ownerAI L7870": "100% n2.0",
+  "S|long|ownerAI L7880": "100% n2.0",
+  "S|mid|gkAI L8074": "100% n2.0",
+  "S|short|aiSetPiece L8035": "75% n2.0",
+  "S|mid|ownerAI L7882": "100% n1.5",
+  "S|long|gkAI L8074": "100% n1.5",
+  "S|long|doPass L7972": "67% n1.5",
+  "S|long|ownerAI L7912": "0% n1.0",
+  "S|short|gkAI L8074": "100% n1.0",
+  "S|long|aiSetPiece L8042": "100% n0.5",
+  "S|mid|ownerAI L7912": "0% n0.5"
+ },
+ "passSucc": {
+  "mid": "85% n23.5",
+  "all": "83% n80.0",
+  "risk<.2": "91% n49.5",
+  "short": "86% n25.0",
+  "risk>.5": "62% n10.5",
+  "long": "81% n18.0",
+  "risk<.5": "75% n6.0",
+  "thru": "78% n13.5"
+ },
+ "mix": {
+  "short": "31%",
+  "mid": "29%",
+  "long": "23%",
+  "thru": "17%"
+ },
+ "perMatch": {
+  "pass": 80,
+  "poss": 35.5,
+  "passPerPoss": 1.79,
+  "chain5": "4%",
+  "shots": [
+   "9.5",
+   "2.5"
+  ],
+  "goals": [
+   "2.00",
+   "1.50"
+  ],
+  "durSec": 154
+ },
+ "fail": {
+  "F_short_nearPasser": 2,
+  "F_dt_<.5": 5.5,
+  "F_mid_nearPasser": 1.5,
+  "F_mid_lane": 2,
+  "F_dt_>1.2": 0.5,
+  "F_short_lane": 0.5,
+  "F_short_beyond": 0.5,
+  "F_dt_<1.2": 0.5
+ },
+ "c0": {
+  "passFail": "13%",
+  "looseLost": "4%",
+  "shot": "3%",
+  "tackle": "3%"
+ },
+ "ends": {
+  "tackle": "11%",
+  "shot": "25%",
+  "passFail": "37%",
+  "looseLost": "20%",
+  "out": "7%"
+ },
+ "shape": {
+  "passD": 18.72,
+  "passFwd": 4.48,
+  "near10": 3.78,
+  "hold": 0.7,
+  "carry": 9.65,
+  "attW": 48.1,
+  "attD": 36.66,
+  "defD": 32.26,
+  "defW": 37.08,
+  "defLineFromGoal": 30.27,
+  "press4": 1.09,
+  "openOpt": 2.33,
+  "fwdOpt": 0.32,
+  "ahead": 1.27,
+  "shotD": 19.57,
+  "dfNearAhead": 12.74,
+  "dfOpen": 3.87,
+  "loose": "43%"
+ }
+}
+errs []

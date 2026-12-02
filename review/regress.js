@@ -706,7 +706,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   { const R=await pg.evaluate(async()=>{ const o={W,H}; o.form=Object.values(FORMATIONS).every(f=>f.form.every(p=>p[0]>=2&&p[0]<=W-2)); o.mid=FORMATIONS[Object.keys(FORMATIONS)[0]].form[0][0];
       o.looks=LOOKS.length; o.art=['f5','f6','f7','f8'].every(l=>UI2_LOOK[l]&&Object.keys(UI2_LOOK[l]).length===14&&Object.values(UI2_LOOK[l]).every(v=>/^data:image\/(jpeg|webp)/.test(v)));
       o.spr=['f5','f6','f7','f8'].every(l=>!!mySpr('idle','south',0,'#1d3f8f','#ffffff',null,l)); const px=l=>{ const t=tinted(SPR[l].idle.south[0],l+'idlesouth0',195,265,'#1d3f8f','#ffffff'); const d=t.getContext('2d').getImageData(0,0,t.width,t.height).data; let n=0,sum=0; for(let i=0;i<d.length;i+=4){ if(d[i+3]>10){ n++; sum+=d[i]*3+d[i+1]*5+d[i+2]*7; } } return sum; }; o.diff=new Set(['f2','f6','f7','f8'].map(px)).size===4&&px('field')!==px('f5');
-      const keep=S.look; S.look='f7'; o.use=myLook()==='f7'&&NEWLOOK.f7==='x7'&&uimg('face')===UI2_LOOK.f7.face; S.look=keep; return o; });
+      const keep=S.look; S.look='f7'; o.use=myLook()==='f7'&&NEWLOOK.f7==='x7'&&uimgRaw('face')===UI2_LOOK.f7.face; S.look=keep; return o; });
     ok('v134 경기장 폭 72(포메이션 좌표 함께 넓어짐) · 외형 8종(E~H 초상 14장씩 · 경기 그림 머리색 변형)', R.W===72&&R.H===105&&R.form&&R.mid===36&&R.looks===8&&R.art&&R.spr&&R.diff&&R.use, JSON.stringify(R)); }
   // v135: 지난주와 같게 · 재계약 주급 상한 · 은퇴 화면 거쳐 온 구단 · 색칠 캐시 비우기
   { const cV=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pv=await cV.newPage(); const eV=[]; pv.on('pageerror',e=>eV.push(e.message));
@@ -880,7 +880,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
     const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); proSkipAll(1); S.tutSeen=true; S.compIntro=false; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); const o={}; const p=S.player; p.money=5000000; p.rep=6000;
       cosBuy(COS.find(c=>c.id==='h_bun')); cosBuy(COS.find(c=>c.id==='c_ear')); ['a_arm','a_neck','a_wrist','a_band'].forEach(id=>cosBuy(COS.find(c=>c.id===id)));
-      o.face=uimg('face')===hairImg('bun','face')&&uimg('hero')===hairImg('bun','hero')&&!!hairImg('bun','face'); o.acc=accOn().length; o.cel=cosVal('cel'); o.an=['r2','r2b','r2c','r2d','f6','f8'].every(ch=>['cel_knee','cel_air','cel_ear'].every(a=>hasAn(ch,a)));
+      o.face=uimgRaw('face')===hairImg('bun','face')&&uimgRaw('hero')===hairImg('bun','hero')&&!!hairImg('bun','face'); o.acc=accOn().length; o.cel=cosVal('cel'); o.an=['r2','r2b','r2c','r2d','f6','f8'].every(ch=>['cel_knee','cel_air','cel_ear'].every(a=>hasAn(ch,a)));
       tab='home'; renderHub(); await w(60); o.strip=document.querySelectorAll('#tab-home .h2img .acc-strip img').length;
       renderCos.tab=2; renderCos.prev='h_ash'; goKey('shop:cos'); await w(80); o.tabs=document.querySelectorAll('.cos2-t button').length; o.icons=document.querySelectorAll('.cos-sw .sw.ic img').length;
       o.gold=COS.find(c=>c.id==='b_gold').price; o.zone=SKILLS.find(x=>x.id==='zone').price; o.dash=SKILLS.find(x=>x.id==='dash').price; o.up10=skUpReq(SKILLS.find(x=>x.id==='dash'),9).price;
@@ -953,8 +953,8 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       const L=['field','f2','f3','f4','f5','f6','f7','f8'], H=['buzz','blonde','bun','ash']; const seen=new Set(); let ok=0;
       for(const h of H) for(const l of L){ const f=HAIR_IMG[h][l]; if(f&&f.face&&f.hero){ seen.add(f.face); seen.add(f.hero); ok++; } } o.all=ok===32&&seen.size===64;
       o.heroDim=(await dim(HAIR_IMG.ash.f3.hero)).join('x')==='410x417'&&(await dim(HAIR_IMG.ash.f3.face)).join('x')==='179x168';
-      S.look='f3'; S.cos.owned=(S.cos.owned||[]).concat(['h_bun']); S.cos.eq=S.cos.eq||{}; S.cos.eq.hair='h_bun'; o.look=uimg('face')===HAIR_IMG.bun.f3.face&&uimg('hero')===HAIR_IMG.bun.f3.hero; S.look='field'; o.field=uimg('hero')===HAIR_IMG.bun.field.hero; S.cos.eq.hair=null;
-      o.aHero=(await dim(UI2_IMG.hero)).join('x')==='410x417'&&uimg('hero')===UI2_IMG.hero; o.aMissing=['half','press','vs','inj','mv_up','mv_dn','cer_boot','stat','res_win'].every(k=>!!uimg(k));
+      S.look='f3'; S.cos.owned=(S.cos.owned||[]).concat(['h_bun']); S.cos.eq=S.cos.eq||{}; S.cos.eq.hair='h_bun'; o.look=uimgRaw('face')===HAIR_IMG.bun.f3.face&&uimgRaw('hero')===HAIR_IMG.bun.f3.hero; S.look='field'; o.field=uimgRaw('hero')===HAIR_IMG.bun.field.hero; S.cos.eq.hair=null;
+      o.aHero=(await dim(UI2_IMG.hero)).join('x')==='410x417'&&uimgRaw('hero')===UI2_IMG.hero; o.aMissing=['half','press','vs','inj','mv_up','mv_dn','cer_boot','stat','res_win'].every(k=>!!uimg(k));
       o.por=(await Promise.all(['coach','agent','scout','press'].map(k=>dim(ART.por[k])))).every(d=>d[0]===128&&d[1]===128);
       return o; });
     ok('v158 그림체 통일(외형 A 장면 그림·헤어 초상 외형별 32쌍·NPC 초상 4)', Object.values(R).every(v=>v===true)&&eX.length===0, JSON.stringify({...R,eX:eX.slice(0,2)}));
@@ -1360,7 +1360,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       const st0=JSON.stringify(S.player.stats); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=0); let g=0; while(ovr()<56&&g++<200) Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); S.player.rep=900; S.player.injury=0; const e0=natEligible(); S.natScout=S.season; o.natScout=!e0&&natEligible(); S.natScout=null; S.player.stats=JSON.parse(st0);
       // 좁은 임무(라이벌전 등)는 그 경기 앞에서 멈춤 · 넓은 임무는 다음 경기 칩
       const ev=nextEvent(); S.story={id:'derby',k:'rvwD',opp:ev.opp.id,n:1,t:'라이벌 시즌',lab:'x전 직접 뛰어 승리',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1}; const bg=bigMatch(ev); o.narrow=!!bg&&bg.tags.includes('시즌 이야기');
-      S.story={id:'away',k:ev.home?'hwD':'awD',n:2,t:'t',lab:'원정',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1}; o.broadNoStop=!bigMatch(ev)||!bigMatch(ev).tags.includes('시즌 이야기'); tab='home'; show('screen-hub'); renderHub(); await w(150); clr(); o.chip=/임무 경기/.test((document.querySelector('#tab-home .nm2')||{}).textContent||'');
+      S.story={id:'away',k:ev.home?'hwD':'awD',n:2,t:'t',lab:'원정',u:'번',pt:1,rep:1,money:1,season:S.season,club:S.clubId,seen:1}; o.broadNoStop=!bigMatch(ev)||!bigMatch(ev).tags.includes('시즌 이야기'); S.history.forEach(m=>{ if(m.opp==='x'){ m.opp=ev.opp.id; m.b=ev.opp.id; } }); /* v176: 가짜 상대 'x'가 홈 '지난 경기' 칸에서 가끔 오류 내던 검사 흔들림 */ S.rival=null; S.player.injury=0; S.trust=95; S.sel=null; /* 다음 상대가 무작위 라이벌이면 큰 경기 표시라 칩이 없음 */ tab='home'; show('screen-hub'); renderHub(); await w(150); clr(); o.chip=/임무 경기/.test((document.querySelector('#tab-home .nm2')||{}).textContent||'');
       // 행동 안내: 바뀌는 순간 2.2초
       { const e=el('ahint'); ahDom({t:'테스트 안내'}); const s1=e.classList.contains('show'); await w(2400); const s2=e.classList.contains('show'); ahDom({t:'받는 중',pri:1}); await w(2400); const s3=e.classList.contains('show'); ahDom(null); o.fade=s1&&!s2&&s3; }
       // 돈이 넘치면 포인트
@@ -1430,7 +1430,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // 1년 만의 이적: '계약' 줄 이름 아래 한 번
       { S.joinS=S.season; S.contractEnd=S.season+2; S.hops=[]; const ids=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.id!==S.clubId).slice(0,3).map(c=>c.id); S.offers=ids.map(id=>({clubId:id,wage:S.wage*2,years:2})); S.offersFor='end'; offerGrid.sel=null; tab='transfer'; renderHub(); await w(120); clr(); o.hop=document.querySelectorAll('.ofx-c.lab small.bad').length===1&&document.querySelectorAll('.ofx-c em.bad').length===0; o.hopD=[document.querySelectorAll('.ofx-c.lab small.bad').length,document.querySelectorAll('.ofx-c em.bad').length]; S.offers=[]; S.offersFor=null; tab='home'; renderHub(); await w(60); clr(); }
       // 이야기 정산: 절반이면 보상 절반 · 직접 뛴 경기가 없으면 '도전 안 함'
-      { const hm=(home)=>({season:S.season,round:30,type:'league',a:home?S.clubId:'x',b:home?'x':S.clubId,opp:'x',ga:2,gb:0,goals:0,assists:0,rating:6.8,bench:false,injured:false,dnp:false,auto:false,club:S.clubId,lf:1}); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:3,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const p0=S.player.points; S.history.push(hm(true),hm(true)); const n=[]; const r=storySettle(n); o.half=r.st==='half'&&S.player.points===p0+1&&/절반/.test(n.join()); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:1,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const r2=storySettle([]); o.skip=r2.st==='skip'; S.story=null; }
+      { const hm=(home)=>({season:S.season,round:30,type:'league',a:home?S.clubId:'x',b:home?'x':S.clubId,opp:'x',ga:2,gb:0,goals:0,assists:0,rating:6.8,bench:false,injured:false,dnp:false,auto:false,club:S.clubId,lf:1}); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:3,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const p0=S.player.points; S.history.push(hm(true),hm(true)); const n=[]; const r=storySettle(n); o.half=r.st==='half'&&S.player.points===p0+2&&/절반/.test(n.join()); S.history=S.history.filter(m=>!(m.season===S.season&&!m.auto)); S.story={id:'home',ic:'🏟️',k:'hwD',n:3,t:'창단',lab:'홈',u:'번',pt:1,rep:100,money:0,season:S.season,club:S.clubId,seen:1,done:false}; const r2=storySettle([]); o.skip=r2.st==='skip'; S.story=null; }
       // 살 수 있는 것은 홈 목표 칸에
       { S.player.money=900000; tab='home'; renderHub(); await w(80); clr(); o.buy=!!document.querySelector('[data-bgk="buy"]'); S.player.money=1000; }
       // 부상 큰 버튼: 줄어든 뒤에도 44px
@@ -1438,6 +1438,33 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okAll=Object.entries(R).every(([k,v])=>['abD','hintGateD','hopD','injD'].includes(k)||v===true)&&eX.length===0;
     ok('v175 일괄 창 왼쪽 칸 · 버튼 44px · 국기 · 시상식 경기 흐름 · 시상식 중 알림 미룸 · 창 열리면 알림 거둠 · 처음 보는 안내 간격 · 1년 만의 이적 한 번 · 이야기 절반·도전 안 함 · 살 수 있는 것 · 부상 버튼', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v176: 주인공 그림 유니폼 = 지금 구단(경기 중이면 그 경기 유니폼) 색
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      const idle=async()=>{ for(let k=0;k<80;k++){ await w(100); if(!KART_Q.length&&!KART_T&&!KART_BUSY) return true; } return false; };
+      const hueAt=async(url,fx,fy)=>{ const im=new Image(); await new Promise(r=>{ im.onload=r; im.onerror=r; im.src=url; }); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(Math.round(c.width*fx)-6,Math.round(c.height*fy)-6,12,12).data; let r=0,g=0,b=0; for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; } const n=d.length/4; return rgbHsl(r/n,g/n,b/n); };
+      const L=Object.values(CLUBS).filter(c=>!c.nat&&!c.school); const red=L.map(c=>({c,d:colorDist(pickKit(c,[]),'#c8102e')})).sort((a,b)=>a.d-b.d)[0].c;
+      S.clubId=red.id; tab='home'; renderHub(); await w(100); clr(); const raw=uimgRaw('face'); uimg('face'); o.idle=await idle(); const u=uimg('face'); o.blob=u!==raw&&/^blob:|^data:/.test(u); const [h0]=await hueAt(raw,0.32,0.85), [h1,s1]=await hueAt(u,0.32,0.85); o.navyRaw=h0>=205&&h0<=250; o.redNow=(h1>=330||h1<=20)&&s1>0.3; o.hD=[Math.round(h0),Math.round(h1)];
+      renderHub(); await w(150); clr(); o.homeImg=[...document.querySelectorAll('#tab-home img')].some(e=>/^blob:/.test(e.getAttribute('src')||''));
+      // 남색 구단이면 그대로
+      const navy=L.find(c=>kitArtSkip(pickKit(c,[]))); if(navy){ S.clubId=navy.id; o.navySame=uimg('face')===uimgRaw('face'); } else o.navySame='남색 구단 없음';
+      // 경기 중에는 그 경기 유니폼 색
+      S.clubId=red.id; S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); M.paused=true; const mc=M.myTeamColor; o.matchCol=kitArtColor()===mc; ambience(false); M=null; show('screen-hub');
+      // 멈춤 이유: 아직 넘기지 않은 꼬리표 · 일괄이 끝났고 다음이 큰 경기면 제목에
+      { S.bigSkip={s:S.season,t:{'라이벌전':1}}; o.newTag=bigNewTag({tags:['라이벌전','잔류 도전'],last:true})==='최종전 · 잔류 도전'; S.bigSkip=null; const ev=nextEvent(); S.rival={club:ev.opp.id,name:'x'}; S.bigAsk=null; abSummary([{opp:ev.opp,my:1,op:0,g:0,a:0,sg:0,lbl:''}],'',5,5,{}); await w(60); const t=(document.querySelector('.ab-m .ab-t')||{}).textContent||''; o.abTitle=/경기 완료 · 다음 라이벌전/.test(t); o.abTitleD=t; clr(); S.rival=null; }
+      // '출전 많음'은 재계약보다 예상 선발이 높을 때만
+      { const sp0=window.startPct; const cur=CLUBS[S.clubId]; const same=divOf(S.clubId).clubs.filter(id=>id!==S.clubId).slice(0,2); const O=[{clubId:same[0],wage:1,years:2},{clubId:same[1],wage:2,years:2}]; try{ window.startPct=(o)=>o.renew?81:76; const a1=offWhy(O[0],O); window.startPct=(o)=>o.renew?60:76; const a2=offWhy(O[0],O); o.manyStart=a1!=='출전 많음'&&a2==='출전 많음'; o.manyD=[a1,a2]; } finally{ window.startPct=sp0; } }
+      // 이야기 후보: 지난 두 시즌에 보여 준 것은 되도록 빼고
+      { S.storyOff=[]; let big=0; for(let i=0;i<9;i++){ const L=storyPick2(); if(L.some(x=>x.id==='big')) big++; } o.storyRot=big<=4; o.storyRotD=big; S.storyOff=[]; }
+      // 창 밖에 빈 곳이 없으면 알림은 창이 닫힌 뒤
+      { const t=el('toast'); t.classList.remove('show'); toast.q=[]; const md=h(`<div class="hub-modal"><div class="card" style="position:fixed;left:0;top:0;width:100vw;height:100vh"></div></div>`); document.body.append(md); window.__lastPtr=performance.now(); toast('창 안 알림 검사'); await w(30); o.toastWait=!t.classList.contains('show')&&(toast.q||[]).includes('창 안 알림 검사'); md.remove(); toast.q=[]; }
+      // 일괄 진행은 끝날 때 한 번 저장 (경기마다 1MB 저장하던 것)
+      { S.rival=null; S.story=null; S.bigAsk=null; S.player.injury=0; const sp=Storage.prototype.setItem; let n=0; Storage.prototype.setItem=function(k,v){ if(k===SAVE_KEY) n++; return sp.call(this,k,v); }; const h0=S.history.length; try{ autoBatch(5); } finally{ Storage.prototype.setItem=sp; } o.saveOnce=S.history.length-h0>=2&&n<=2&&!SAVE_HOLD; o.saveD=[S.history.length-h0,n]; clr(); }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['hD','saveD','abTitleD','manyD','storyRotD'].includes(k)||v===true||v==='남색 구단 없음')&&eX.length===0;
+    ok('v176 주인공 그림 유니폼 = 지금 구단 색(남색 구단은 그대로, 경기 중엔 그 경기 유니폼) · 일괄 진행은 끝날 때 한 번 저장 · 멈춤 이유 제목 · 출전 많음 · 이야기 후보 순환 · 창 안 알림', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

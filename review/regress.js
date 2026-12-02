@@ -224,7 +224,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   { const c3=await b.newContext({...devices['iPhone 13 landscape']}); const p3=await c3.newPage(); const e3=[]; p3.on('pageerror',e=>e3.push(e.message)); await p3.goto(FILE); await p3.click('#go-create'); await p3.click('#btn-new'); await p3.waitForTimeout(500);
     await p3.evaluate(()=>{ proSkipAll(1); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); S.tutSeen=true; S.noReplay=true; S.compIntro=false; save(); startMatch(false); }); await p3.waitForTimeout(700);
     await p3.evaluate(()=>{ const g=el('lu-go'); if(g) g.click(); }); await p3.waitForTimeout(3500);
-    const L0=await p3.evaluate(()=>{ const u=M.user; M.ball.owner=null; M.ball.x=5; M.ball.y=90; u.x=W/2; u.y=60; return {land:isLand(),y:u.y,x:u.x}; });
+    const L0=await p3.evaluate(()=>{ const u=M.user; M.freeze=0; M.setPiece=null; M.restart=null; u.stun=0; u.fallT=0; M.ball.owner=null; M.ball.x=5; M.ball.y=90; u.x=W/2; u.y=60; return {land:isLand(),y:u.y,x:u.x}; }); /* v183: 파울·세트피스로 잠깐 멈춰 있던 때 흔들리던 것 */
     await p3.mouse.move(250,300); await p3.mouse.down(); await p3.mouse.move(310,300,{steps:4}); await p3.waitForTimeout(700); await p3.mouse.up();
     const L1=await p3.evaluate(()=>({y:M.user.y,x:M.user.x,vl:VLAND,inb:M.players.every(q=>q.x>-3&&q.x<W+3&&q.y>-3&&q.y<H+3)}));
     ok('가로 화면: 경기장 가로 · 조이스틱 오른쪽 → 앞(상대 골문)으로 이동 · 그린 뒤 좌표 원상복구 · 오류 없음', L0.land&&L1.y<L0.y-2&&Math.abs(L1.x-L0.x)<2.5&&!L1.vl&&L1.inb&&e3.length===0, JSON.stringify({L0,L1,e3:e3.slice(0,2)}));
@@ -1558,17 +1558,33 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
     await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
     const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
-      S.mlen=undefined; o.clkStd=matchClk()===0.45; S.mlen='short'; o.clkShort=matchClk()===0.6; S.mlen='std';
+      S.mlen=undefined; o.clkStd=matchClk()===0.5; /* v183: 보통 0.5 */ S.mlen='short'; o.clkShort=matchClk()===0.6; S.mlen='std';
       { let a=0,b2=0; for(let i=0;i<4000;i++){ const [x,y]=simMatch(70,60,0); a+=x; b2+=y; } o.simShare=+(a/(a+b2)).toFixed(3); o.sim=o.simShare>0.66&&o.simShare<0.72&&(a+b2)/4000>2.4&&(a+b2)/4000<3.0; }
       { S.player.injury=0; S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); await w(300); const g=el('lu-go'); if(g) g.click(); await w(150); el('m-overlay').hidden=true; M.paused=false; M.introT=0; await w(1200);
-        cancelAnimationFrame(raf); M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null; M.introT=0; let tt=performance.now(); lastT=tt; const m0=M.min; for(let i=0;i<30;i++){ tt+=33.3; lastT=tt-33.3; loop(tt); } cancelAnimationFrame(raf); const dm=M.min-m0; o.rate=+dm.toFixed(3); o.st=M.state; o.rateOk=dm>0.4&&dm<0.5;
+        cancelAnimationFrame(raf); M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null; M.introT=0; let tt=performance.now(); lastT=tt; const m0=M.min; for(let i=0;i<30;i++){ tt+=33.3; lastT=tt-33.3; loop(tt); } cancelAnimationFrame(raf); const dm=M.min-m0; o.rate=+dm.toFixed(3); o.st=M.state; o.rateOk=dm>0.45&&dm<0.55;
         const own=M.players.find(q=>q.team===0&&!q.isUser&&q.role==='MF'); M.setPiece=null; M.restart=null; M.freeze=0; setOwner(own,{clean:true}); own.gotT=M.t; M.decisionT=0; M.decT=[0,0]; for(let i=0;i<6;i++){ updateAI(0.033); }
         const close=M.players.filter(q=>q.team===0&&q!==own&&!q.isUser&&q.role!=='GK'&&q.ai&&q.ai.tx!=null&&!q.chase&&!(q.runT>M.t)&&!(q.ovT>M.t)&&M.ball.passTarget!==q&&Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y)<6.8); o.mateSpace=close.length===0||M.ball.owner!==own; o.mateD=close.map(q=>+Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y).toFixed(1));
-        const q=M.players.find(x=>x.team===1&&x.role==='MF'); q.sta=1; q.vx=maxSpeed(q); q.vy=0; staTick(q,1); const d45=1-q.sta; S.mlen='short'; q.sta=1; staTick(q,1); const d60=1-q.sta; S.mlen='std'; o.fatigue=Math.abs(d45/d60-0.75)<0.02;
+        const q=M.players.find(x=>x.team===1&&x.role==='MF'); q.sta=1; q.vx=maxSpeed(q); q.vy=0; staTick(q,1); const d45=1-q.sta; S.mlen='short'; q.sta=1; staTick(q,1); const d60=1-q.sta; S.mlen='std'; o.fatigue=Math.abs(d45/d60-0.5/0.6)<0.02;
         cancelAnimationFrame(raf); ambience(false); M=null; show('screen-hub'); }
       return o; });
     const okAll=['clkStd','clkShort','sim','rateOk','mateSpace','fatigue'].every(k=>R[k]===true)&&eX.length===0;
     ok('v182 경기 길이 보통·짧게 · 경기 시계 · 동료 간격 · 피로 같게 · 리그 시뮬 전력 반영', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
+  // v183: AI 선택지(컷백·원투·로빙 스루·드래그백·페인트 4종·코너 키핑·롱 스로인·숏코너·프리킥 트릭·빠른 프리킥·세컨드볼·측면 스위칭·오프사이드 트랩·전술적 파울·수비 굳히기/총공세) · 첫 경기 짧게 · 이야기 두 번까지
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const o={}; o.proShort=!!S.prologue&&matchClk()===0.6; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; S.startLock=1; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); o.stdClk=matchClk()===0.5;
+      { S.storyCnt={}; S.storyOff=[]; const ids=storyCands().map(x=>x.id); ids.slice(0,3).forEach(id=>S.storyCnt[id]=2); let rep=0; for(let i=0;i<20;i++){ S.storyOff=[]; const L=storyPick2(); if(L.some(x=>ids.slice(0,3).includes(x.id))) rep++; Object.keys(S.storyCnt).forEach(k=>{ if(!ids.slice(0,3).includes(k)) S.storyCnt[k]=0; }); ids.slice(0,3).forEach(id=>S.storyCnt[id]=2); } o.storyCap=ids.length<6||rep<=2; o.storyRep=rep; S.storyCnt={}; }
+      const oDraw=draw; draw=()=>{}; let t=performance.now(); const X={};
+      for(let k=0;k<2;k++){ M=null; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.botUser=true; M.chanceReq=false; M.chance=null; const real=M.user; real.isUser=false; M.user={x:-60,y:-60,vx:0,vy:0,fx:0,fy:-1,team:0,i:99,role:'FW',isUser:true,st:{...real.st},hx:-60,hy:-60,ai:{},sta:1};
+        const oFT=fullTime; let over=false; fullTime=function(){ over=true; M.over=true; }; let fr=0; while(!over&&fr<12000){ t+=33.3; lastT=t-33.3; loop(t); fr++; if(M.ball.owner===M.user){ setOwner(real); M.restart=null; M.setPiece=null; } if(M.htWait>0) M.htWait=0; if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } if(M.replay) endReplay(); } fullTime=oFT;
+        Object.entries(M.dbg||{}).forEach(([kk,v])=>{ if(kk.startsWith('x_')) X[kk]=(X[kk]||0)+v; }); o['min'+k]=Math.round(M.min); }
+      M=null; draw=oDraw; show('screen-hub'); S.startLock=0; o.kinds=Object.keys(X).length; o.X=X; o.many=o.kinds>=6;
+      { startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); const r0=Math.random; Math.random=()=>0.01; startSetPieceNow('corner',1,{x:0.6,y:H-0.6}); Math.random=r0; const a=M.setPiece&&M.setPiece.alt; o.shortC=!!a&&dist(a,{x:0.6,y:H-0.6})<9; M.setPiece=null;
+        const pl=M.players.find(q=>q.team===1&&q.role==='MF'); const L0=M.popups.length; M.xTag={}; M._xTagT=0; aiTag(pl,'test','시험','#fff'); o.pill=M.popups.length>L0&&M.popups[M.popups.length-1].pill===1&&(M.dbg.x_test||0)===1; ambience(false); M=null; show('screen-hub'); }
+      return o; });
+    const okAll=['proShort','stdClk','storyCap','many','shortC','pill'].every(k=>R[k]===true)&&eX.length===0;
+    ok('v183 AI 선택지 여러 가지가 실제로 나옴(두 경기 6가지 이상) · 숏코너 자리 · 이름표 · 첫 경기 짧게 · 이야기 두 번까지', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

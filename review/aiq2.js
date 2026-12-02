@@ -6,6 +6,7 @@ const {chromium}=require('playwright'); const FILE=process.argv[2]; const N=+pro
   S.clubId=ME; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=CLUBS[ME].str);
   const C={}; const cnt=(k,v=1)=>C[k]=(C[k]||0)+v; const SM={}; const smp=(k,v)=>{ const a=SM[k]||(SM[k]={n:0,s:0}); a.n++; a.s+=v; };
   const oSh=shoot; shoot=function(pl){ if(M&&pl){ cnt('shot'+pl.team); const d=dist(pl,goalOf(pl.team)); cnt('sd'+(d<12?'<12':d<18?'12-18':d<25?'18-25':'25+')); window.__lsd=d<12?'<12':d<18?'12-18':d<25?'18-25':'25+'; smp('shotD',d); } return oSh.apply(this,arguments); };
+  const oSPN=startSetPieceNow; startSetPieceNow=function(type,team,pos,opts){ if(M){ cnt('D_sp_'+type); const g=goalOf(team); if(type==='throw'&&Math.abs(pos.y-g.y)<30) cnt('D_sp_throwAtt'); if(type==='fk'&&dist(pos,g)<30) cnt('D_sp_fkNear'); } return oSPN.apply(this,arguments); };
   const zone=pl=>pl&&pl.role!=='GK'&&dist(pl,goalOf(pl.team))<25; const oPT=passTo; passTo=function(pl,tg,o){ if(M&&zone(pl)) cnt('zPass'+(o&&o.cross?'X':'')); return oPT.apply(this,arguments); }; const oTB=throughBall; throughBall=function(pl){ if(M&&zone(pl)) cnt('zThru'); return oTB.apply(this,arguments); }; const oAS=aiShot; aiShot=function(pl){ if(M&&zone(pl)) cnt('zAiShot'); return oAS.apply(this,arguments); };
   let zOwn=null;
   let t=performance.now(); const G=[0,0], ON=[0,0], SH=[0,0];

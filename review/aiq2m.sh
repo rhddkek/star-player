@@ -19,5 +19,10 @@ for k in ['<12','12-18','18-25','25+']: out['sd'+k]=avg(lambda r:r['sd'][k])
 for k in ['zEnt','zS']: out[k]=avg(lambda r:r['z'][k])
 out['Yatt%']=avg(lambda r:r['Y'][0]+r['Y'][1])
 for k in ['<12','12-18','18-25','25+']: out['g'+k]=avg(lambda r:r['gd'][k])
+xs={}
+for r in R:
+    for k,v in r.get('dbg',{}).items():
+        if k.startswith('x_'): xs[k]=xs.get(k,0)+v/len(R)
+out['xcnt']={k:round(v,1) for k,v in sorted(xs.items())}
 print(T,json.dumps(out,ensure_ascii=False))
 P

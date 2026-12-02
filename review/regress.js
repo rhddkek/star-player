@@ -1488,6 +1488,19 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=Object.entries(R).every(([k,v])=>['goldD','hintFirstD','hcRecD','bigPlayD','toastTopD'].includes(k)||v===true||v==='머리줄 좁음')&&eX.length===0;
     ok('v177 결과 전신 구단 색 · A매치 주간 대표팀 색 · 노랑 구단 금색 · 멈춤 2라운드 쉼·두 번 자동이면 결승만 · 처음 보는 안내 · 홈 알림 머리줄 · 고향 구단 추천', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
     await cX.close(); }
+  // v178: 대표팀 점수판 약칭 · 'n호골' 꼬리표 · 직접 뛰기 방식 표시 · 라이벌전은 시즌 한 번 · 창이 열려 있으면 긴 알림은 닫힌 뒤
+  { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
+    await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
+    const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
+      { const arg=Object.values(CLUBS).find(c=>c.nat&&c.short==='ARG'); o.natShort=koShort(arg)==='ARG'&&koShort(NAT_ME)==='대한민국'; }
+      { const nx=nextEvent(); abSummary([{opp:nx.opp,my:2,op:0,g:1,a:0,sg:10,lbl:''}],'',1,1,{}); await w(60); const t=(document.querySelector('.ab-m .ab-hl')||{}).textContent||''; o.msTag=t==='10호골'; o.msTagD=t; clr(); }
+      { S.lastMode='play'; o.playLbl=playLbl()==='풀경기로 뛰기'; S.lastMode='chance'; o.playLbl2=playLbl()==='찬스로 뛰기'; }
+      { S.bigSkip=null; S.bigQuiet=null; S.rivalAsked=S.season; o.rivalOnce=bigSkipped({tags:['라이벌전'],last:false})&&!bigSkipped({tags:['라이벌전','선두권 맞대결'],last:false})&&!bigSkipped({tags:['라이벌전'],last:true}); S.rivalAsked=null; }
+      { const t=el('toast'); t.classList.remove('show'); toast.q=[]; const md=h(`<div class="hub-modal"><div class="card" style="width:300px;height:120px;margin:auto"></div></div>`); document.body.append(md); window.__lastPtr=performance.now(); toast('여름 이적시장은 6라운드까지 · 남은 제안 6건은 이적 탭에'); await w(30); o.longWait=!t.classList.contains('show')&&(toast.q||[]).length>0; md.remove(); toast.q=[]; }
+      return o; });
+    const okAll=Object.entries(R).every(([k,v])=>['msTagD'].includes(k)||v===true)&&eX.length===0;
+    ok('v178 대표팀 점수판 약칭 · n호골 꼬리표 · 직접 뛰기 방식 표시 · 라이벌전 시즌 한 번 · 창 열려 있으면 긴 알림 미룸', okAll, JSON.stringify({...R,eX:eX.slice(0,2)}));
+    await cX.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

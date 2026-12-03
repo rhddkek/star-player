@@ -1655,12 +1655,25 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         S.offers=[{clubId:S.clubId,renew:true,wage:Math.round((S.wage||100)*1.1),years:3},{clubId:low.id,wage:Math.round((S.wage||100)*1.2),years:2}]; S.offersFor='end'; offerGrid.key=null; offerGrid.sel=null; show('screen-hub'); tab='transfer'; renderHub(); await new Promise(r=>setTimeout(r,80));
         const rk=offRank(S.offers,true); const onB=document.querySelector('.ofx-c.hd.on .tgbest'), curB=document.querySelector('.ofx-c.hd.cur .tgbest'); o.stayTag=!rk.stay||(!!onB&&!curB); o.rk=rk; S.offers=[]; S.offersFor=null; }
       { const strong=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.homeDiv&&trustStart(c)<TRUST_UP).sort((a,b)=>a.str-b.str)[0]; const of={clubId:strong.id,wage:1000,years:2}; o.wageOk=offDefV(of)!==2||offWage(of)===920; }
-      o.kart=scr("/^g_/.test(j.k||'')")&&scr("UI2_IMG['g_'+id]) uimg('g_'+id); }); }catch(e){} /* v187"); o.lbl=[...document.querySelectorAll('style')].some(x=>x.textContent.includes('#screen-match .skrow button~button .sknm{')); o.hs=scr("`${matchMinute()}′ · 고교 결승 골`"); o.ico=scr('<span class="sk-un-e">${pxi(s.id,26)||icon(s.id,22)||s.icon}</span>'); o.stage=typeof stageF==='function'&&stageF(Object.values(CLUBS).find(c=>c.homeDiv==='en-1'))===1.3;
+      o.kart=scr("/^g_/.test(j.k||'')")&&scr("UI2_IMG['g_'+id]) skArt(id); }); }catch(e){} /* v187"); o.lbl=[...document.querySelectorAll('style')].some(x=>x.textContent.includes('#screen-match .skrow button~button .sknm{')); o.hs=scr("`${matchMinute()}′ · 고교 결승 골`"); o.ico=scr('<span class="sk-un-e">${pxi(s.id,26)||icon(s.id,22)||s.icon}</span>'); o.stage=typeof stageF==='function'&&stageF(Object.values(CLUBS).find(c=>c.homeDiv==='en-1'))===1.3;
       { const G=GEN.kr, cnt={}; Object.values(CLUBS).filter(c=>c.homeDiv&&c.homeDiv.startsWith('kr-')).forEach(c=>{ const nk=G.nicks.find(x=>c.name.includes(' '+x)); if(nk) cnt[nk]=(cnt[nk]||0)+1; }); o.krNick=Object.values(cnt).every(v=>v===1); }
       return o; });
     const okAll=['fwOk','stayTag','wageOk','kart','lbl','hs','ico','stage','krNick'].every(k=>R[k]===true)&&eV.length===0;
     ok('v187 시뮬 득점 FW 몫 · 잔류 추천 꼬리표=재계약 칸 · 표 주급=기본 칸 · 경기 중 스킬 그림 칠함 · 둘째 스킬 이름표 · 고교 결승 골 · 해금 아이콘 · 5대 리그 · 나라 안 별칭', okAll, JSON.stringify({...R,eV:eV.slice(0,2)}));
     await cV.close(); }
+  // v188: 튜토리얼 스포트라이트(배우는 버튼만 또렷, 제스처 글자 숨김) · 셋째 길(빅리그 주전 제안) · 시즌 끝 제안은 다음 시즌 기준으로 고름
+  { const cY=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const py=await cY.newPage(); const eY=[]; py.on('pageerror',e=>eY.push(e.message));
+    await py.goto(FILE); await py.waitForTimeout(500); await py.tap('#go-create'); await py.waitForTimeout(300); await py.tap('#btn-new'); await py.waitForTimeout(600); await py.tap('#cut-skip'); await py.waitForTimeout(1500);
+    const T=[]; for(let i=0;i<3;i++){ T.push(await py.evaluate(()=>{ const vis=[...document.querySelectorAll('.ctl button')].filter(x=>x.offsetParent); const hl=vis.filter(x=>x.classList.contains('tut-hl')); const dim=vis.filter(x=>!x.classList.contains('tut-hl')&&!x.id.startsWith('k-s')); return {i:M.tut&&M.tut.i,hl:hl.map(x=>+getComputedStyle(x).opacity),dimMax:Math.max(...dim.map(x=>+getComputedStyle(x).opacity)),gest:[...document.querySelectorAll('.ctl .gest,.ctl .gest2')].filter(x=>x.offsetParent&&x.textContent.trim()).length}; })); await py.evaluate(()=>tutNext()); await py.waitForTimeout(700); }
+    const R=await py.evaluate(()=>{ const o={}; warmDone&&0; proSkipAll(1); toast=()=>{}; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t)); o.ord=scr("S.offersFor='end'; S.offers=makeOffers();");
+      const P=[];
+      for(const [cl,ov,age,rep] of [['es-2',74,25,7000],['sa-1',78,27,12000],['nl-1',73,24,5000]]){ const cs=Object.values(CLUBS).filter(c=>c.homeDiv===cl&&!c.nat).sort((a,b)=>b.str-a.str); const c=cs[Math.floor(cs.length/2)]; S.clubId=c.id; S.loan=null; S.player.age=age; S.player.rep=rep; S.contractEnd=S.season; S.joinS=S.season-2; S.hops=[]; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=ov); S.wage=c.wage;
+        S.offersFor='end'; const O=makeOffers(); S.offers=O; const rk=offRank(O,true); const pa=O.find(x=>x.path); const k=pa&&CLUBS[pa.clubId];
+        P.push({at:cl,path:!!pa,lv:k?lgLvOf(k)>=lgLvOf(c):false,st:k?startPct(pa,k)>=50:false,why:pa?offWhy(pa,O):'',rec:!rk.stay&&O[rk.best]===pa}); }
+      S.offers=[]; S.offersFor=null; o.P=P; o.path=P.every(x=>x.path&&x.lv&&x.st&&/주전/.test(x.why)); o.rec=P.filter(x=>x.rec).length>=2; o.opp=typeof skArt==='function'&&!!KART_OPP.g_dash&&!!KART_OPP.g_roll&&scr('const u=skArt(o.id), C=drawSkCut.im'); return o; });
+    const tOk=T.every(t=>t.gest===0&&t.dimMax<=0.3)&&T[1].hl[0]===1&&T[2].hl[0]===1&&T[0].hl.length===0;
+    ok('v188 튜토리얼 스포트라이트 · 빅리그 주전 제안(셋째 길) · 시즌 끝 제안 기준 시즌 · 컷인 속 상대 유니폼 색', tOk&&R.ord&&R.path&&R.rec&&R.opp&&eY.length===0, JSON.stringify({T,...R,eY:eY.slice(0,2)}));
+    await cY.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

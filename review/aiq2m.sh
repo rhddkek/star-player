@@ -1,10 +1,10 @@
 #!/bin/bash
 # aiq2m.sh <html> <tag> [N] : 4개 병렬 (두 대진 × 홈/원정) → 평균
 F=$1; T=$2; N=${3:-6}; K=${4:-'{}'}; export NODE_PATH=$(npm root -g); mkdir -p aiq
-timeout 1500 node aiq2.js $F $N kr-1-2 kr-1-3 "$K" > aiq/$T.1.txt 2>&1 &
-timeout 1500 node aiq2.js $F $N kr-1-3 kr-1-2 "$K" > aiq/$T.2.txt 2>&1 &
-timeout 1500 node aiq2.js $F $N kr-1-5 kr-1-6 "$K" > aiq/$T.3.txt 2>&1 &
-timeout 1500 node aiq2.js $F $N kr-1-6 kr-1-5 "$K" > aiq/$T.4.txt 2>&1 &
+nice -n 19 timeout 1500 node aiq2.js $F $N kr-1-2 kr-1-3 "$K" > aiq/$T.1.txt 2>&1 &
+nice -n 19 timeout 1500 node aiq2.js $F $N kr-1-3 kr-1-2 "$K" > aiq/$T.2.txt 2>&1 &
+nice -n 19 timeout 1500 node aiq2.js $F $N kr-1-5 kr-1-6 "$K" > aiq/$T.3.txt 2>&1 &
+nice -n 19 timeout 1500 node aiq2.js $F $N kr-1-6 kr-1-5 "$K" > aiq/$T.4.txt 2>&1 &
 wait
 python3 - "$T" <<'P'
 import json,sys

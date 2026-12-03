@@ -1705,6 +1705,29 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okZ=R.artOk&&R.roof&&R.shorts&&R.mat&&R.halfNavy<4&&R.tut&&R.shotBy&&R.nameDup===0&&R.manU==='맨크림슨'&&R.roleOk&&R.downOk&&R.scOk&&eZ.length===0;
     ok('v189 유니폼 칠하기 범위 · 1순위 골잡이 몫 · 키퍼 손 맞은 골 · 튜토리얼 조준 안내 · 재계약 역할 이름 · 강등권 재계약 · 리그 안 별칭', okZ, JSON.stringify({...R,eZ:eZ.slice(0,2)}));
     await cZ.close(); }
+  // v190: 29세 전 사우디 '최고 주급' 추천 막음 · 튜토리얼 골은 내 골·GOAL 띠 없음 · 조준 보조 · 하프타임 '우리' 밑줄 · 전반/후반 시계 · 조이스틱 글자 11px · 얼굴·하프타임·부상 그림 칠하기
+  { const cA=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pa=await cA.newPage(); const eA=[]; pa.on('pageerror',e=>eA.push(e.message));
+    await pa.goto(FILE); await pa.waitForTimeout(500); await pa.tap('#go-create'); await pa.waitForTimeout(300); await pa.tap('#btn-new'); await pa.waitForTimeout(400);
+    const R=await pa.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; toast=()=>{}; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t)); const css=t=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes(t));
+      o.tutGoal=scr('if(M.tut&&!M.tut.done&&team===0&&M.user) scorer=M.user;')&&scr('||!!(M.tut&&!M.tut.done); /* v190'); o.ht=css('.ht2 .ht-sc .st-our{display:none}');
+      { const cs=Object.values(CLUBS).filter(c=>c.homeDiv==='fr-1'&&!c.nat).sort((a,b)=>b.str-a.str); const c0=cs[Math.floor(cs.length/2)]; S.clubId=c0.id; S.loan=null; S.joinS=S.season-3; S.contractEnd=S.season; S.hops=[]; S.offersFor='end'; S.player.rep=15000; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=c0.str+3); S.wage=c0.wage;
+        const sa=Object.values(CLUBS).filter(c=>c.homeDiv==='sa-1'&&!c.nat).sort((a,b)=>b.str-a.str)[0]; const fr=cs.find(c=>c.id!==c0.id&&['core','starter'].includes(roleAt(c).k)&&!strBottom(c)&&lgLvOf(c)>=lgLvOf(sa));
+        const O=[{clubId:sa.id,wage:S.wage*4,years:3},{clubId:fr.id,wage:Math.round(S.wage*1.1),years:3}]; const res=[]; for(const age of [26,30]){ S.player.age=age; const rk=offRank(O,false); res.push(rk.best===0?'sa':rk.best===1?'fr':rk.stay?'stay':'-'); } o.money=res; o.moneyOk=res[0]!=='sa'; S.player.age=20; S.offersFor=null; S.clubId='kr-2-0'; S.wage=100; }
+      show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.freeze=0; M.min=12; M.half2=false; updateHUD(); o.clock=el('sc-t').textContent;
+      { const g=goalOf(0), u=M.user; const gk=M.players.find(q=>q.team===1&&q.role==='GK'); gk.x=g.x+1.5; const a1=autoAim(u,g,0); gk.x=g.x; u.x=g.x-6; const a2=autoAim(u,g,0); const a3=autoAim(u,g,0.8); o.aim=[+(a1-g.x).toFixed(1),+(a2-g.x).toFixed(1),+(a3-g.x).toFixed(1)]; o.aimOk=a1<g.x-1.5&&a2>g.x+1.5&&Math.abs(a3-(g.x+0.8*3.2))<0.01; }
+      { const jg=document.querySelector('.joyg'); o.joy=jg?getComputedStyle(jg,'::after').fontSize:''; }
+      cancelAnimationFrame(raf); M.over=true; M=null; show('screen-hub');
+      const load=u=>new Promise(r=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); r(x.getImageData(0,0,c.width,c.height)); }; im.src=u; });
+      const art=async(k,col)=>{ for(let t=0;t<80;t++){ const u=uimgCol(k,col); if(u&&u!==UI2_IMG[k]) return u; await new Promise(r=>setTimeout(r,100)); } return null; };
+      const navyPct=(d,b)=>{ let n=0,t=0; for(let y=Math.floor(b[1]*d.height);y<Math.floor(b[3]*d.height);y++) for(let x=Math.floor(b[0]*d.width);x<Math.floor(b[2]*d.width);x++){ const i=(y*d.width+x)*4, r=d.data[i],g=d.data[i+1],bb=d.data[i+2]; t++; const mx=Math.max(r,g,bb), mn=Math.min(r,g,bb); if(bb>r+18&&bb>g+8&&mx<150&&mx-mn>20) n++; } return +(n/t*100).toFixed(1); };
+      const same=(a,b,bx)=>{ let df=0,t=0; for(let y=Math.floor(bx[1]*a.height);y<Math.floor(bx[3]*a.height);y++) for(let x=Math.floor(bx[0]*a.width);x<Math.floor(bx[2]*a.width);x++){ const i=(y*a.width+x)*4; t++; if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>24) df++; } return +(df/t*100).toFixed(1); };
+      { const f0=await load(UI2_IMG.face), f1u=await art('face','#f4c20d'), h0=await load(UI2_IMG.half), h1u=await art('half','#f4c20d'), i0=await load(UI2_IMG.inj), i1u=await art('inj','#f4c20d');
+        if(f1u&&h1u&&i1u){ const f1=await load(f1u), h1=await load(h1u), i1=await load(i1u); o.faceNavy=navyPct(f1,[0.2,0.7,0.85,0.98]); o.faceBg=same(f0,f1,[0,0.5,0.1,0.63]); o.halfMid=same(h0,h1,[0.5,0.6,0.68,0.95]); o.halfMain=navyPct(h1,[0.12,0.55,0.34,0.85]); o.injTri=same(i0,i1,[0.54,0.83,0.59,0.91]); } }
+      return o; });
+    const okA=R.tutGoal&&R.ht&&R.moneyOk&&/^전반 \d+'/.test(R.clock)&&R.aimOk&&R.joy==='11px'&&R.faceNavy<3&&R.faceBg<2&&R.halfMid<2&&R.halfMain<4&&R.injTri<5&&eA.length===0;
+    ok('v190 29세 전 사우디 추천 막음 · 튜토리얼 골 · 조준 보조 · 하프타임 밑줄 · 전반/후반 시계 · 조이스틱 글자 · 얼굴·하프타임·부상 그림', okA, JSON.stringify({...R,eA:eA.slice(0,2)}));
+    await cA.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

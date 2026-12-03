@@ -1645,6 +1645,22 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okAll=['fireFar','rp','saudi','justUp','upNotBot','v2','nat1','nick','skArt','notFirst','noBan'].every(k=>R[k]===true)&&eW.length===0;
     ok('v186 추천=무대·출전 우선 · 승격팀 잔류 · 벤치면 출전 우선 기본 · 골 카드 뒤 옛 띠 없음 · 화염 슛 먼 거리 · 리플레이 짧게 · 첫 사용 컷인 한 번 · 대회 창 한 번 · 별칭 안 겹침 · 기술별 컷인 그림', okAll, JSON.stringify({...R,eW:eW.slice(0,2)}));
     await cW.close(); }
+  // v187: 시뮬 득점 FW 쏠림 줄임 · 잔류 추천이면 '추천'은 재계약 칸 · 표 주급 = 계약 기본 칸 · 경기 중 스킬 그림 칠함 · 둘째 스킬 이름표 위 · 고교 결승 골 문구 · 해금 창 아이콘 · 5대 리그·연속 1년 만 이적 · 나라 안 별칭
+  { const cV=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pv=await cV.newPage(); const eV=[]; pv.on('pageerror',e=>eV.push(e.message));
+    await pv.goto(FILE); await pv.waitForTimeout(500); await pv.tap('#go-create'); await pv.waitForTimeout(300); await pv.tap('#btn-new'); await pv.waitForTimeout(400);
+    const R=await pv.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
+      { const cid='kr-1-0'; let fw=0, N=3000; for(let k=0;k<N;k++){ const i=pickRoster(cid,SIMG); if(ROLES[i]==='FW') fw++; } o.fw=Math.round(fw/N*100); o.fwOk=o.fw>=28&&o.fw<=60; /* 득점자가 FW 둘에만 몰리지 않게 (리그 10골 이상 ≈ 팀 수) */ }
+      { S.clubId='kr-1-0'; S.seasonLog=[]; const cur=CLUBS[S.clubId]; S.contractEnd=S.season+1; S.loan=null; S.joinS=S.season-2; S.trust=85; S.starter=true; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=Math.max(S.player.stats[k],cur.str+6)); const low=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.homeDiv&&lgLvOf(c)<lgLvOf(cur)).sort((a,b)=>a.str-b.str)[0]||CLUBS['kr-2-3'];
+        S.offers=[{clubId:S.clubId,renew:true,wage:Math.round((S.wage||100)*1.1),years:3},{clubId:low.id,wage:Math.round((S.wage||100)*1.2),years:2}]; S.offersFor='end'; offerGrid.key=null; offerGrid.sel=null; show('screen-hub'); tab='transfer'; renderHub(); await new Promise(r=>setTimeout(r,80));
+        const rk=offRank(S.offers,true); const onB=document.querySelector('.ofx-c.hd.on .tgbest'), curB=document.querySelector('.ofx-c.hd.cur .tgbest'); o.stayTag=!rk.stay||(!!onB&&!curB); o.rk=rk; S.offers=[]; S.offersFor=null; }
+      { const strong=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.homeDiv&&trustStart(c)<TRUST_UP).sort((a,b)=>a.str-b.str)[0]; const of={clubId:strong.id,wage:1000,years:2}; o.wageOk=offDefV(of)!==2||offWage(of)===920; }
+      o.kart=scr("/^g_/.test(j.k||'')")&&scr("UI2_IMG['g_'+id]) uimg('g_'+id); }); }catch(e){} /* v187"); o.lbl=[...document.querySelectorAll('style')].some(x=>x.textContent.includes('#screen-match .skrow button~button .sknm{')); o.hs=scr("`${matchMinute()}′ · 고교 결승 골`"); o.ico=scr('<span class="sk-un-e">${pxi(s.id,26)||icon(s.id,22)||s.icon}</span>'); o.stage=typeof stageF==='function'&&stageF(Object.values(CLUBS).find(c=>c.homeDiv==='en-1'))===1.3;
+      { const G=GEN.kr, cnt={}; Object.values(CLUBS).filter(c=>c.homeDiv&&c.homeDiv.startsWith('kr-')).forEach(c=>{ const nk=G.nicks.find(x=>c.name.includes(' '+x)); if(nk) cnt[nk]=(cnt[nk]||0)+1; }); o.krNick=Object.values(cnt).every(v=>v===1); }
+      return o; });
+    const okAll=['fwOk','stayTag','wageOk','kart','lbl','hs','ico','stage','krNick'].every(k=>R[k]===true)&&eV.length===0;
+    ok('v187 시뮬 득점 FW 몫 · 잔류 추천 꼬리표=재계약 칸 · 표 주급=기본 칸 · 경기 중 스킬 그림 칠함 · 둘째 스킬 이름표 · 고교 결승 골 · 해금 아이콘 · 5대 리그 · 나라 안 별칭', okAll, JSON.stringify({...R,eV:eV.slice(0,2)}));
+    await cV.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

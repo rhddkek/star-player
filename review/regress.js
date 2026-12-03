@@ -1588,7 +1588,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await cX.close(); }
   // v184: 스킬 컷인(두 번째부터도 움직이는 판) · 내 골 카드 · 컷인 동안 자막 숨김 · 약팀 수비 블록 · 새 이야기 4개·임무 겹침 없음 · 시즌 멈춤 2번 · 머리줄 알림 칸 안 · 첫 경기 부상
   { const cY=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const py=await cY.newPage(); const eY=[]; py.on('pageerror',e=>eY.push(e.message));
-    await py.goto(FILE); await py.waitForTimeout(500); await py.tap('#go-create'); await py.waitForTimeout(300); await py.tap('#btn-new'); await py.waitForTimeout(400);
+    await py.goto(FILE); await py.waitForTimeout(500); await py.tap('#go-create'); await py.waitForTimeout(900); const tcArt=await py.evaluate(()=>{ const C=drawCreate.im||{}; return Object.keys(C).length>0&&Object.values(C).some(im=>im.complete&&im.naturalWidth>100); }); await py.tap('#btn-new'); await py.waitForTimeout(400);
     const R=await py.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
       S.clubId='kr-1-0'; S.player.skills=SKILLS.map(x=>x.id); S.player.equip=['dash','fire','wall','eye']; S.player.level=20; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.freeze=0; M.setPiece=null; cancelAnimationFrame(raf);
       let t=performance.now(); const step=n=>{ for(let i=0;i<n;i++){ t+=33.3; lastT=t-33.3; loop(t); cancelAnimationFrame(raf); } };
@@ -1604,9 +1604,28 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       o.inj=[...document.scripts].some(x=>x.textContent.includes('career.apps)||0)<=4&&ev.type'));
       { tab='home'; show('screen-hub'); renderHub(); await new Promise(r=>setTimeout(r,120)); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); toast.q=[]; toast('재계약 완료 · 주급 1억 2,000만 · 3시즌 · 이적시장 열림 안내까지 긴 알림'); await new Promise(r=>setTimeout(r,80)); const t=el('toast'), tr=t.getBoundingClientRect(), hr=document.querySelector('#screen-hub .hh-r'), hq=hr?hr.getBoundingClientRect():null, tt=el('hub-title').getBoundingClientRect(); o.thead=t.classList.contains('thead')&&(!hq||tr.right<=hq.left+1)&&tr.left>=tt.right-1; o.tr=[Math.round(tr.left),Math.round(tr.right),hq&&Math.round(hq.left),Math.round(tt.right),t.className]; }
       return o; });
-    const okAll=['first','cutOn1','second','cutOn2','cutOff','cutDraw','gcDraw','gcard','low','up','newSt','uniqK','vetK','stvOk','cap','inj','thead'].every(k=>R[k]===true)&&eY.length===0;
-    ok('v184 스킬 컷인 두 번째부터도 · 컷인 동안 자막 숨김 · 내 골 카드 · 약팀 블록/강팀 라인 · 새 이야기·임무 안 겹침 · 멈춤 2번 · 머리줄 알림 칸 안', okAll, JSON.stringify({...R,eY:eY.slice(0,2)}));
+    R.tcArt=tcArt; const okAll=['first','cutOn1','second','cutOn2','cutOff','cutDraw','gcDraw','gcard','low','up','newSt','uniqK','vetK','stvOk','cap','inj','thead','tcArt'].every(k=>R[k]===true)&&eY.length===0;
+    ok('v184 스킬 컷인 두 번째부터도 · 컷인 동안 자막 숨김 · 내 골 카드 · 약팀 블록/강팀 라인 · 새 이야기·임무 안 겹침 · 멈춤 2번 · 머리줄 알림 칸 안 · 선수 만들기 전신 그림', okAll, JSON.stringify({...R,eY:eY.slice(0,2)}));
     await cY.close(); }
+  // v185: 이적 기본 선택=추천 · 화염 슛 선방 곡선 · 골 순간 컷인 걷기·리플레이 카드 뒤·카메라 득점자 · 오래된 자막 · 쉬운 이야기 · 이적 제안 안 멈춤 · 대표 경기 자동 · 고교 결승 후반부터
+  { const cZ=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pz=await cZ.newPage(); const eZ=[]; pz.on('pageerror',e=>eZ.push(e.message));
+    await pz.goto(FILE); await pz.waitForTimeout(500); await pz.tap('#go-create'); await pz.waitForTimeout(300); await pz.tap('#btn-new'); await pz.waitForTimeout(700); await pz.tap('#cut-skip'); await pz.waitForTimeout(600);
+    const H=await pz.evaluate(async()=>{ warmDone(); await new Promise(r=>setTimeout(r,700)); return {pro:!!(M&&M.ev&&M.ev.pro),min:M&&M.min,h2:!!(M&&M.half2)}; }); const half=H.pro&&H.min===45&&H.h2;
+    const R=await pz.evaluate(async()=>{ const o={}; if(M){ M.over=true; } M=null; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t)); o.fire=scr("AIK('fireP',0.42)"); o.noStop=scr("pushNews('📨','이적 제안 도착'"); o.natAuto=scr("(mode==='batch'?MODES.find(x=>x[0]==='auto'):null)");
+      { S.clubId='kr-2-4'; S.offersFor='end'; S.contractEnd=S.season+1; S.loan=null; const ids=Object.values(CLUBS).filter(c=>!c.nat&&!c.school&&c.id!==S.clubId&&divOf(c.id)).slice(0,5).map(c=>c.id); S.offers=ids.map((cid,k)=>({clubId:cid,wage:(S.wage||100)*(1+k*0.2),years:2})); offerGrid.sel=4; offerGrid.key=null; show('screen-hub'); tab='transfer'; renderHub(); await new Promise(r=>setTimeout(r,80));
+        const rk=offRank(S.offers,true), want=rk.stay?(S.offers.findIndex(x=>x.renew)>=0?S.offers.findIndex(x=>x.renew):-1):rk.best; o.mk=[offerGrid.sel,want,rk.stay]; o.market=offerGrid.sel===want&&(want!==-1||!!document.getElementById('tr-stay'));
+        const best=document.querySelector('.ofx-c.hd .tgbest'), on=document.querySelector('.ofx-c.hd.on'); o.sameCol=!best||!!(on&&on.contains(best)); S.offers=[]; S.offersFor=null; }
+      S.clubId='kr-1-0'; S.player.skills=SKILLS.map(x=>x.id); S.player.equip=['dash','fire','wall','eye']; S.player.level=20; tab='home'; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.freeze=0; M.setPiece=null; cancelAnimationFrame(raf);
+      let t=performance.now(); const step=n=>{ for(let i=0;i<n;i++){ t+=33.3; lastT=t-33.3; loop(t); cancelAnimationFrame(raf); } };
+      { const tk=el('ticker'); tk.innerHTML='옛 자막'; tk.classList.add('show'); M.tickT=0; const u=M.user; setOwner(u); M.mp=999; M.cds=[0,0,0,0]; M.skSeen={dash:1}; useSkill(0,true,0,-1); step(2); o.tick=!tk.classList.contains('show'); }
+      { step(3); const u=M.user; M.cutin={id:'fire',name:'화염 슛',col:'#f80',t:0.6,T:0.6,mini:true}; (M.comics=M.comics||[]).push({x:u.x,y:u.y,t:'화르륵!!',col:'#f80',life:1,L:1,rot:0}); M.freeze=0; M.setPiece=null; const b0=M.ball; b0.owner=null; b0.lastKicker=u; b0.x=W/2; b0.y=-0.5; b0.z=0.5; goalScored(0); o.goal=!M.cutin&&!(M.comics&&M.comics.length)&&M.replayIn>=2.3&&!!M.gcard&&M.gcard.pl===u; }
+      M.over=true; M=null; show('screen-hub');
+      { const p=S.player; S.season=3; S.role='starter'; p.pos='MF'; p.age=25; const C=storyCands().map(x=>x.id); o.mfSt=['pm','midw','iron','streak'].every(k=>C.includes(k)); p.pos='FW'; const sv=S.history; S.history=[{season:S.season,type:'league',a:S.clubId,b:'x',opp:'x',ga:2,gb:1,goals:1,assists:0,rating:7,club:S.clubId},{season:S.season,type:'league',a:'y',b:S.clubId,opp:'y',ga:2,gb:0,goals:0,assists:0,rating:6,club:S.clubId}]; o.stv=[stVal({k:'pD'}),stVal({k:'wD'})].join(','); S.history=sv; S.role=null; }
+      return o; });
+    R.half=half; R.H=H; const okAll=['half','fire','noStop','natAuto','market','sameCol','tick','goal','mfSt'].every(k=>R[k]===true)&&R.stv==='2,1'&&eZ.length===0;
+    ok('v185 이적 기본 선택=추천 · 화염 슛 선방 · 골 순간 컷인 걷기·리플레이 뒤로 · 오래된 자막 내림 · 쉬운 이야기 · 이적 제안 안 멈춤 · 대표 경기 자동 · 고교 결승 후반부터', okAll, JSON.stringify({...R,eZ:eZ.slice(0,2)}));
+    await cZ.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

@@ -195,11 +195,11 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       const rows=document.querySelectorAll('#tab-league table tr').length; const kpN=Object.values(S.pstats).filter(v=>v.kp>0).length, csN=Object.values(S.pstats).filter(v=>v.cs>0).length; const co=!!el('lg-open')&&document.querySelectorAll('#tab-league .lg-kind button').length===6; renderLeague.view='table'; renderHub(); return {bad,rows,kpN,csN,co}; });
     ok('리그 화면: 리그 선택 버튼·탭 한 줄·선수 순위(기회창출·클린시트) · 가로 넘침 없음', lg2.bad.length===0&&lg2.rows>3&&lg2.kpN>20&&lg2.csN>3&&lg2.co===true, JSON.stringify(lg2)); }
   // 3부 · 한글 약칭 · 엠블럼 · 기존 세이브 변환
-  { const t3=await pg.evaluate(()=>{ const d3=['en','es','it','de','fr'].map(co=>S.divs[co+'-3']?S.divs[co+'-3'].clubs.length:0); const all=Object.values(CLUBS).filter(c=>!c.nat); const latin=all.filter(c=>/[A-Za-z]/.test(c.short)).length; const noEmb=all.filter(c=>EMB_IDX[c.id]==null&&CLUB_DATA[c.homeDiv]).length; const shorts=['맨체스터 레드','맨체스터 스카이','강릉 파도 FC'].map(n=>all.find(c=>c.name===n).short);
+  { const t3=await pg.evaluate(()=>{ const d3=['en','es','it','de','fr'].map(co=>S.divs[co+'-3']?S.divs[co+'-3'].clubs.length:0); const all=Object.values(CLUBS).filter(c=>!c.nat); const latin=all.filter(c=>/[A-Za-z]/.test(c.short)).length; const noEmb=all.filter(c=>EMB_IDX[c.id]==null&&CLUB_DATA[c.homeDiv]).length; const shorts=['맨체스터 레드','맨체스터 스카이','강릉 파도 FC'].map(n=>all.find(c=>(c.name0||c.name)===n).short); /* v188b: 리그 안 같은 별칭은 둘째부터 바뀜 */
       tab='league'; renderLeague.cur='en-3'; renderLeague.view='table'; renderHub(); const embs=document.querySelectorAll('#tab-league .emb').length; const sheetOk=getComputedStyle(document.documentElement).getPropertyValue('--emb').match(/data:image\/(png|webp)/)!=null;
       const keep=JSON.stringify(S); ['en','es','it','de','fr'].forEach(co=>{ delete S.divs[co+'-3']; delete S.tables[co+'-3']; delete S.fixtures[co+'-3']; }); S.v=3; migrateV4(); const mig={v:S.v,n:Object.keys(S.divs).length,p:standings('en-3')[0].p,r:S.round}; S=JSON.parse(keep); save(); renderLeague.cur=null; renderHub();
       return {d3,latin,noEmb,shorts,embs,sheetOk,mig}; });
-    ok('3부 리그(5개국) · 한글 약칭 · 엠블럼 · 기존 세이브에 3부 추가', t3.d3.join()==='24,20,20,20,18'&&t3.latin===0&&t3.noEmb===0&&t3.shorts.join()==='맨레드,맨스카이,강릉'&&t3.embs>=24&&t3.sheetOk&&t3.mig.v===4&&t3.mig.n===37&&t3.mig.p===t3.mig.r-1, JSON.stringify(t3)); }
+    ok('3부 리그(5개국) · 한글 약칭 · 엠블럼 · 기존 세이브에 3부 추가', t3.d3.join()==='24,20,20,20,18'&&t3.latin===0&&t3.noEmb===0&&t3.shorts.join()==='맨크림슨,맨스카이,강릉'&&t3.embs>=24&&t3.sheetOk&&t3.mig.v===4&&t3.mig.n===37&&t3.mig.p===t3.mig.r-1, JSON.stringify(t3)); }
   // 패스 엔진: 롱패스·대지를 가르는 패스·버튼
   { const pe=await pg.evaluate(async()=>{ S.noReplay=true; S.player.level=8; if(!S.player.skills.includes('split')) S.player.skills.push('split'); M=null; startMatch(false); el('m-overlay').hidden=true; M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null;
       const u=M.user; u.x=16; u.y=74; setOwner(u,{clean:true}); u.touchT=0; const q=M.players.find(p=>p.team===0&&!p.isUser&&p.role!=='GK'); q.x=54; q.y=40; passTo(u,q,{power:0.95,long:true}); const b=M.ball; let zmax=0; const L=landPt(b);
@@ -1682,6 +1682,29 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const tOk=T.every(t=>t.gest===0&&t.dimMax<=0.3)&&T[1].hl[0]===1&&T[2].hl[0]===1&&T[0].hl.length===0;
     ok('v188 튜토리얼 스포트라이트 · 빅리그 주전 제안(셋째 길) · 시즌 끝 제안 기준 시즌 · 컷인 속 상대 유니폼 색 · 나라 안 별칭 · 꼬리표=전력 · 1년 만 이적 · 전환 번쩍임 · 컷인 그림 유지', tOk&&R.ord&&R.path&&R.rec&&R.opp&&R.nickC===0&&R.badak&&R.kind===0&&R.flash&&R.hopOk&&eY.length===0, JSON.stringify({T,...R,eY:eY.slice(0,2)}));
     await cY.close(); }
+  // v189: 유니폼 칠하기 범위(강등·부상·하프타임) · 팀 1순위 골잡이 몫 · 키퍼 손 맞은 골 = 슈터 골 · 튜토리얼 슛 조준 안내 · 재계약 역할 이름 = 선발 % · 강등권 재계약 vs 내려가는 1년 만 이적 · 리그 안 같은 별칭
+  { const cZ=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pz=await cZ.newPage(); const eZ=[]; pz.on('pageerror',e=>eZ.push(e.message));
+    await pz.goto(FILE); await pz.waitForTimeout(500); await pz.tap('#go-create'); await pz.waitForTimeout(300); await pz.tap('#btn-new'); await pz.waitForTimeout(400);
+    const R=await pz.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; toast=()=>{}; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      const load=u=>new Promise(r=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); r(x.getImageData(0,0,c.width,c.height)); }; im.src=u; });
+      const art=async(k,col)=>{ for(let t=0;t<80;t++){ const u=uimgCol(k,col); if(u&&u!==UI2_IMG[k]) return u; await new Promise(r=>setTimeout(r,100)); } return null; };
+      const px=(d,fx,fy)=>{ const x=Math.floor(fx*d.width), y=Math.floor(fy*d.height), i=(y*d.width+x)*4; return [d.data[i],d.data[i+1],d.data[i+2]]; };
+      const same=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<12;
+      { const K={}; for(const k of ['mv_dn','inj','half']){ const u=await art(k,'#f4c20d'); K[k]=u?[await load(UI2_IMG[k]),await load(u)]:null; }
+        o.artOk=!!(K.mv_dn&&K.inj&&K.half); if(o.artOk){ const [a0,a1]=K.mv_dn, [b0,b1]=K.inj, [h0,h1]=K.half;
+          o.roof=[[0.12,0.2],[0.08,0.5],[0.03,0.9],[0.3,0.84]].every(([x,y])=>same(px(a0,x,y),px(a1,x,y))); o.shorts=!same(px(a0,0.4,0.75),px(a1,0.4,0.75));
+          o.mat=[[0.08,0.9],[0.15,0.95],[0.05,0.85]].every(([x,y])=>same(px(b0,x,y),px(b1,x,y)));
+          let navy=0,tot=0; for(let y=Math.floor(0.55*h1.height);y<Math.floor(0.85*h1.height);y++) for(let x=Math.floor(0.12*h1.width);x<Math.floor(0.34*h1.width);x++){ const i=(y*h1.width+x)*4, r=h1.data[i],g=h1.data[i+1],bb=h1.data[i+2]; tot++; const mx=Math.max(r,g,bb), mn=Math.min(r,g,bb); if(bb>r+18&&bb>g+8&&mx<150&&mx-mn>20) navy++; } o.halfNavy=+(navy/tot*100).toFixed(1); } }
+      { const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t)); o.tut=TUT_STEPS.find(x=>x.k==='shot').t.includes('구석'); o.shotBy=scr('M.ball.shotBy=pl; M.ball.shotAt=M.t;'); }
+      { const SUF=new Set(['FC','CF','SC','AC','FK','SK','CD','CA','SV','US','AS','RC','OGC','UD','RCD','SD','BK','IF','AFC']); const by={}; Object.values(CLUBS).forEach(c=>{ if(c.nat||c.school||!c.homeDiv) return; const k=c.homeDiv+'|'+c.name.split(' ').slice(1).filter(x=>!SUF.has(x)).join(' '); by[k]=(by[k]||0)+1; }); o.nameDup=Object.values(by).filter(v=>v>1).length; o.manU=(Object.values(CLUBS).find(c=>c.name0==='맨체스터 레드')||{}).short; }
+      { const c0=CLUBS[S.clubId]; S.history=(S.history||[]).filter(m=>m.season!==S.season); for(let k=0;k<7;k++) S.history.push({season:S.season,type:'league',club:S.clubId,bench:k===0,rating:6.4,goals:0,assists:0}); const o0={renew:1,clubId:c0.id}; const sp=startPct(o0,c0), r=roleFor(o0,c0); o.role=[sp,r.t]; o.roleOk=sp>=75?['핵심 선수','주전 경쟁'].includes(r.t):true; S.history=S.history.filter(m=>m.season!==S.season); }
+      { const top=Object.values(CLUBS).filter(c=>c.homeDiv==='fr-1'&&!c.nat).sort((a,b)=>a.str-b.str)[0]; S.clubId=top.id; S.loan=null; S.joinS=S.season; S.contractEnd=S.season+2; S.hops=[]; S.offersFor='end'; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=top.str+8); S.wage=top.wage; S.history=(S.history||[]).filter(m=>m.season!==S.season); for(let k=0;k<10;k++) S.history.push({season:S.season,type:'league',club:top.id,bench:k<1,rating:6.6});
+        const low=Object.values(CLUBS).find(c=>c.homeDiv==='es-2'&&!c.nat&&['core','starter'].includes(roleAt(c).k)&&!strBottom(c)); const O=[{clubId:low.id,wage:Math.round(S.wage*1.3),years:3},{clubId:top.id,wage:S.wage,years:3,renew:true}]; const rk=offRank(O,false); o.down=[strBottom(top),rk.stay,rk.best]; o.downOk=rk.best===1; S.history=S.history.filter(m=>m.season!==S.season); S.offersFor=null; S.clubId='kr-2-0'; }
+      { let n=0; while(n<200&&nextEvent()){ autoMatch(true); n++; } const res={}; for(const d of ['en-1','es-1','kr-2']){ const T=scorerTable(d,'g'); res[d]={top:T[0]?T[0].g:0,n10:T.filter(x=>x.g>=10).length,nT:S.divs[d].clubs.length}; } o.sc=res; o.scOk=['en-1','es-1'].every(d=>res[d].top>=20&&res[d].n10<=res[d].nT*1.7)&&res['kr-2'].n10<=res['kr-2'].nT*1.6; }
+      return o; });
+    const okZ=R.artOk&&R.roof&&R.shorts&&R.mat&&R.halfNavy<4&&R.tut&&R.shotBy&&R.nameDup===0&&R.manU==='맨크림슨'&&R.roleOk&&R.downOk&&R.scOk&&eZ.length===0;
+    ok('v189 유니폼 칠하기 범위 · 1순위 골잡이 몫 · 키퍼 손 맞은 골 · 튜토리얼 조준 안내 · 재계약 역할 이름 · 강등권 재계약 · 리그 안 별칭', okZ, JSON.stringify({...R,eZ:eZ.slice(0,2)}));
+    await cZ.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

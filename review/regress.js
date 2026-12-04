@@ -1806,8 +1806,9 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         S.offers=[of1]; acceptOffer(of1); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); ensureComp(); o.comp=[k0.id,S.comp&&S.comp.pid,k0.o,S.comp&&S.comp.ovr]; o.compOk=S.comp&&S.comp.pid===k0.id;
         { const cp=S.comp; cp.s=S.season-1; const pid0=cp.pid; ensureComp(); o.keep=S.comp.pid===pid0&&S.comp.s===S.season; }
         S.offersFor='end'; const kr=compKOf(CLUBS[S.clubId]); o.renewK=!!kr&&kr.id===S.comp.pid; S.offersFor=null; }
+      { const bad=[]; const divs=['kr-2','kr-1','jp-1','es-2','en-1']; for(const dv of divs){ const cs=Object.values(CLUBS).filter(x=>x.homeDiv===dv&&!x.nat).sort((a,b2)=>a.str-b2.str); const c0=cs[0]; S.clubId=c0.id; S.loan=null; S.joinS=S.season; S.contractEnd=S.season; S.hops=[]; S.player.age=20; S.player.rep=3000; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=c0.str); S.wage=c0.wage; S.comp=null; ensureComp(); S.offersFor='end'; const O=makeOffers(); S.offers=O; const rk=offRank(O,true); if(!rk.stay&&rk.best>=0){ const x=O[rk.best]; const sp=startPct(x,CLUBS[x.clubId]); if(sp<45) bad.push([dv,sp]); } } o.recBad=bad; o.recOk=bad.length===0; S.offers=[]; S.offersFor=null; } /* v195: 추천은 선발 45% 넘는 칸만 */
       return o; });
-    const okE=R.code&&R.spOk&&R.compOk&&R.keep&&R.renewK&&eE.length===0;
+    const okE=R.code&&R.spOk&&R.compOk&&R.keep&&R.renewK&&R.recOk&&eE.length===0;
     ok('v194b 시장 경쟁자=개막 경쟁자 · 출전 우선 선발 % · 새 시즌 같은 경쟁자 · 자막 칩 뒤 · 커리어 목표 토스트 · 나에게 패스 가산', okE, JSON.stringify({...R,eE:eE.slice(0,2)}));
     await cE.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));

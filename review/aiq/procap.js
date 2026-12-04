@@ -1,0 +1,16 @@
+// 고교 결승 결정적 찬스 장면 캡처 (확인용: 70분으로 건너뛴 뒤 키보드 봇으로 실시간 진행, 찬스가 뜨면 0.12초마다 캡처)
+const {chromium}=require('playwright'); const fs=require('fs'); const F=process.argv[2], OUT=process.argv[3]; fs.mkdirSync(OUT,{recursive:true});
+(async()=>{ const b=await chromium.launch(); const c=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true,deviceScaleFactor:1}); const pg=await c.newPage(); const er=[]; pg.on('pageerror',e=>er.push(e.message));
+ await pg.addInitScript(()=>{ Object.defineProperty(navigator,'webdriver',{get:()=>false}); });
+ await pg.goto('file://'+F); await pg.waitForTimeout(600); await pg.tap('#go-create'); await pg.waitForTimeout(300); await pg.tap('#btn-new'); await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{ try{ if(CUT){ CUT.end=true; CUT=null; } }catch(e){} S.tutSeen=true; S.warmDone=true; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); S.prologue={stage:'match'}; show('screen-hub'); startMatch(false); const g=el('lu-go'); if(g) g.click(); });
+ await pg.waitForTimeout(2500); await pg.evaluate(()=>{ el('m-overlay').hidden=true; M.paused=false; M.min=Math.max(M.min,69.2); });
+ const held=new Set(); const keyset=async want=>{ for(const k of [...held]) if(!want.has(k)){ await pg.keyboard.up(k); held.delete(k); } for(const k of want) if(!held.has(k)){ await pg.keyboard.down(k); held.add(k); } };
+ let cap=-1, i=0, t0=Date.now(), info=[];
+ while(Date.now()-t0<120000){ const st=await pg.evaluate(()=>{ if(!M||!M.user) return {none:1}; const u=M.user,bl=M.ball; return {pb:M._proBig||0,min:+M.min.toFixed(1),st:M.state,fz:M.freeze>0,ov:!el('m-overlay').hidden,ux:u.x,uy:u.y,bx:bl.x,by:bl.y,own:bl.owner?(bl.owner===u?'me':bl.owner.team===0?'mate':'opp'):null,sc:M.score.slice(),over:M.over,ban:el('banner').classList.contains('show')}; }); if(st.none||st.over) break;
+   if(st.ov){ await keyset(new Set()); await pg.evaluate(()=>{ el('m-overlay').hidden=true; M.paused=false; }); continue; }
+   if(st.pb>0&&cap<0) cap=Date.now(); if(cap>0&&Date.now()-cap<3600){ await pg.screenshot({path:`${OUT}/f_${String(i).padStart(3,'0')}.png`}); info.push({i,ms:Date.now()-cap,...st}); i++; }
+   if(cap>0&&Date.now()-cap>=3600&&st.pb>=1&&i>0){ /* 첫 찬스만 */ break; }
+   let tx,ty; if(st.own==='me'){ tx=36; ty=0; const dG=Math.hypot(36-st.ux,st.uy); if(dG<15){ await keyset(new Set(['ArrowRight'])); await pg.keyboard.down('x'); await pg.waitForTimeout(150); await pg.keyboard.up('x'); continue; } } else if(st.own==='mate'){ tx=Math.max(8,Math.min(64,st.bx+(st.ux<36?-8:8))); ty=st.by-14; } else { tx=st.bx; ty=st.by; }
+   const wx=tx-st.ux, wy=ty-st.uy, m=Math.hypot(wx,wy)||1; const sx=-wy/m, sy=wx/m; const want=new Set(); if(m>0.8){ if(sx>0.38) want.add('ArrowRight'); if(sx<-0.38) want.add('ArrowLeft'); if(sy>0.38) want.add('ArrowDown'); if(sy<-0.38) want.add('ArrowUp'); if(m>6) want.add('Shift'); } await keyset(want); if(cap<0) await pg.waitForTimeout(60); }
+ const fin=await pg.evaluate(()=>M?{min:M.min,sc:M.score,g:M.stats.goals,pb:M._proBig,ps:M._proSteal,ev:(M.events||[]).map(e=>e.min+'|'+e.team),tl:(M.tl||[]).map(x=>x.min+' '+x.t)}:null).catch(()=>null); console.log('FIN',JSON.stringify(fin)); fs.writeFileSync(OUT+'/info.json',JSON.stringify(info)); console.log(JSON.stringify({n:i,err:er.slice(0,2),last:info.slice(-1)[0],first:info[0]})); await b.close(); })();

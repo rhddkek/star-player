@@ -4,7 +4,7 @@ const {chromium}=require('playwright'); const FILE=process.argv[2]; const N=+pro
 (async()=>{ const b=await chromium.launch(); const p=await b.newPage(); const er=[]; p.on('pageerror',e=>er.push(String(e.stack||e).slice(0,300)));
  const LSF=process.env.LS; if(LSF){ const D=JSON.parse(require('fs').readFileSync(LSF,'utf8')); await p.addInitScript(D2=>{ try{ if(!sessionStorage.getItem('__ls')){ for(const k in D2) localStorage.setItem(k,D2[k]); sessionStorage.setItem('__ls','1'); } }catch(e){} },D); }
  await p.goto('file://'+FILE); if(LSF){ await p.click('#btn-continue'); await p.waitForTimeout(600); } else { await p.click('#go-create'); await p.click('#btn-new'); } await p.waitForTimeout(300);
- const R=await p.evaluate(async([N,ME,OPP,AIKS,DTMS,POS])=>{ window.__AIK=JSON.parse(AIKS); proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; S.startLock=1; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); draw=()=>{}; try{ drawMini=()=>{}; }catch(e){}
+ const R=await p.evaluate(async([N,ME,OPP,AIKS,DTMS,POS])=>{ window.__AIK=JSON.parse(AIKS); if(ME!=='save') proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; S.startLock=1; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); draw=()=>{}; try{ drawMini=()=>{}; }catch(e){}
   if(ME!=='save'){ S.clubId=ME; S.player.pos=POS; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=CLUBS[ME].str); }
   const C={}; const cnt=(k,v=1)=>C[k]=(C[k]||0)+v; const CH=[0,0], CHL=[]; const FU=[]; let pp=null, lo=null;
   const oSh=shoot; shoot=function(pl){ if(M&&pl){ CHL.push(CH[pl.team]); } return oSh.apply(this,arguments); };

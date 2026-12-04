@@ -331,7 +331,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     ok('골키퍼가 잡은 공을 1~2초 안고 있다가 배급 · 땅볼 패스 15m 22m/s 이상 · 상대 진영 공은 압박 1명만 · 결과 알림 짧게(휴식 처리 숨김·관심 n→m) · 스킬 해금 팝업', k.hold>=1.2&&k.still&&k.released&&k.passSp>=22&&k.press<=1&&k.notes.length===2&&!k.notes.some(n=>/휴식|—/.test(n))&&k.pop, JSON.stringify(k)); }
   // 실전 요소: 중계 자막·타임라인·경기 흐름·하프타임 지시·경기 중 전술 / 중복 UI 정리
   { const q=await pg.evaluate(()=>{ const r={}; S.noReplay=true; M=null; startMatch(false); el('m-overlay').hidden=true; M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null; cancelAnimationFrame(raf);
-      tick('⚽ 테스트'); r.tl=M.tl.length===1&&el('ticker').classList.contains('show'); for(let i=0;i<60;i++) momTick(1/30); r.mom=typeof M.mom==='number';
+      { const ch=el('skchip'); if(ch) ch.classList.remove('show'); } /* v195: 필살기 칩이 떠 있으면 자막은 칩 뒤로 미룸 */ tick('⚽ 테스트'); r.tl=M.tl.length===1&&el('ticker').classList.contains('show'); for(let i=0;i<60;i++) momTick(1/30); r.mom=typeof M.mom==='number';
       M.score=[0,1]; halftimeShow(); r.htOpts=el('m-overlay').querySelectorAll('[data-ht]').length; r.rec=!!el('m-overlay').querySelector('[data-ht="atk"] .pill'); el('m-overlay').querySelector('[data-ht="atk"]').click(); el('ht-go').click(); r.tac=M.tactic[0]; r.resumed=!M.paused;
       el('btn-skip').click(); r.tabs=el('m-overlay').querySelectorAll('[data-pt]').length; el('m-overlay').querySelector('[data-tac="poss"]').click(); r.tac2=M.tactic[0]; r.ids=['pz-go','pz-help','pz-skip','pz-mute','pz-bs','pz-ps'].every(id=>!!el(id)); const ps0=S.pSize; el('pz-ps').click(); r.ps=S.pSize===((ps0!=null?ps0:1)+1)%3; S.pSize=1; r.psz=psz(); el('pz-go').click();
       ambience(false); M=null; show('screen-hub');
@@ -1053,7 +1053,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       { const d=divOf(S.clubId).id; const st=standings(d); const T=S.tables[d]; T[S.clubId].pts=T[st[3].c].pts+1; }
       let k=0; while(nextEvent()&&k++<10) autoMatch(true); document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
       S.player.rep=5000; Object.keys(S.player.stats).forEach(x=>S.player.stats[x]=Math.max(S.player.stats[x],70)); S.player.injury=0;
-      const ws=wcSeason(); o.lbl=endLbl()===(ws?'월드컵 합류 ›':'A매치 합류 ›'); S.natDone[ws?'wc'+S.season:'end'+S.season]=true; if(ws) S.natDone['end'+S.season]=true; o.lbl2=endLbl()==='시즌 결산 ›';
+      const oRu=rusty; rusty=()=>false; /* v194: 능력치가 낮은 시작 선수는 벤치가 길어 '경기 감각'으로 소집 제외될 수 있음 — 버튼 이름 검사만 */ const ws=wcSeason(); o.lbl=endLbl()===(ws?'월드컵 합류 ›':'A매치 합류 ›'); rusty=oRu; S.natDone[ws?'wc'+S.season:'end'+S.season]=true; if(ws) S.natDone['end'+S.season]=true; o.lbl2=endLbl()==='시즌 결산 ›';
       tab='home'; show('screen-hub'); renderHub(); o.btn=(el('btn-endseason')||{}).textContent==='시즌 결산 ›';
       endSeason(); o.noPO=nextEvent()===null;
       document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
@@ -1790,11 +1790,26 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       { S.comp={ovr:70,club:S.clubId,name:'x'}; const r={opp:{str:70},home:true,ga:1,gb:0,bench:false}; o.rex=+rivalExp(r).toFixed(2); r.bench=true; o.rexB=+rivalExp(r).toFixed(2); o.rexOk=o.rex>o.rexB&&o.rex>6.5&&o.rex<7.6; }
       { const d=divOf(S.clubId).id; const L=S.divs[d].clubs.slice().sort((a,b2)=>CLUBS[b2].str-CLUBS[a].str); S.role='core'; S.sg=null; const keep=S.clubId; S.clubId=L[L.length-1]; const g1=sgEnsure().goals.find(x=>x.k==='avg').n; S.sg=null; S.clubId=L[0]; const g0=sgEnsure().goals.find(x=>x.k==='avg').n; S.sg=null; S.clubId=keep; o.tg=[g0,g1]; o.tgOk=g0===6.8&&g1===6.5; }
       { const D=KART_DEF.half; o.alt=!!(D&&D.alt&&D.alt.box); }
-      { const c=Object.values(CLUBS).filter(x=>x.homeDiv==='kr-1'&&!x.nat).sort((a,b2)=>b2.str-a.str)[3]; S.offersFor='end'; const comp=compOvrOf(c); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=30); let it=0; while(ovr()<comp-6&&it<300){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; } const o1={clubId:c.id,wage:300,years:2}; o.spLow=startPct(o1,c); o.tsLow=trustStart(c); while(ovr()<comp+5&&it<600){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; } o.spHi=startPct(o1,c); o.tsHi=trustStart(c); S.offersFor=null; o.spOk=o.spLow<=35&&o.spHi>=85&&o.tsLow<o.tsHi&&o.tsLow<TRUST_UP; }
+      { const c=Object.values(CLUBS).filter(x=>x.homeDiv==='kr-1'&&!x.nat).sort((a,b2)=>b2.str-a.str)[3]; S.offersFor='end'; const comp=compOvrOf(c); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=30); let it=0; while(ovr()<comp-6&&it<300){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; } const o1={clubId:c.id,wage:300,years:2,v:1}; o.spLow=startPct(o1,c); o.tsLow=trustStart(c); while(ovr()<comp+5&&it<600){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; } o.spHi=startPct(o1,c); o.tsHi=trustStart(c); S.offersFor=null; o.spOk=o.spLow<=35&&o.spHi>=85&&o.tsLow<o.tsHi&&o.tsLow<TRUST_UP; }
       return o; });
     const okD=R.code&&R.mono&&R.nat&&R.flag&&R.rexOk&&R.tgOk&&R.alt&&R.spOk&&eD.length===0;
     ok('v194 예상 선발 %·시작 신뢰·경쟁자 기준 평점 · 대표팀 한글·국기 · 이적 토스트 · 하프타임 엠블럼 · 시즌 카드 수상 · 평점 목표 전력 보정 · 하프타임 동료 칠하기', okD, JSON.stringify({...R,eD:eD.slice(0,2)}));
     await cD.close(); }
+  // v194b: 시장 경쟁자 = 개막 경쟁자(계약 때 고정·새 시즌에도 같은 사람) · 출전 우선을 고르면 그 계약의 선발 % · 재계약 %는 다음 시즌 예측 섞음 · 필살기 칩 뒤 자막 · 커리어 목표 토스트 짧게 · 슛 거리의 나에게 패스 가산
+  { const cE=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pe=await cE.newPage(); const eE=[]; pe.on('pageerror',e=>eE.push(e.message));
+    await pe.goto(FILE); await pe.waitForTimeout(500); await pe.tap('#go-create'); await pe.waitForTimeout(300); await pe.tap('#btn-new'); await pe.waitForTimeout(400);
+    const R=await pe.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; toast=()=>{}; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
+      o.code=scr("toast(`🎖 ${out.map(x=>x[1]).join(', ')} 달성 · 포인트 +")&&scr("const ch=el('skchip'); if(ch&&ch.classList.contains('show')){ clearTimeout(tick._d);")&&scr("(qg<24&&od>2.5&&risk<0.45?AIK('uBox',3):0)")&&scr("sy=c.big?Math.max(_q.y-age*14,cv._h*0.44)");
+      { const c=Object.values(CLUBS).filter(x=>x.homeDiv==='kr-1'&&!x.nat&&x.id!==S.clubId).sort((a,b2)=>b2.str-a.str)[2]; S.offersFor='end'; const k0=compKOf(c); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=Math.max(30,Math.min(90,k0.o-1))); let it=0; while(ovr()>k0.o-1&&it<200){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]--); it++; } while(ovr()<k0.o-1&&it<400){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; }
+        const of1={clubId:c.id,wage:300,years:2,v:1}, of2={clubId:c.id,wage:300,years:2,v:2}; o.sp=[startPct(of1,c),startPct(of2,c)]; o.spOk=o.sp[1]>o.sp[0]&&o.sp[1]>=85;
+        S.offers=[of1]; acceptOffer(of1); document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); ensureComp(); o.comp=[k0.id,S.comp&&S.comp.pid,k0.o,S.comp&&S.comp.ovr]; o.compOk=S.comp&&S.comp.pid===k0.id;
+        { const cp=S.comp; cp.s=S.season-1; const pid0=cp.pid; ensureComp(); o.keep=S.comp.pid===pid0&&S.comp.s===S.season; }
+        S.offersFor='end'; const kr=compKOf(CLUBS[S.clubId]); o.renewK=!!kr&&kr.id===S.comp.pid; S.offersFor=null; }
+      return o; });
+    const okE=R.code&&R.spOk&&R.compOk&&R.keep&&R.renewK&&eE.length===0;
+    ok('v194b 시장 경쟁자=개막 경쟁자 · 출전 우선 선발 % · 새 시즌 같은 경쟁자 · 자막 칩 뒤 · 커리어 목표 토스트 · 나에게 패스 가산', okE, JSON.stringify({...R,eE:eE.slice(0,2)}));
+    await cE.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

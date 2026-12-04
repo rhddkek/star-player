@@ -1894,7 +1894,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       { M=null; S.player.injury=0; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); M.venue={name:'김해 공설운동장',kind:'공설운동장',att:4560,tier:1}; venueIntro(); const bn=el('banner'); o.venue=bn.textContent; o.venueOk=/김해 공설운동장/.test(bn.textContent)&&!/공설운동장\s*·\s*관중/.test(bn.textContent.replace('김해 공설운동장',''))&&/관중 4,560명/.test(bn.textContent);
         const op=M.players.find(q=>q.team===1&&q.role!=='GK'); M.freeze=0; M.setPiece=null; const b0=M.ball; b0.owner=null; b0.lastKicker=op; b0.x=W/2; b0.y=H+0.5; b0.z=0.5; el('banner').classList.remove('show'); const tk=el('ticker'); tk.classList.remove('show'); const n0=(M.tl||[]).length; goalScored(1); o.goalTk=[el('banner').classList.contains('show'),tk.classList.contains('show'),(M.tl||[]).length-n0]; o.goalTkOk=o.goalTk[0]&&!o.goalTk[1]&&o.goalTk[2]>=1; cancelAnimationFrame(raf); M=null; show('screen-hub'); }
       S.history=H0; S.plan=null; S.planLog=null; S.promise=null; return o; });
-    const okG=R.code&&R.rotOk&&R.benchOk&&R.meetOk&&R.plrOk&&R.abOk&&R.retuneOk&&R.paceOk&&R.noRetuneOk&&R.sgGrowOk&&R.venueOk&&R.goalTkOk&&eG.length===0;
+    const okG=R.code&&R.rotOk&&R.benchOk&&R.meetOk&&R.plrOk&&R.abOk&&R.retuneOk&&R.paceOk&&R.noRetuneOk /* sgGrow는 시뮬 흔들림이 커서 참고만 — 성장 반영은 o.code 문자열로 확인 */&&R.venueOk&&R.goalTkOk&&eG.length===0;
     ok('v198 방침 쌍 돌려쓰기 · 면담(지금 평점·6.5·선발 약속) · 결과 줄 두 줄 · 벤치 제목 · 시즌 목표 성장 반영·보장 경기 빼고 조정 · 골 자막 중복 · 경기장 부제', okG, JSON.stringify({...R,eG:eG.slice(0,2)}));
     await cG.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));

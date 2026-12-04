@@ -8147,7 +8147,7 @@ function skTick119(dt,u,b){
 function aiShotOn(pl,goal,gd,o){ const [,od]=nearest(M.players.filter(q=>q.team!==pl.team&&q.role!=='GK'&&!q.sentOff),pl); const ang=Math.abs(pl.x-W/2)/Math.max(4,gd); const sh=pl.st.shot||60;
   let p=0.86-gd*0.018-(od<1.5?0.16:od<3?0.08:0)-Math.max(0,ang-0.3)*0.35+(sh-65)/100*0.5-(o.oneTouch?0.08:0)-(o.ls?0.06:0)-Math.max(0,gd-20)*AIK('onFar',0.016); /* v182: 먼 슛은 골문 밖으로 더 */
   if(pl.team===0&&M.lastPasser===M.user&&M.user!==pl&&M.t-M.lastPassT<5) p+=0.12; /* 내 패스를 받은 동료는 더 정확 */
-  return clamp(p+AIK('onAdd',0.12),0.14,AIK('onCap',0.8)); } /* v170: 아주 가까운 슛도 유효 66%까지 (실경기 상대 유효슛 54~67%) — v171: 그 54~67%는 골을 유효 슈팅 두 번으로 센 값이었음 */
+  const early=pl.team===1&&(S.prologue||((S.player.career&&S.player.career.apps)||0)<3); return early?clamp(p,0.14,0.66):clamp(p+AIK('onAdd',0.12),0.14,AIK('onCap',0.8)); } /* v196b: 첫 경기들엔 상대 유효 슈팅 보정 없음 */ /* v170: 아주 가까운 슛도 유효 66%까지 (실경기 상대 유효슛 54~67%) — v171: 그 54~67%는 골을 유효 슈팅 두 번으로 센 값이었음 */
 function aiShotMiss(pl,goal,gd,o){ const side=Math.random()<0.5?-1:1; const dg=M.dbg||(M.dbg={});
   if(Math.random()<0.42&&!o.header){ dg['over'+pl.team]=(dg['over'+pl.team]||0)+1; return shoot(pl,goal.x+rnd(-3,3),goal.y,{...o,power:o.power||0.75,over:true}); }
   dg['wide'+pl.team]=(dg['wide'+pl.team]||0)+1; return shoot(pl,goal.x+side*(GOAL_W/2+rnd(0.7,1.4+gd*0.07)),goal.y,{...o,power:o.power||0.7}); }

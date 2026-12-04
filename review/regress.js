@@ -1832,7 +1832,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await pf.goto(FILE); await pf.waitForTimeout(500); await pf.tap('#go-create'); await pf.waitForTimeout(300); await pf.tap('#btn-new'); await pf.waitForTimeout(400);
     const R=await pf.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; toast=()=>{}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
       const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
-      o.code=scr("function growEst()")&&scr("function sgRetune(notes)")&&scr("function planPick()")&&scr("M.lastSk={pl,kind,name,t:M.t}")&&scr("e._end=performance.now()+1500;")&&scr("compFar(o)?'<small>없음</small>'")&&scr("perf*0.6+posB")&&scr("mine>=best&&mine>=5")&&scr("return '다음 경기 출전'; }")&&scr("function sgK(sp){ return 0.95-0.17*(1-clamp(sp,0,1)); }")&&scr("if(o.v!==v0&&tab==='transfer') renderHub();")&&scr("let dt=Math.min(0.0175,el0/sub);")&&scr("if(S.prologue&&b.lastKicker&&b.lastKicker.team===0) p*=b.lastKicker.isUser?0.55:0.72;");
+      o.code=scr("function growEst()")&&scr("function sgRetune(notes)")&&scr("function planPick(")&&scr("M.lastSk={pl,kind,name,t:M.t}")&&scr("e._end=performance.now()+1500;")&&scr("compFar(o)?'<small>없음</small>'")&&scr("perf*0.6+posB")&&scr("mine>=best&&mine>=5")&&scr("return '다음 경기 출전'; }")&&scr("function sgK(sp){ return 0.95-0.17*(1-clamp(sp,0,1)); }")&&scr("if(o.v!==v0&&tab==='transfer') renderHub();")&&scr("let dt=Math.min(0.0175,el0/sub);")&&scr("if(S.prologue&&b.lastKicker&&b.lastKicker.team===0) p*=b.lastKicker.isUser?0.55:0.72;");
       // 칩이 뜨면 앞 사건 자막을 내림 · 자막은 칩이 내려간 뒤
       { M=null; S.player.injury=0; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); const tk=el('ticker'); tick('🧤 선방 · 검사'); const on1=tk.classList.contains('show'); skChip('상대 검사 · 화염 슛','#f80'); const off=!tk.classList.contains('show'); tick('🧤 선방 · 다음'); await w(900); const wait=!tk.classList.contains('show'); await w(1300); const after=tk.classList.contains('show')&&/다음/.test(tk.textContent); o.chip=[on1,off,wait,after]; o.chipOk=on1&&off&&wait&&after; M=null; }
       // 방침: 피로 → 회복 우선 → 5주 휴식 · 5경기 뒤 '지난 방침'
@@ -1881,7 +1881,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         const nx=nextEvent(); const L=[]; for(let k=0;k<5;k++) L.push({opp:nx.opp,my:k%3,op:1,g:k%2,a:0,sg:k,lbl:'',bench:true}); abSummary(L,'',5,5,{shot:5}); await w(200); window.nearMiss=nm0; S.story=null;
         const m=document.querySelector('.ab-m'); const pr=m.querySelector('.ab-plr'); const sm=[...m.querySelectorAll('.ab-pb small')]; const br=m.querySelector('.ab-b').getBoundingClientRect(), sr=m.querySelector('.ab-side').getBoundingClientRect();
         o.ab=[pr.scrollWidth,pr.clientWidth,/지난 방침 베테랑에게 배우기능력치 \+2 · 평점 6\.46 · 2골 1도움/.test(pr.textContent),sm.map(x=>[x.scrollHeight,x.clientHeight,x.scrollWidth,x.clientWidth]),Math.round(br.bottom),Math.round(sr.bottom),Math.round(br.top)];
-        o.abOk=pr.scrollWidth<=pr.clientWidth+1&&o.ab[2]&&sm.length===2&&sm.every(x=>x.scrollHeight<=x.clientHeight+1&&x.scrollWidth<=x.clientWidth+1)&&br.bottom<=393&&sr.bottom<=br.top+2&&/최근 출전 5경기 중 벤치 5/.test(m.querySelector('.ab-t').textContent); clr(); }
+        o.abOk=pr.scrollWidth<=pr.clientWidth+1&&o.ab[2]&&sm.length===2&&sm.every(x=>x.scrollHeight<=x.clientHeight+1&&x.scrollWidth<=x.clientWidth+1)&&br.bottom<=393&&sr.bottom<=br.top+2&&/교체 5 →/.test(m.querySelector('.ab-t').textContent); clr(); } /* v199: 제목은 이번 창 기록 기준 */
       // 시즌 목표: 보장 경기는 빼고 조정 (보장 4경기 선발 + 뒤는 10경기 중 9벤치 → '보장 4경기 뺌', 목표 낮춤)
       { S.history=H0.slice(); S.sg=null; S.guaranteed=true; S.guarN=4; S.loan=false; const G=sgEnsure(); o.gu=G.gu; S.guaranteed=false; const gg=G.goals.find(x=>x.k==='g'||x.k==='ga'||x.k==='apps'); G.sp0=0.8; const n0=gg.n=Math.max(gg.n,12); const dd=divOf(S.clubId), L=seasonLen(dd.id); S.history=H0.filter(m=>m.season!==S.season); const need=Math.max(10,Math.ceil(L*0.45)); for(let i=0;i<need;i++) S.history.push({season:S.season,type:'league',club:S.clubId,rating:6.3,goals:0,bench:i>=4&&i%10!==0}); const pm0=S.pstats&&S.pstats.me?{...S.pstats.me}:null; if(pm0){ S.pstats.me.g=0; S.pstats.me.a=0; } const nt=[]; sgRetune(nt); if(pm0) S.pstats.me=pm0; o.retune=[o.gu,n0,gg.n,nt[0]||'',L,need]; o.retuneOk=o.gu===4&&gg.n<n0&&/보장 4경기 뺌/.test(nt[0]||''); S.history=H0.slice(); S.sg=null; }
       // 벤치가 많아도 이미 골을 몰아넣고 있으면 골 목표를 득점 속도 아래로는 안 낮춤
@@ -1897,6 +1897,46 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okG=R.code&&R.rotOk&&R.benchOk&&R.meetOk&&R.plrOk&&R.abOk&&R.retuneOk&&R.paceOk&&R.noRetuneOk /* sgGrow는 시뮬 흔들림이 커서 참고만 — 성장 반영은 o.code 문자열로 확인 */&&R.venueOk&&R.goalTkOk&&eG.length===0;
     ok('v198 방침 쌍 돌려쓰기 · 면담(지금 평점·6.5·선발 약속) · 결과 줄 두 줄 · 벤치 제목 · 시즌 목표 성장 반영·보장 경기 빼고 조정 · 골 자막 중복 · 경기장 부제', okG, JSON.stringify({...R,eG:eG.slice(0,2)}));
     await cG.close(); }
+  // v199: 고교 결승 80분 결정적 찬스(84분부터는 공 상관없이) · 박스 앞 내주기 · 찬스 중계 골 한 줄(홈:원정) · 벤치 제목 이번 창 기준 · 면담 결과 줄 · 협상 창 시작 신뢰·선발 기준·범위 · 시장 '균형이면' · 목표 조정 0.2
+  { const cH=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pg=await cH.newPage(); const eH=[]; pg.on('pageerror',e=>eH.push(e.message));
+    await pg.goto(FILE); await pg.waitForTimeout(500); await pg.tap('#go-create'); await pg.waitForTimeout(300); await pg.tap('#btn-new'); await pg.waitForTimeout(400);
+    const R=await pg.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); toast=()=>{};
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
+      o.code=scr("dg['lay'+team]=(dg['lay'+team]||0)+1")&&scr("function proBigStage(){")&&scr("if(S.prologue&&M._proBig!==2) proBigStage();")&&scr("function negTrust(o,c,v){")&&scr("AIK('sgAdj',0.2)")&&scr("<small class=\"spb\">균형 ${b1}%</small>")&&scr("tick(t,quiet,noFeed)");
+      // 고교 결승: 79분 X · 81분 상대 공 X · 84분 상대 공이어도 O(동료 공·나는 박스 앞 20~23m·주변 6m 안 상대 없음·띠) → 멈춤 뒤 나에게 패스 · 내가 이미 골이면 X
+      { S.prologue={stage:'match'}; S.warmDone=true; S.tutSeen=true; M=null; startMatch(false); el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); M.introT=0;
+        const prep=(mn)=>{ M.freeze=0; M.restart=null; M.setPiece=null; M.trans=null; M.penalty=null; M.min=mn; M.score=[0,0]; M.stats.goals=0; M._proBig=0; };
+        const mate=M.players.find(q=>q.team===0&&!q.isUser&&q.role==='MF'), op=M.players.find(q=>q.team===1&&q.role!=='GK');
+        prep(79); setOwner(mate); proBigStage(); o.a=!M._proBig;
+        prep(81); setOwner(op); proBigStage(); o.b=!M._proBig;
+        prep(84); setOwner(op); el('banner').classList.remove('show'); proBigStage(); const u=M.user, ow=M.ball.owner; o.c=[M._proBig,+M.freeze.toFixed(2),ow===u,+u.y.toFixed(1),Math.min(...M.players.filter(q=>q.team===1&&q.role!=='GK').map(q=>dist(q,u))).toFixed(1),el('banner').textContent];
+        o.cOk=o.c[0]===2&&o.c[1]>=0.9&&o.c[2]&&u.y>=12&&u.y<=14&&+o.c[4]>=4.9&&/결정적 찬스/.test(o.c[5])&&(M.tl||[]).some(x=>/결정적 찬스/.test(x.t));
+        let t=performance.now(); for(let f=0;f<36;f++){ t+=33.3; lastT=t-33.3; loop(t); cancelAnimationFrame(raf); } const b2=M.ball; o.pass=[b2.owner===M.user,+M.freeze.toFixed(2),M.user.protT>0]; o.passOk=o.pass[0]&&o.pass[1]<=0&&o.pass[2]; /* 멈춤이 끝난 뒤에도 내 공 · 보호 시간 */
+        prep(82); M._proBig=1; setOwner(mate); proBigStage(); o.f=M._proBig===1; prep(84); M._proBig=1; setOwner(op); proBigStage(); o.g=M._proBig===2; prep(84); M.stats.goals=1; setOwner(mate); proBigStage(); o.d=!M._proBig; prep(84); M.score=[1,0]; setOwner(mate); proBigStage(); o.e=!M._proBig;
+        o.proOk=o.a&&o.b&&o.cOk&&o.passOk&&o.d&&o.e&&o.f&&o.g; /* f·g: 동료 패스 찬스를 놓쳤으면 82분 X · 84분 O */ cancelAnimationFrame(raf); M=null; }
+      proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; clr(); show('screen-hub');
+      // 찬스 중계: 상대 골이 한 줄('⚽ 실점 · 이름 · 0:1')만
+      { M=null; S.player.injury=0; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); M.chance={phase:'sim',log:[],max:3}; M.chfeed=[]; const op=M.players.find(q=>q.team===1&&q.role!=='GK'); M.freeze=0; M.setPiece=null; const b0=M.ball; b0.owner=null; b0.lastKicker=op; b0.x=W/2; b0.y=H+0.5; b0.z=0.5; goalScored(1); M.paused=true; cancelAnimationFrame(raf); await w(30); o.feed=(M.chfeed||[]).map(x=>x.t); o.sc=M.score.slice(); const hs=M.home?`${o.sc[0]}:${o.sc[1]}`:`${o.sc[1]}:${o.sc[0]}`; o.feedOk=o.feed.length===1&&o.feed[0].startsWith('⚽ 실점 · ')&&o.feed[0].endsWith(' · '+hs); cancelAnimationFrame(raf); M=null; show('screen-hub'); }
+      let g9=0; while(nextEvent()&&(nextEvent().type!=='league'||bigMatch(nextEvent()))&&g9++<12) autoMatch(true);
+      const H0=S.history.slice();
+      // 벤치 제목: 이번 창 기록 기준('교체 4 · 명단 제외 1'), 면담 결과 줄 '선발 약속 · 신뢰 +5 · 5경기 7.24 · 2골 1도움'이 칸 안
+      { for(let i=0;i<5;i++) S.history.push({season:S.season,type:'league',club:S.clubId,rating:6.6,goals:0,bench:true}); S.starter=false; S.guaranteed=false; S.planSit={}; S.planLast=null; S.player.cond=90; S.trust=40;
+        planApply('meet'); o.meetR=S.planLog.r; for(let i=0;i<5;i++) planTick({rating:7.24,goals:i<2?1:0,assists:i===2?1:0,ev:{type:'league'}}); o.meetR2=S.planLog&&S.planLog.r;
+        const nx=nextEvent(); const L=[]; for(let k=0;k<5;k++) L.push({opp:nx.opp,my:1,op:1,g:0,a:0,sg:k,lbl:'',bench:k<4,dnp:k===4}); abSummary(L,'',5,5,{}); await w(200);
+        const m=document.querySelector('.ab-m'); const pr=m&&m.querySelector('.ab-plr'); o.abT=m&&m.querySelector('.ab-t').textContent; o.plrW=pr?[pr.scrollWidth,pr.clientWidth]:null;
+        o.meetLineOk=o.meetR==='선발 약속 · 신뢰 +5'&&o.meetR2==='선발 약속 · 신뢰 +5 · 5경기 7.24 · 2골'&&!!pr&&pr.scrollWidth<=pr.clientWidth+1&&/교체 4 · 명단 제외 1 →/.test(o.abT||'')&&!/평점.*평점/.test(pr.textContent);
+        clr(); S.history=H0.slice(); for(let i=0;i<5;i++) S.history.push({season:S.season,type:'league',club:S.clubId,rating:6.2,goals:0,bench:true}); S.trust=40; S.planLog=null; S.plan=null; planApply('meet'); o.meetF=S.planLog.r; o.meetLineOk=o.meetLineOk&&o.meetF==='6.20 < 6.5 · 신뢰 −3'; S.plan=null; S.planLog=null; S.promise=null; S.history=H0.slice(); }
+      // 협상 창: 적응 부담이 큰 팀이면 '적응 중 열세', 시작 신뢰 · 선발 기준(적응 중 → 뒤), 범위
+      { S.offersFor='end'; const my=ovr(); const st0={...S.player.stats}; const C=Object.values(CLUBS).filter(c=>!c.nat&&divOf(c.id)&&c.id!==S.clubId).map(c=>({c,A:adaptPreview(c),cp:compOvrOf(c)})).filter(x=>x.A&&x.A.pen>=4&&x.cp<=85).sort((a,b2)=>b2.A.pen-a.A.pen||a.cp-b2.cp); const X=C[0]; if(X){ let g=0; while(ovr()<X.cp-1&&g++<60) Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); X.cp=compOvrOf(X.c); spSim.k={}; } o.negClub=X?[X.c.name,X.A.pen,X.cp,my]:null;
+        if(X){ S.offers=[{clubId:X.c.id,wage:Math.round((S.wage||100)*1.3),years:2,v:1}]; negotiate(0); await w(250); const nm=document.querySelector('.neg-m'); const kv=nm.querySelector('.neg-kv'); const N=negTrust(S.offers[0],X.c,1); o.negN=N; o.negTxt=kv.textContent.replace(/\s+/g,' ');
+          const card=nm.querySelector('.neg'); o.negOk=/적응 중 열세/.test(o.negTxt)&&o.negTxt.includes(`시작 신뢰 · 선발 기준${N.t0} · ${N.up0}${N.up1!==N.up0?' → '+N.up1:''}`)&&N.up0>=N.up1&&card.scrollWidth<=card.clientWidth+1&&kv.scrollWidth<=kv.clientWidth+1; clr(); } else o.negOk=false; S.player.stats=st0; spSim.k={}; S.offers=[]; S.offersFor=null; }
+      // 시장 표: '출전 우선'이 기본인 칸 밑에 '균형이면 ~X%'(기본 %보다 낮음)
+      { S.offersFor='end'; const my=ovr(); const ids=Object.values(CLUBS).filter(c=>!c.nat&&divOf(c.id)&&c.id!==S.clubId&&trustStart(c)<TRUST_UP).map(c=>c.id); let pick=null; for(const id of ids){ const of={clubId:id,wage:Math.round((S.wage||100)*1.2),years:2}; if(offDefV(of)===2){ pick=of; break; } } o.mkt=null;
+        if(pick){ S.offers=[pick]; tab='transfer'; renderHub(); await w(250); clr(); const sb=[...document.querySelectorAll('.ofx-c .spb')]; const c0=CLUBS[pick.clubId]; const d=startPct(pick,c0), bal=startPct({...pick,v:1},c0); o.mkt=[sb.map(x=>x.textContent),d,bal]; const cl=sb[0]&&sb[0].closest('.ofx-c'); o.mktOk=sb.length===1&&sb[0].textContent===`균형 ${bal}%`&&cl.getBoundingClientRect().height<26&&bal<d&&cl.scrollWidth<=cl.clientWidth+1; tab='home'; renderHub(); clr(); } else o.mktOk=false; S.offers=[]; S.offersFor=null; }
+      S.history=H0; return o; });
+    const okH=R.code&&R.proOk&&R.feedOk&&R.meetLineOk&&R.negOk&&R.mktOk&&eH.length===0;
+    ok('v199 고교 결승 결정적 찬스(80·84분) · 박스 앞 내주기 · 찬스 중계 골 한 줄 · 벤치 제목·면담 결과 줄 · 협상 창 시작 신뢰·기준·범위·적응 중 열세 · 시장 균형 % · 목표 조정 0.2', okH, JSON.stringify({...R,eH:eH.slice(0,2)}));
+    await cH.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

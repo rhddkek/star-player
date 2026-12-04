@@ -13,5 +13,5 @@ for i in (1,2):
     except Exception as e: print('fail',i,open(f'aiq/{T}.{i}.txt').read()[:300])
 n=sum(r['N'] for r in R); w=lambda f: round(sum(f(r)*r['N'] for r in R)/n,2)
 sh=w(lambda r:r['shots'][0]+r['shots'][1]); on=w(lambda r:r['onT'][0]+r['onT'][1]); g=w(lambda r:r['goals'][0]+r['goals'][1])
-print(T,json.dumps({'N':n,'goals':[w(lambda r:r['goals'][0]),w(lambda r:r['goals'][1])],'tot':g,'0-0':sum(r['zz'] for r in R),'shots':[w(lambda r:r['shots'][0]),w(lambda r:r['shots'][1])],'onT%':round(on/max(.01,sh)*100),'conv%':round(g/max(.01,sh)*100,1),'myShots':w(lambda r:r['myShots']),'myTouch':w(lambda r:r['myTouch']),'myG':w(lambda r:r['myG']),'per':[[r['goals'],r['shots'],r['onT']] for r in R]},ensure_ascii=False))
+print(T,json.dumps({'N':n,'goals':[w(lambda r:r['goals'][0]),w(lambda r:r['goals'][1])],'tot':g,'0-0':sum(r['zz'] for r in R),'shots':[w(lambda r:r['shots'][0]),w(lambda r:r['shots'][1])],'onT%':round(on/max(.01,sh)*100),'conv%':round(g/max(.01,sh)*100,1),'myShots':w(lambda r:r['myShots']),'myTouch':w(lambda r:r['myTouch']),'myG':w(lambda r:r['myG']),'chain2':w(lambda r:r.get('chain2',0)),'toU':w(lambda r:r['pass']['a0U'][0]/r['N']),'toUok':w(lambda r:r['pass']['a0U'][1]),'per':[[r['goals'],r['shots'],r['onT']] for r in R]},ensure_ascii=False))
 P

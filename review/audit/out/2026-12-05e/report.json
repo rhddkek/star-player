@@ -1,0 +1,1163 @@
+{
+ "file": "/tmp/claude-0/-home-claude/99dc0c2a-f95d-5557-84c3-47562decaedf/scratchpad/snap203/index.html",
+ "opts": {
+  "SEASONS": 2,
+  "LIVE": 2,
+  "LATE": 1
+ },
+ "steps": [
+  {
+   "t": 0.05,
+   "from": "screen-title",
+   "tap": "새 커리어",
+   "why": "타이틀",
+   "to": "screen-title"
+  },
+  {
+   "t": 0.06,
+   "from": "screen-title",
+   "tap": "커리어 시작 ▶",
+   "why": "타이틀",
+   "to": "screen-cut"
+  },
+  {
+   "t": 0.08,
+   "from": "screen-cut",
+   "tap": "건너뛰기 ▶▶",
+   "why": "화면",
+   "to": "screen-match «100»"
+  },
+  {
+   "t": 0.09,
+   "from": "screen-match «100»",
+   "tap": "건너뛰기",
+   "why": "경기 전",
+   "to": "screen-match {overlay} «경기 준비»"
+  },
+  {
+   "t": 0.11,
+   "from": "screen-match {overlay} «경기 준비»",
+   "tap": "킥오프 ▶",
+   "why": "경기 전",
+   "to": "screen-match «100»"
+  },
+  {
+   "t": 1.92,
+   "from": "screen-pro «고교 마지막 경기»",
+   "tap": "화성 입단",
+   "why": "화면",
+   "to": "screen-hub {DIV} «주전 경쟁 시작»"
+  },
+  {
+   "t": 1.93,
+   "from": "screen-hub {DIV} «주전 경쟁 시작»",
+   "tap": "준비 완료",
+   "why": "창",
+   "to": "screen-hub «커리어 홈»"
+  },
+  {
+   "t": 1.94,
+   "from": "screen-hub «커리어 홈»",
+   "tap": "경기 시작 ▶",
+   "why": "진행",
+   "to": "screen-match {overlay} «경기 준비»"
+  },
+  {
+   "t": 1.95,
+   "from": "screen-match {overlay} «경기 준비»",
+   "tap": "킥오프 ▶",
+   "why": "경기 전",
+   "to": "screen-match «⚡»"
+  },
+  {
+   "t": 3.87,
+   "from": "screen-result {sk-unlock gift-pick} «Lv.2 달성 · 입문 스킬 1개 무료»",
+   "tap": "화염 슛 받기",
+   "why": "창",
+   "to": "screen-result {sk-unlock gift-pick} «화염 슛 장착 완료»"
+  },
+  {
+   "t": 3.88,
+   "from": "screen-result {sk-unlock gift-pick} «화염 슛 장착 완료»",
+   "tap": "다음 경기",
+   "why": "창 선택지",
+   "to": "screen-hub «커리어 홈»"
+  },
+  {
+   "t": 3.88,
+   "from": "screen-hub «커리어 홈»",
+   "tap": "5경기",
+   "why": "모드",
+   "to": "screen-hub «커리어 홈»"
+  },
+  {
+   "t": 3.89,
+   "from": "screen-hub «커리어 홈»",
+   "tap": "5경기 진행 ▶▶",
+   "why": "진행",
+   "to": "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»"
+  },
+  {
+   "t": 3.9,
+   "from": "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»",
+   "tap": "자동 진행 ▶▶",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.91,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»",
+   "tap": "조용히 집중 ▶▶ 신뢰 +3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.92,
+   "from": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»",
+   "tap": "컨디션 유지 ▶▶ 경기 후 컨디션 +5 · 훈련 그대로",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.93,
+   "from": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»",
+   "tap": "가족과 휴식 ▶▶ 컨디션 +15",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.95,
+   "from": "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»",
+   "tap": "상대 분석 ▶▶ 5경기 몸놀림↑ · 훈련 ×0.8",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.96,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "tap": "동료와 호흡 ▶▶ 5경기 도움 기회↑ · 컨디션 −3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 3.97,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»",
+   "tap": "개인 레슨 ▶▶ 슛 게이지 +100 · −80만",
+   "why": "창",
+   "to": "screen-hub {ab-m} «2경기 완료»"
+  },
+  {
+   "t": 3.97,
+   "from": "screen-hub {ab-m} «2경기 완료»",
+   "tap": "시즌 결산 ›",
+   "why": "창",
+   "to": "screen-cer «김광우 18세 · FW»"
+  },
+  {
+   "t": 3.98,
+   "from": "screen-cer «김광우 18세 · FW»",
+   "tap": "건너뛰기",
+   "why": "화면",
+   "to": "screen-cer «김광우»"
+  },
+  {
+   "t": 3.99,
+   "from": "screen-cer «김광우»",
+   "tap": "이적시장으로 ›",
+   "why": "화면",
+   "to": "screen-hub «이적 시장»"
+  },
+  {
+   "t": 4,
+   "from": "screen-hub «이적 시장»",
+   "tap": "조건 검토 ›",
+   "why": "계약",
+   "to": "screen-hub {neg-m} «화성 바람개비 FC»"
+  },
+  {
+   "t": 4.01,
+   "from": "screen-hub {neg-m} «화성 바람개비 FC»",
+   "tap": "균형 조건으로 재계약",
+   "why": "창",
+   "to": "screen-hub {sv-m} «화성 바람개비 FC»"
+  },
+  {
+   "t": 4.02,
+   "from": "screen-hub {sv-m} «화성 바람개비 FC»",
+   "tap": "이 이야기로 시즌 시작 ›",
+   "why": "창",
+   "to": "screen-hub «커리어 홈»"
+  },
+  {
+   "t": 4.03,
+   "from": "screen-hub «커리어 홈»",
+   "tap": "5경기 진행 ▶▶",
+   "why": "진행",
+   "to": "screen-hub {ab-m} «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.04,
+   "from": "screen-hub {ab-m} «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»",
+   "tap": "베테랑에게 배우기 ▶▶ 훈련 ×1.3 · 신뢰 +2",
+   "why": "창",
+   "to": "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»"
+  },
+  {
+   "t": 4.05,
+   "from": "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»",
+   "tap": "자동 진행 ▶▶",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.06,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»",
+   "tap": "조용히 집중 ▶▶ 신뢰 +3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 5경기 무득점 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.08,
+   "from": "screen-hub {ab-m} «5경기 완료 · 5경기 무득점 → 다음 5경기 방침»",
+   "tap": "영상 분석 ▶▶ 5경기 몸놀림↑ · 컨디션 +10",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.09,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "tap": "동료와 호흡 ▶▶ 5경기 도움 기회↑ · 컨디션 −3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.1,
+   "from": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»",
+   "tap": "컨디션 유지 ▶▶ 경기 후 컨디션 +5 · 훈련 그대로",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»"
+  },
+  {
+   "t": 4.12,
+   "from": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»",
+   "tap": "개인 레슨 ▶▶ 슛 게이지 +100 · −80만",
+   "why": "창",
+   "to": "screen-hub {ab-m} «3경기 완료»"
+  },
+  {
+   "t": 4.12,
+   "from": "screen-hub {ab-m} «3경기 완료»",
+   "tap": "시즌 결산 ›",
+   "why": "창",
+   "to": "screen-cer «김우현»"
+  },
+  {
+   "t": 4.13,
+   "from": "screen-cer «김우현»",
+   "tap": "건너뛰기",
+   "why": "화면",
+   "to": "screen-cer «김광우»"
+  },
+  {
+   "t": 4.14,
+   "from": "screen-cer «김광우»",
+   "tap": "이적시장으로 ›",
+   "why": "화면",
+   "to": "screen-hub «이적 시장»"
+  },
+  {
+   "t": 4.15,
+   "from": "screen-hub «이적 시장»",
+   "tap": "조건 검토 ›",
+   "why": "계약",
+   "to": "screen-hub {neg-m} «반둥 블루»"
+  },
+  {
+   "t": 4.16,
+   "from": "screen-hub {neg-m} «반둥 블루»",
+   "tap": "균형 조건으로 계약",
+   "why": "창",
+   "to": "screen-hub {DIV} «주전 경쟁 시작»"
+  },
+  {
+   "t": 5.3,
+   "from": "screen-hub {sv-m} «반둥 블루»",
+   "tap": "이 이야기로 시즌 시작 ›",
+   "why": "창",
+   "to": "screen-hub {inv-m} «고향 칠성 지분»"
+  },
+  {
+   "t": 5.31,
+   "from": "screen-hub {inv-m} «고향 칠성 지분»",
+   "tap": "30% 산다 · 52억 3,290만 산 뒤 30% · ",
+   "why": "창",
+   "to": "screen-hub «커리어 홈»"
+  },
+  {
+   "t": 5.32,
+   "from": "screen-hub «커리어 홈»",
+   "tap": "5경기 진행 ▶▶",
+   "why": "진행",
+   "to": "screen-hub {ab-m} «5경기 완료 · 교체 3 · 명단 제외 2 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.34,
+   "from": "screen-hub {ab-m} «5경기 완료 · 교체 3 · 명단 제외 2 → 다음 5경기 방침»",
+   "tap": "감독 면담 ▶▶ 지금 평점 6.58 · 6.5↑면 다음",
+   "why": "창",
+   "to": "screen-hub {ab-m} «4경기 진행 · 라이벌전 대기»"
+  },
+  {
+   "t": 5.35,
+   "from": "screen-hub {ab-m} «4경기 진행 · 라이벌전 대기»",
+   "tap": "자동 진행 ▶▶",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.36,
+   "from": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "tap": "교체 출전 집중 ▶▶ 교체로 나온 경기 몸놀림↑",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.38,
+   "from": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "tap": "감독 면담 ▶▶ 지금 평점 7.62 · 6.5↑면 다음",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.39,
+   "from": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "tap": "교체 출전 집중 ▶▶ 교체로 나온 경기 몸놀림↑",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.4,
+   "from": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»",
+   "tap": "조용히 집중 ▶▶ 신뢰 +3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «3경기 진행 · 선두권 맞대결 대기»"
+  },
+  {
+   "t": 5.41,
+   "from": "screen-hub {ab-m} «3경기 진행 · 선두권 맞대결 대기»",
+   "tap": "자동 진행 ▶▶",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.43,
+   "from": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»",
+   "tap": "가족과 휴식 ▶▶ 컨디션 +15",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.45,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»",
+   "tap": "동료와 호흡 ▶▶ 5경기 도움 기회↑ · 컨디션 −3",
+   "why": "창",
+   "to": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»"
+  },
+  {
+   "t": 5.46,
+   "from": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "tap": "개인 레슨 ▶▶ 슛 게이지 +100 · −1,332만",
+   "why": "창",
+   "to": "screen-hub {ab-m} «2경기 완료»"
+  },
+  {
+   "t": 5.46,
+   "from": "screen-hub {ab-m} «2경기 완료»",
+   "tap": "시즌 결산 ›",
+   "why": "창",
+   "to": "screen-cer «김광우»"
+  },
+  {
+   "t": 5.47,
+   "from": "screen-cer «김광우»",
+   "tap": "건너뛰기",
+   "why": "화면",
+   "to": "screen-cer «김광우»"
+  },
+  {
+   "t": 5.48,
+   "from": "screen-cer «김광우»",
+   "tap": "이적시장으로 ›",
+   "why": "화면",
+   "to": "screen-hub «이적 시장»"
+  },
+  {
+   "t": 5.49,
+   "from": "screen-hub «이적 시장»",
+   "tap": "조건 검토 ›",
+   "why": "계약",
+   "to": "screen-hub {neg-m} «메헬렌 KV»"
+  },
+  {
+   "t": 5.51,
+   "from": "screen-hub {neg-m} «메헬렌 KV»",
+   "tap": "출전 우선 조건으로 계약",
+   "why": "창",
+   "to": "screen-hub {DIV} «주전 경쟁 시작»"
+  }
+ ],
+ "taps": 57,
+ "tapFail": [
+  {
+   "t": "5경기 진행 ▶▶",
+   "sig": "screen-hub «커리어 홈»",
+   "err": "elementHandle.tap: Timeout 1500ms exceeded."
+  }
+ ],
+ "stuck": [],
+ "errors": [],
+ "consoleErr": [],
+ "screens": {
+  "screen-title": 1,
+  "screen-cut": 1,
+  "screen-match «100»": 2,
+  "screen-match {overlay} «경기 준비»": 2,
+  "screen-hub {DIV} «주전 경쟁 시작»": 3,
+  "screen-hub «커리어 홈»": 5,
+  "screen-match «⚡»": 1,
+  "screen-result {sk-unlock gift-pick} «화염 슛 장착 완료»": 1,
+  "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»": 2,
+  "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»": 3,
+  "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»": 2,
+  "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»": 2,
+  "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»": 3,
+  "screen-hub {ab-m} «2경기 완료»": 2,
+  "screen-cer «김광우 18세 · FW»": 1,
+  "screen-cer «김광우»": 4,
+  "screen-hub «이적 시장»": 3,
+  "screen-hub {neg-m} «화성 바람개비 FC»": 1,
+  "screen-hub {sv-m} «화성 바람개비 FC»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 5경기 무득점 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «3경기 완료»": 1,
+  "screen-cer «김우현»": 1,
+  "screen-hub {neg-m} «반둥 블루»": 1,
+  "screen-hub {inv-m} «고향 칠성 지분»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 교체 3 · 명단 제외 2 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «4경기 진행 · 라이벌전 대기»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»": 2,
+  "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»": 1,
+  "screen-hub {ab-m} «3경기 진행 · 선두권 맞대결 대기»": 1,
+  "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»": 1,
+  "screen-hub {neg-m} «메헬렌 KV»": 1
+ },
+ "modals": {
+  "overlay «경기 준비»": 2,
+  "DIV «주전 경쟁 시작»": 3,
+  "sk-unlock gift-pick «화염 슛 장착 완료»": 1,
+  "ab-m «2경기 진행 · 라이벌전 대기»": 2,
+  "ab-m «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»": 3,
+  "ab-m «5경기 완료 · 훈련 방향 → 다음 5경기 방침»": 2,
+  "ab-m «5경기 완료 · 쉬는 날 → 다음 5경기 방침»": 2,
+  "ab-m «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»": 1,
+  "ab-m «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»": 3,
+  "ab-m «2경기 완료»": 2,
+  "neg-m «화성 바람개비 FC»": 1,
+  "sv-m «화성 바람개비 FC»": 1,
+  "ab-m «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»": 1,
+  "ab-m «5경기 완료 · 5경기 무득점 → 다음 5경기 방침»": 1,
+  "ab-m «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»": 1,
+  "ab-m «3경기 완료»": 1,
+  "neg-m «반둥 블루»": 1,
+  "inv-m «고향 칠성 지분»": 1,
+  "ab-m «5경기 완료 · 교체 3 · 명단 제외 2 → 다음 5경기 방침»": 1,
+  "ab-m «4경기 진행 · 라이벌전 대기»": 1,
+  "ab-m «5경기 완료 · 교체 4 → 다음 5경기 방침»": 2,
+  "ab-m «5경기 완료 · 교체 5 → 다음 5경기 방침»": 1,
+  "ab-m «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»": 1,
+  "ab-m «3경기 진행 · 선두권 맞대결 대기»": 1,
+  "ab-m «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»": 1,
+  "neg-m «메헬렌 KV»": 1
+ },
+ "pairs": {
+  "새 커리어 ⇒ screen-title": 1,
+  "커리어 시작 ▶ ⇒ screen-cut": 1,
+  "건너뛰기 ▶▶ ⇒ screen-match": 1,
+  "건너뛰기 ⇒ screen-match {overlay}": 1,
+  "킥오프 ▶ ⇒ screen-match": 2,
+  "화성 입단 ⇒ screen-hub {DIV}": 1,
+  "준비 완료 ⇒ screen-hub": 1,
+  "경기 시작 ▶ ⇒ screen-match {overlay}": 1,
+  "화염 슛 받기 ⇒ screen-result {sk-unlock gift-pick}": 1,
+  "다음 경기 ⇒ screen-hub": 1,
+  "5경기 ⇒ screen-hub": 1,
+  "5경기 진행 ▶▶ ⇒ screen-hub {ab-m}": 3,
+  "자동 진행 ▶▶ ⇒ screen-hub {ab-m}": 4,
+  "조용히 집중 ▶▶ 신뢰 +3 ⇒ screen-hub {ab-m}": 3,
+  "컨디션 유지 ▶▶ 경기 후 컨디션 +5 · 훈련 그대로 ⇒ screen-hub {ab-m}": 2,
+  "가족과 휴식 ▶▶ 컨디션 +15 ⇒ screen-hub {ab-m}": 2,
+  "상대 분석 ▶▶ 5경기 몸놀림↑ · 훈련 ×0.8 ⇒ screen-hub {ab-m}": 1,
+  "동료와 호흡 ▶▶ 5경기 도움 기회↑ · 컨디션 −3 ⇒ screen-hub {ab-m}": 3,
+  "개인 레슨 ▶▶ 슛 게이지 +100 · −80만 ⇒ screen-hub {ab-m}": 2,
+  "시즌 결산 › ⇒ screen-cer": 3,
+  "건너뛰기 ⇒ screen-cer": 3,
+  "이적시장으로 › ⇒ screen-hub": 3,
+  "조건 검토 › ⇒ screen-hub {neg-m}": 3,
+  "균형 조건으로 재계약 ⇒ screen-hub {sv-m}": 1,
+  "이 이야기로 시즌 시작 › ⇒ screen-hub": 1,
+  "베테랑에게 배우기 ▶▶ 훈련 ×1.3 · 신뢰 +2 ⇒ screen-hub {ab-m}": 1,
+  "영상 분석 ▶▶ 5경기 몸놀림↑ · 컨디션 +10 ⇒ screen-hub {ab-m}": 1,
+  "균형 조건으로 계약 ⇒ screen-hub {DIV}": 1,
+  "이 이야기로 시즌 시작 › ⇒ screen-hub {inv-m}": 1,
+  "30% 산다 · 52억 3,290만 산 뒤 30% ·  ⇒ screen-hub": 1,
+  "감독 면담 ▶▶ 지금 평점 6.58 · 6.5↑면 다음 ⇒ screen-hub {ab-m}": 1,
+  "교체 출전 집중 ▶▶ 교체로 나온 경기 몸놀림↑ ⇒ screen-hub {ab-m}": 2,
+  "감독 면담 ▶▶ 지금 평점 7.62 · 6.5↑면 다음 ⇒ screen-hub {ab-m}": 1,
+  "개인 레슨 ▶▶ 슛 게이지 +100 · −1,332만 ⇒ screen-hub {ab-m}": 1,
+  "출전 우선 조건으로 계약 ⇒ screen-hub {DIV}": 1
+ },
+ "live": [
+  {
+   "kind": "전국 고교대회 결승",
+   "skills": 1,
+   "realSec": 107,
+   "fps": 47,
+   "longTasks": 19,
+   "longMs": 1331,
+   "score": [
+    2,
+    0
+   ],
+   "myStats": {
+    "shots": 1,
+    "passes": 2,
+    "passOk": 1,
+    "tackles": 0,
+    "goals": 1,
+    "assists": 0,
+    "fouls": 0,
+    "cards": 0,
+    "touches": 3,
+    "longTouch": 1,
+    "recv": 3,
+    "second": 1,
+    "firstTouch": 49,
+    "escape": 1,
+    "recvAct": 3,
+    "after": 1,
+    "onT": 1,
+    "lifts": 2,
+    "killPass": 1,
+    "fwdPass": 1,
+    "runs": 2
+   },
+   "teamStats": [
+    {
+     "shots": 10,
+     "onT": 4,
+     "poss": 2669.75,
+     "fouls": 3,
+     "cards": 0
+    },
+    {
+     "shots": 5,
+     "onT": 2,
+     "poss": 2391.25,
+     "fouls": 0,
+     "cards": 0
+    }
+   ],
+   "minReached": 95,
+   "share": {
+    "me": 6.3,
+    "mate": 18.5,
+    "opp": 28.8,
+    "loose": 46.5,
+    "flight": 36.5
+   },
+   "nonPlayPct": 3.8,
+   "avgDistBall": 14.4,
+   "replaySkips": 2,
+   "stalls": 0
+  },
+  {
+   "kind": "한국 2부 1라운드",
+   "skills": 1,
+   "realSec": 114,
+   "fps": 51,
+   "longTasks": 17,
+   "longMs": 1498,
+   "score": [
+    0,
+    1
+   ],
+   "myStats": {
+    "shots": 0,
+    "passes": 7,
+    "passOk": 4,
+    "tackles": 0,
+    "goals": 0,
+    "assists": 0,
+    "fouls": 0,
+    "cards": 0,
+    "touches": 1,
+    "beats": 3,
+    "moves": 4,
+    "lifts": 3,
+    "fwdPass": 3,
+    "recv": 1,
+    "firstTouch": 46,
+    "recvAct": 1,
+    "longTouch": 1,
+    "thru": 1,
+    "walls": 0,
+    "keyPass": 1
+   },
+   "teamStats": [
+    {
+     "shots": 3,
+     "onT": 2,
+     "poss": 3354,
+     "fouls": 1,
+     "cards": 1
+    },
+    {
+     "shots": 4,
+     "onT": 2,
+     "poss": 3765,
+     "fouls": 2,
+     "cards": 1,
+     "offs": 1
+    }
+   ],
+   "minReached": 92,
+   "share": {
+    "me": 22.3,
+    "mate": 12.8,
+    "opp": 26.6,
+    "loose": 38.2,
+    "flight": 30.6
+   },
+   "nonPlayPct": 0,
+   "avgDistBall": 11.6,
+   "replaySkips": 0,
+   "stalls": 0
+  }
+ ],
+ "seasons": [
+  {
+   "season": 1,
+   "club": "화성 바람개비 FC",
+   "div": "kr-2",
+   "rank": 14,
+   "of": 17,
+   "ovr": 50,
+   "age": 19,
+   "money": 2877,
+   "trust": 48,
+   "apps": 32,
+   "dnp": 0,
+   "goals": {
+    "lg": 15,
+    "cup": 0,
+    "nat": 0
+   },
+   "assists": 4,
+   "avgRt": 6.78,
+   "pstatsG": 15,
+   "tag": "시즌 끝",
+   "taps": 21,
+   "min": 4
+  },
+  {
+   "season": 2,
+   "club": "화성 바람개비 FC",
+   "div": "kr-2",
+   "rank": 9,
+   "of": 17,
+   "ovr": 54,
+   "age": 20,
+   "money": 9637,
+   "trust": 100,
+   "apps": 32,
+   "dnp": 0,
+   "goals": {
+    "lg": 12,
+    "cup": 1,
+    "nat": 0
+   },
+   "assists": 1,
+   "avgRt": 7.12,
+   "pstatsG": 12,
+   "tag": "시즌 끝",
+   "taps": 35,
+   "min": 4.1
+  },
+  {
+   "season": 12,
+   "club": "반둥 블루",
+   "div": "id-1",
+   "rank": 1,
+   "of": 18,
+   "ovr": 56,
+   "age": 30,
+   "money": 660236,
+   "trust": 56,
+   "apps": 40,
+   "dnp": 0,
+   "goals": {
+    "lg": 20,
+    "cup": 2,
+    "nat": 0
+   },
+   "assists": 9,
+   "avgRt": 7.38,
+   "pstatsG": 20,
+   "tag": "시즌 끝",
+   "taps": 53,
+   "min": 5.5
+  },
+  {
+   "season": 13,
+   "club": "메헬렌 KV",
+   "div": "be-1",
+   "rank": 9,
+   "of": 16,
+   "ovr": 56,
+   "age": 30,
+   "money": 663123,
+   "trust": 60,
+   "apps": 0,
+   "dnp": 0,
+   "goals": {
+    "lg": 0,
+    "cup": 0,
+    "nat": 0
+   },
+   "assists": 0,
+   "avgRt": 0,
+   "pstatsG": 0,
+   "tag": "마지막",
+   "taps": 57,
+   "min": 5.5
+  }
+ ],
+ "layout": {},
+ "poli": [],
+ "goalsShown": [
+  {
+   "s": "screen-hub {ab-m} «2경기 진행 · 라이벌전 대기»",
+   "shot": "006_ab-m_2경기진행라이벌전대기.png",
+   "t": "2선발 · 2골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»",
+   "shot": "007_ab-m_5경기완료이번5경기4골.png",
+   "t": "5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 4골 → 다음 5경기 방침»",
+   "shot": "007_ab-m_5경기완료이번5경기4골.png",
+   "t": "5선발 · 4골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»",
+   "shot": "008_ab-m_5경기완료훈련방향다음5.png",
+   "t": "5선발 · 1골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 훈련 방향 → 다음 5경기 방침»",
+   "shot": "008_ab-m_5경기완료훈련방향다음5.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»",
+   "shot": "009_ab-m_5경기완료쉬는날다음5경.png",
+   "t": "4선발 · 1골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»",
+   "shot": "009_ab-m_5경기완료쉬는날다음5경.png",
+   "t": "평점 6.76 · 1골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 쉬는 날 → 다음 5경기 방침»",
+   "shot": "009_ab-m_5경기완료쉬는날다음5경.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»",
+   "shot": "010_ab-m_5경기완료다음상대준비다.png",
+   "t": "5선발 · 2골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»",
+   "shot": "010_ab-m_5경기완료다음상대준비다.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 다음 상대 준비 → 다음 5경기 방침»",
+   "shot": "010_ab-m_5경기완료다음상대준비다.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "5선발 · 3골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "평점 7.28 · 3골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "시즌 목표 득점까지 2골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "2골 · 10호"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 3골 → 다음 5경기 방침»",
+   "shot": "011_ab-m_5경기완료이번5경기3골.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «2경기 완료»",
+   "shot": "012_ab-m_2경기완료.png",
+   "t": "2선발 · 0골 1도움"
+  },
+  {
+   "s": "screen-cer «김광우 18세 · FW»",
+   "shot": "013_cer_김광우18세FW.png",
+   "t": "· 부천전 2골"
+  },
+  {
+   "s": "screen-cer «김광우 18세 · FW»",
+   "shot": "013_cer_김광우18세FW.png",
+   "t": "32\n골 (전 대회)"
+  },
+  {
+   "s": "screen-cer «김광우»",
+   "shot": "014_cer_김광우.png",
+   "t": "15\n골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»",
+   "shot": "018_ab-m_5경기완료구단일정여유다.png",
+   "t": "3선발 2교체 · 1골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 구단 일정 여유 → 다음 5경기 방침»",
+   "shot": "018_ab-m_5경기완료구단일정여유다.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 5경기 무득점 → 다음 5경기 방침»",
+   "shot": "019_ab-m_5경기완료5경기무득점다.png",
+   "t": "5선발 · 0골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»",
+   "shot": "020_ab-m_5경기완료최근평점741.png",
+   "t": "5선발 · 1골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»",
+   "shot": "020_ab-m_5경기완료최근평점741.png",
+   "t": "평점 7.41 · 1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.41 → 다음 5경기 방침»",
+   "shot": "020_ab-m_5경기완료최근평점741.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «3경기 완료»",
+   "shot": "021_ab-m_3경기완료.png",
+   "t": "2선발 · 3골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «3경기 완료»",
+   "shot": "021_ab-m_3경기완료.png",
+   "t": "커리어 목표 · 통산 30골까지 2골"
+  },
+  {
+   "s": "screen-hub {ab-m} «3경기 완료»",
+   "shot": "021_ab-m_3경기완료.png",
+   "t": "2골 · 10호"
+  },
+  {
+   "s": "screen-hub {ab-m} «3경기 완료»",
+   "shot": "021_ab-m_3경기완료.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-cer «김우현»",
+   "shot": "022_cer_김우현.png",
+   "t": "30골"
+  },
+  {
+   "s": "screen-cer «김우현»",
+   "shot": "022_cer_김우현.png",
+   "t": "8골 9도움 · 23세 ·"
+  },
+  {
+   "s": "screen-cer «김우현»",
+   "shot": "022_cer_김우현.png",
+   "t": "30골 4도움 · 24세 ·"
+  },
+  {
+   "s": "screen-cer «김우현»",
+   "shot": "022_cer_김우현.png",
+   "t": "잉글랜드 1부 · 28골 2도움 · 맨스카이"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 3 · 명단 제외 2 → 다음 5경기 방침»",
+   "shot": "025_ab-m_5경기완료교체3명단제외.png",
+   "t": "3교체 · 0골 0도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «4경기 진행 · 라이벌전 대기»",
+   "shot": "026_ab-m_4경기진행라이벌전대기.png",
+   "t": "1선발 3교체 · 3골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «4경기 진행 · 라이벌전 대기»",
+   "shot": "026_ab-m_4경기진행라이벌전대기.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "shot": "027_ab-m_5경기완료교체4다음5경.png",
+   "t": "1선발 4교체 · 4골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "shot": "027_ab-m_5경기완료교체4다음5경.png",
+   "t": "약속 · 신뢰 +5 · 5경기 7.04 · 4골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "shot": "027_ab-m_5경기완료교체4다음5경.png",
+   "t": "커리어 목표 · 통산 200골까지 3골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "shot": "027_ab-m_5경기완료교체4다음5경.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 4 → 다음 5경기 방침»",
+   "shot": "027_ab-m_5경기완료교체4다음5경.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "shot": "028_ab-m_5경기완료교체5다음5경.png",
+   "t": "5교체 · 2골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "shot": "028_ab-m_5경기완료교체5다음5경.png",
+   "t": "평점 7.62 · 2골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "shot": "028_ab-m_5경기완료교체5다음5경.png",
+   "t": "커리어 목표 · 통산 200골까지 1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "shot": "028_ab-m_5경기완료교체5다음5경.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 교체 5 → 다음 5경기 방침»",
+   "shot": "028_ab-m_5경기완료교체5다음5경.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»",
+   "shot": "029_ab-m_5경기완료최근평점780.png",
+   "t": "5교체 · 2골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»",
+   "shot": "029_ab-m_5경기완료최근평점780.png",
+   "t": "평점 7.80 · 2골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»",
+   "shot": "029_ab-m_5경기완료최근평점780.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 최근 평점 7.80 → 다음 5경기 방침»",
+   "shot": "029_ab-m_5경기완료최근평점780.png",
+   "t": "1골"
+  },
+  {
+   "s": "screen-hub {ab-m} «3경기 진행 · 선두권 맞대결 대기»",
+   "shot": "030_ab-m_3경기진행선두권맞대결대.png",
+   "t": "3선발 · 0골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»",
+   "shot": "031_ab-m_5경기완료이번5경기6골.png",
+   "t": "5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»",
+   "shot": "031_ab-m_5경기완료이번5경기6골.png",
+   "t": "5선발 · 6골 1도움"
+  },
+  {
+   "s": "screen-hub {ab-m} «5경기 완료 · 이번 5경기 6골 → 다음 5경기 방침»",
+   "shot": "031_ab-m_5경기완료이번5경기6골.png",
+   "t": "2골 · 10호"
+  }
+ ],
+ "firstKick": {
+  "taps": 5,
+  "min": 0.1
+ },
+ "notes": [
+  "후반 커리어: 시즌 11까지 내부 빨리 감기 뒤 시즌 12를 화면으로 진행",
+  "빨리 감기 시즌 1: 힙 109MB",
+  "빨리 감기 시즌 2: 힙 137MB",
+  "빨리 감기 시즌 3: 힙 89MB",
+  "빨리 감기 시즌 4: 힙 129MB",
+  "빨리 감기 시즌 5: 힙 138MB",
+  "빨리 감기 시즌 6: 힙 179MB",
+  "빨리 감기 시즌 7: 힙 94MB",
+  "빨리 감기 시즌 8: 힙 125MB",
+  "빨리 감기 시즌 9: 힙 150MB"
+ ],
+ "matchesDone": 0,
+ "tapsAtMatch": [
+  9,
+  13,
+  13,
+  14,
+  14,
+  14,
+  15,
+  15,
+  15,
+  15,
+  15,
+  16,
+  16,
+  16,
+  16,
+  16,
+  17,
+  17,
+  17,
+  17,
+  17,
+  18,
+  18,
+  18,
+  18,
+  18,
+  19,
+  19,
+  19,
+  19,
+  19,
+  20,
+  20,
+  27,
+  27,
+  27,
+  27,
+  27,
+  28,
+  28,
+  29,
+  29,
+  29,
+  30,
+  30,
+  30,
+  30,
+  30,
+  31,
+  31,
+  31,
+  31,
+  31,
+  32,
+  32,
+  32,
+  32,
+  32,
+  33,
+  33,
+  33,
+  33,
+  33,
+  34,
+  34,
+  34,
+  42,
+  42,
+  42,
+  42,
+  42,
+  43,
+  43,
+  43,
+  43,
+  44,
+  45,
+  45,
+  45,
+  45,
+  45,
+  46,
+  46,
+  46,
+  46,
+  46,
+  47,
+  47,
+  47,
+  47,
+  47,
+  48,
+  48,
+  48,
+  49,
+  49,
+  50,
+  50,
+  50,
+  50,
+  50,
+  51,
+  51,
+  51,
+  51,
+  51,
+  52,
+  52
+ ],
+ "loadMs": 2007,
+ "minutes": 5.5,
+ "matches": 108,
+ "tapsPerMatch": 0.4
+}

@@ -1816,7 +1816,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await pe.goto(FILE); await pe.waitForTimeout(500); await pe.tap('#go-create'); await pe.waitForTimeout(300); await pe.tap('#btn-new'); await pe.waitForTimeout(400);
     const R=await pe.evaluate(async()=>{ const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; toast=()=>{}; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
       const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
-      o.code=scr("function uLaneRisk(pl,u,theirs)")&&scr("AIK('rcvA',1)>0&&b.passTarget===u")&&scr("if(!mini){ const ch=el('skchip'); if(ch){ ch.classList.remove('show');")&&scr("function compFar(o){ return o!=null&&o<ovr()-10; }")&&scr("function sgExp(me,d)")&&scr("이번 경기는 선발${why}")&&scr("AIK('lrLead',1)>0")&&scr("<3))) p*=AIK('gkK',fmK(0.7,0.85));");
+      o.code=scr("function uLaneRisk(pl,u,theirs)")&&scr("AIK('rcvA',1)>0&&b.passTarget===u")&&scr("if(!mini){ const ch=el('skchip'); if(ch){ ch.classList.remove('show');")&&scr("function compFar(o){ return o!=null&&o<ovr()-10; }")&&scr("function sgExp(me,d)")&&scr("이번 경기는 선발${why}")&&scr("AIK('lrLead',1)>0")&&scr("<3))) p*=AIK('gkK',S.prologue?0.7:0.85);");
       { const bad=[]; let n=0; const divs=['kr-2','kr-1','jp-1','es-2','en-1']; for(const dv of divs){ const cs=Object.values(CLUBS).filter(x=>x.homeDiv===dv&&!x.nat).sort((a,b2)=>a.str-b2.str); const c0=cs[Math.floor(cs.length/2)]; S.clubId=c0.id; S.loan=null; S.joinS=S.season; S.contractEnd=S.season; S.hops=[]; S.player.age=22; S.player.rep=3000; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=c0.str); S.wage=c0.wage; S.comp=null; S.trust=60; ensureComp(); S.offersFor='end'; const O=makeOffers(); for(const x of O){ if(x.loan) continue; const c=CLUBS[x.clubId]; for(const v of [1,2]){ const y={...x,v}; const sp=startPct(y,c), r=roleFor(y,c); n++; if((sp>=85)!==(r.k==='core')||(sp<45&&r.k==='starter')||(sp>=45&&sp<85&&r.k!=='starter')) bad.push([c.short,v,sp,r.t]); } } } o.roleN=n; o.roleBad=bad.slice(0,4); o.roleOk=n>5&&bad.length===0; S.offersFor=null; }
       { const c=Object.values(CLUBS).filter(x=>x.homeDiv==='kr-1'&&!x.nat&&x.id!==S.clubId).sort((a,b2)=>b2.str-a.str)[3]; S.offersFor='end'; const k0=compKOf(c); Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=Math.max(30,Math.min(90,k0.o-2))); let it=0; while(ovr()>k0.o-2&&it<300){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]--); it++; } while(ovr()<k0.o-2&&it<600){ Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); it++; }
         const s1=startPct({clubId:c.id,wage:300,years:2,v:1},c), s2=startPct({clubId:c.id,wage:300,years:2,v:2},c), s1b=startPct({clubId:c.id,wage:300,years:2,v:1},c); o.sp=[s1,s2]; o.spOk=s2>s1&&s1===s1b&&s1>=3&&s2<=97; S.offersFor=null; }
@@ -1937,16 +1937,16 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         const u=M.user, mate=M.players.find(q=>q.team===0&&!q.isUser&&q.role==='MF'), op=M.players.find(q=>q.team===1&&q.role!=='GK'), ops=M.players.filter(q=>q.team===1&&q.role!=='GK');
         const prep=(mn)=>{ M.freeze=0; M.restart=null; M.setPiece=null; M.trans=null; M.penalty=null; M.replay=null; M.state='play'; M.min=mn; M.score=[0,0]; M.stats.goals=0; M._proBig=0; M._proSteal=0; M.events=[]; M.tl=[]; M.slow=0;
           u.x=W/2-3; u.y=26; u.vx=0; u.vy=-6; u.stun=0; mate.x=W/2+6; mate.y=44; mate.touchT=0; mate.stun=0; ops.forEach((q,i)=>{ q.x=4+i*6.5; q.y=55+(i%3)*3; q.vx=q.vy=0; q.proLagT=0; q.stun=0; }); setOwner(mate); M.ball.x=mate.x; M.ball.y=mate.y-0.5; M.ball.z=0; M.ball.vx=M.ball.vy=0; el('banner').classList.remove('show'); };
-        prep(69); o.a=!proBigOk(); prep(71); M.score=[0,1]; o.b=!proBigOk(); prep(78); M.events=[{min:75,team:1,name:'x'}]; M.score=[1,1]; o.c=!proBigOk(); prep(78); M.stats.goals=1; M.score=[1,1]; o.d=!proBigOk(); prep(78); M.score=[1,0]; o.e=!proBigOk();
+        prep(67); o.a=!proBigOk(); prep(71); M.score=[0,1]; o.b=!proBigOk(); prep(78); M.events=[{min:75,team:1,name:'x'}]; M.score=[1,1]; o.c=!proBigOk(); prep(78); M.stats.goals=1; M.score=[1,1]; o.d=!proBigOk(); prep(78); M.score=[1,0]; o.e=!proBigOk();
         prep(76); M.events=[{min:60,team:0,name:'x'},{min:66,team:1,name:'y'}]; M.score=[1,1]; o.f=proBigOk();
         prep(72); M.sta=8; const ux=u.x, uy=u.y; const fired=proBigOk()&&proBigPass(mate); o.sta=M.sta; const b=M.ball; o.pass=[fired,b.owner===null,b.passTarget===u,+(b.proSafe-M.t).toFixed(1),+u.x.toFixed(1)===+ux.toFixed(1)&&+u.y.toFixed(1)===+uy.toFixed(1),el('banner').classList.contains('show'),M.tl.length&&M.tl[M.tl.length-1].t,M._proBig];
-        o.passOk=fired&&o.sta>=60&&o.pass[1]&&o.pass[2]&&o.pass[3]>=4&&o.pass[4]&&!o.pass[5]&&/결정적 찬스 · 동료의 침투 패스/.test(o.pass[6]||'')&&M._proBig===1;
+        o.passOk=fired&&o.sta===8&&M.proWindT>M.t&&o.pass[1]&&o.pass[2]&&o.pass[3]>=4&&o.pass[4]&&!o.pass[5]&&/결정적 찬스 · 동료의 침투 패스/.test(o.pass[6]||'')&&M._proBig===1;
         // 공 길에 상대를 세워도 못 건드림 → 내가 닿으면 내 공 · 보호 시간
         const P=u.thruP||{x:b.x+b.vx*0.4,y:b.y+b.vy*0.4}; op.x=b.x+b.vx*0.12; op.y=b.y+b.vy*0.12; op.vx=op.vy=0; op.proLagT=0; let t=performance.now(), stole=false; for(let f=0;f<30;f++){ t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); if(M.ball.owner&&M.ball.owner.team===1) stole=true; u.x+=(M.ball.x-u.x)*0.2; u.y+=(M.ball.y-u.y)*0.2; }
         for(let f=0;f<40&&M.ball.owner!==u;f++){ u.x=M.ball.x; u.y=M.ball.y+0.4; u.vx=u.vy=0; t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); }
         o.recv=[!stole,M.ball.owner===u,+(u.protT||0).toFixed(2),M.ball.proSafe||0]; o.recvOk=!stole&&M.ball.owner===u&&u.protT>0.5&&!M.ball.proSafe;
         // 두 번째 찬스 78분 · 세 번째 84분(5초 지나면) · 세 번 쓰면 끝
-        prep(77); M._proBig=1; M._proBigT=M.t-10; o.g=!proBigOk(); prep(79); M._proBig=1; M._proBigT=M.t-10; o.h=proBigOk(); prep(83); M._proBig=2; o.i=!proBigOk(); prep(85); M._proBig=2; M._proBigT=M.t-10; o.i2=proBigOk(); prep(86); M._proBig=3; o.i3=!proBigOk();
+        prep(75); M._proBig=1; M._proBigT=M.t-10; o.g=!proBigOk(); prep(77); M._proBig=1; M._proBigT=M.t-10; o.h=proBigOk(); prep(81); M._proBig=2; o.i=!proBigOk(); prep(83); M._proBig=2; M._proBigT=M.t-10; o.i2=proBigOk(); prep(86); M._proBig=3; o.i3=!proBigOk();
         // 내가 골문 30m 안에서 공을 잡으면(동점·70분+) 수비가 엇갈림: 가까운 수비 늦게 · 보호 · 기록 · 34m면 X
         prep(75); setOwner(mate); u.x=W/2; u.y=33.5; const d0=ops[0]; d0.x=W/2+3; d0.y=36; setOwner(u); o.sp1=M._proBig; prep(75); setOwner(mate); u.x=W/2; u.y=24; d0.x=W/2+3; d0.y=26; d0.proLagT=0; setOwner(u); o.sp2=[M._proBig,d0.proLagT>M.t,+(u.protT||0).toFixed(1),(M.tl.slice(-1)[0]||{}).t];
         o.splitOk=o.sp1===0&&o.sp2[0]===1&&o.sp2[1]&&o.sp2[2]>=0.9&&/수비가 엇갈렸다/.test(o.sp2[3]||'');
@@ -1960,10 +1960,11 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       { M=null; S.player.injury=0; S.tempo=null; S.ffOff=false; S.mlen=null; S.startLock=1; S.trust=95; S.sel=null; startMatch(false); el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); M.introT=0; M.freeze=0; M.setPiece=null; M.state='play'; M.restart=null; M.chance=null; M.chanceReq=false;
         const u=M.user; const placeCold=()=>{ M.freeze=0; M.setPiece=null; M.state='play'; M.players.forEach(q=>{ if(q!==u&&q.role!=='GK') q.y=clamp(q.y,45,95); }); u.x=W/2; u.y=12; u.vx=u.vy=0; const bb=M.ball; bb.owner=null; bb.x=W/2+8; bb.y=58; bb.vx=bb.vy=0; bb.z=0; M.coldT=0; M.ffK=1; };
         let t=performance.now(); const run=n=>{ for(let f=0;f<n&&M;f++){ t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); } };
-        placeCold(); const m0=M.min; run(80); o.ff=[+(M.ffK||1).toFixed(2),el('sc-t').textContent,+(M.min-m0).toFixed(2)];
-        S.tempo='real'; placeCold(); run(80); o.ffReal=+(M.ffK||1).toFixed(2); S.tempo=null;
+        const hold=M.players.find(q=>q.team===0&&q.role==='DF'); const runH=n=>{ for(let f=0;f<n&&M;f++){ if(M.ball.owner!==hold) setOwner(hold); hold.x=W/2; hold.y=62; hold.vx=hold.vy=0; hold.touchT=1; M.freeze=0; M.setPiece=null; M.state='play'; M.slow=0; M.players.forEach((q,i)=>{ if(q.team===1&&q.role!=='GK'){ q.x=6+(i%10)*6; q.y=34; q.vx=q.vy=0; } }); u.x=W/2; u.y=12; u.vx=u.vy=0; t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); } }; /* v201: 공이 굴러다니면 상대가 우리 진영으로 끌고 와 관여 구간이 되던 것 — 우리 수비가 잡고 서 있게 */
+        placeCold(); const m0=M.min; runH(150); o.ff=[+(M.ffK||1).toFixed(2),el('sc-t').textContent,+(M.min-m0).toFixed(2)];
+        S.tempo='real'; placeCold(); runH(150); o.ffReal=+(M.ffK||1).toFixed(2); S.tempo=null;
         placeCold(); setOwner(u); u.y=30; M.ffK=1.8; run(30); o.ffHot=+(M.ffK||1).toFixed(2);
-        o.ffOk=!M.bench&&o.ff[0]>1.3&&/▶▶/.test(o.ff[1])&&o.ffReal<1.05&&o.ffHot<1.15&&matchClk()===0.4&&ffKOf()===1.8&&!S.prologue; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; }
+        o.ffOk=!M.bench&&o.ff[0]>1.3&&/▶▶/.test(o.ff[1])&&o.ffReal<1.05&&o.ffHot<1.15&&matchClk()===0.4&&ffKOf()===1.5&&!S.prologue; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; }
       // 5경기 요약: 2골로 10호골을 넘긴 경기 칩 '멀티골 · 10호' · 1골이면 '10호골' · 긴 구단 이름은 작은 글자로 칸 안
       { const nx=nextEvent(); const long=Object.values(CLUBS).find(c=>!c.nat&&tShort(c).length>=6); const L=[{opp:long||nx.opp,my:3,op:0,g:2,a:0,sg:11,lbl:''},{opp:nx.opp,my:1,op:0,g:1,a:0,sg:20,lbl:''},{opp:nx.opp,my:1,op:1,g:0,a:1,sg:20,lbl:''},{opp:nx.opp,my:0,op:1,g:0,a:0,sg:20,lbl:''},{opp:nx.opp,my:2,op:0,g:3,a:0,sg:23,lbl:''}];
         abSummary(L,'',5,5,{}); await w(200); const m=document.querySelector('.ab-m'); const hl=[...m.querySelectorAll('.ab-hl')].map(x=>x.textContent); const ln=m.querySelector('.ab-r .t.o b.ln'); o.ab=[hl,long&&tShort(long),ln?[ln.scrollWidth,ln.clientWidth]:null,[...m.querySelectorAll('.ab-hl')].map(x=>[x.scrollWidth,x.clientWidth])];
@@ -1984,6 +1985,55 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const okI=R.code&&R.proOk&&R.ffOk&&R.invOk&&R.abOk&&R.negOk&&R.renOk&&R.sgOk&&eI.length===0;
     ok('v200 고교 결승 결정적 찬스 = 실제 침투 패스(순간이동·배너 없음·동점만·골 직후 X·상대 못 건드림·잡으면 보호) · 84분 가로채기 · 풀경기 관여 없는 구간 1.8배속(▶▶·느리게면 끔) · 쌓인 돈 투자 결정 · 요약 칩 2골 · 10호 · 긴 구단 이름 · 협상 창 적응 N경기 뒤 · 재계약 범위 · 득점 속도 목표 조정', okI, JSON.stringify({...R,eI:eI.slice(0,2)}));
     await cI.close(); }
+  // v201: 리플레이 시작 프레임에 골 뒤 멈춤이 끝나도 같은 골이 두 번 안 들어감 · 킥오프가 리플레이 예약·슛한 사람을 지움 · 고교 결승 찬스 패스는 골문 15~18m(먼 곳은 86분부터) · 체력 숫자는 그대로(힘이 솟는 동안 달리기) · 동료도 못 가로챔 · 받는 첫 터치 깔끔 · 1.5배속(1초 뒤) · 5경기 요약 이름 맞춤 · 제목은 이번 창 골 · 개막 뒤 투자 결정 창
+  { const cJ=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pg=await cJ.newPage(); const eJ=[]; pg.on('pageerror',e=>eJ.push(e.message));
+    await pg.goto(FILE); await pg.waitForTimeout(500); await pg.tap('#go-create'); await pg.waitForTimeout(300); await pg.tap('#btn-new'); await pg.waitForTimeout(400);
+    const R=await pg.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); toast=()=>{};
+      const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
+      o.code=scr("M.replayIn-=dt*sub; if(M.replayIn<=0){ startReplay(); if(M.replay){")&&scr("M.replayIn=0; M.ball.shotBy=null;")&&scr("if(!(M.freeze>0)||!M.restart) return;")&&scr("function invModal(){")&&scr("function abFit(m){")&&scr("`이번 ${Wn.n}경기 ${gW}골`");
+      // 고교 결승 찬스 패스
+      { S.prologue={stage:'match'}; S.warmDone=true; S.tutSeen=true; M=null; startMatch(false); el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); M.introT=0;
+        const u=M.user, goal=goalOf(0), mates=M.players.filter(q=>q.team===0&&!q.isUser&&q.role!=='GK'), mate=mates.find(q=>q.role==='MF'), mate2=mates.find(q=>q!==mate), ops=M.players.filter(q=>q.team===1&&q.role!=='GK');
+        const prep=(mn,uy,my)=>{ M.freeze=0; M.restart=null; M.setPiece=null; M.trans=null; M.penalty=null; M.replay=null; M.state='play'; M.min=mn; M.score=[0,0]; M.stats.goals=0; M._proBig=0; M._proSteal=0; M.events=[]; M.tl=[]; M.slow=0; M.proWindT=0;
+          u.x=W/2-3; u.y=uy; u.vx=0; u.vy=-6; u.stun=0; mate.x=W/2+6; mate.y=my; mate.touchT=0; mate.stun=0; mates.forEach(q=>{ if(q!==mate){ q.x=4; q.y=80; q.vx=q.vy=0; } }); ops.forEach((q,i)=>{ q.x=4+i*6.5; q.y=my+12+(i%3)*3; q.vx=q.vy=0; q.proLagT=0; q.stun=0; }); setOwner(mate); M.ball.x=mate.x; M.ball.y=mate.y-0.5; M.ball.z=0; M.ball.vx=M.ball.vy=0; };
+        prep(72,30,44); M.sta=8; const f1=proBigOk()&&proBigPass(mate); const P1=M._proP; o.p1=[f1,P1&&+dist(P1,goal).toFixed(1),M.sta,M.proWindT>M.t,M.ball.passTarget===u,+(M.ball.proSafe-M.t).toFixed(1)];
+        // 내 앞 길에 동료를 세워도 동료가 못 가져감 → 내가 닿으면 내 공 · 첫 터치 깔끔
+        const b=M.ball; mate2.x=b.x+b.vx*0.15; mate2.y=b.y+b.vy*0.15; mate2.vx=mate2.vy=0; let t=performance.now(), mateTook=false; for(let f=0;f<40;f++){ t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); if(M.ball.owner&&M.ball.owner!==u) mateTook=true; }
+        for(let f=0;f<60&&M.ball.owner!==u;f++){ u.x=M.ball.x; u.y=M.ball.y+0.4; u.vx=u.vy=0; t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); }
+        o.rc=[!mateTook,M.ball.owner===u,+(u.touchT||0).toFixed(2),u._proClean>M.t]; const h0=M.stats.heavy||0; const mr=Math.random; Math.random=()=>0.999; M.ball.speedAtTake=30; M.oneTouch=null; if(!(u._proClean>M.t)) u._proClean=M.t+0.4; userReceive(u,0,-1,1); Math.random=mr; o.rc.push((M.stats.heavy||0)-h0);
+        // 체력 숫자는 그대로 · 힘이 솟는 동안 체력 낮아도 느려지지 않음
+        M.sta=5; M.proWindT=M.t+3; const v1=maxSpeed(u); M.proWindT=0; const v2=maxSpeed(u); o.wind=+(v1/v2).toFixed(2);
+        // 76분부터는 내가 골문 50m여도 · 75분이면 X
+        prep(75,50,62); M._proBig=0; o.late0=proBigOk()&&proBigPass(mate); prep(76.5,50,62); M._proBig=1; M._proBigT=M.t-10; const f3=proBigOk()&&proBigPass(mate); o.late=[o.late0,f3,M._proP&&+dist(M._proP,goal).toFixed(1)];
+        o.proOk=f1&&o.p1[1]>=14.5&&o.p1[1]<=19&&o.p1[2]===8&&o.p1[3]&&o.p1[4]&&o.p1[5]>=4.5&&o.rc[0]&&o.rc[1]&&o.rc[2]===0&&o.rc[4]===0&&o.wind>=1.2&&!o.late0&&f3&&o.late[2]<=19; cancelAnimationFrame(raf); M=null; }
+      proSkipAll(1); S.tutSeen=true; S.compIntro=false; clr(); show('screen-hub');
+      let g9=0; while(nextEvent()&&(nextEvent().type!=='league'||bigMatch(nextEvent()))&&g9++<12) autoMatch(true);
+      // 리플레이 시작 프레임 = 골 뒤 멈춤이 끝나는 프레임 → 같은 골 한 번만
+      { M=null; S.player.injury=0; S.tempo=null; S.ffOff=false; S.mlen=null; S.startLock=1; S.trust=95; S.sel=null; S.noReplay=false; startMatch(false); el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); M.introT=0; M.freeze=0; M.setPiece=null; M.state='play'; M.restart=null; M.chance=null; M.chanceReq=false;
+        let t=performance.now(); const run=n=>{ for(let f=0;f<n&&M;f++){ t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); if(M.htWait>0) M.htWait=0; if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } } };
+        run(90); const sh=M.players.find(q=>q.team===0&&q.role==='FW'&&!q.isUser)||M.players.find(q=>q.team===0&&!q.isUser&&q.role!=='GK'); const g0=M.score[0], e0=M.events.length;
+        const B=M.ball; B.owner=null; B.x=W/2; B.y=0.6; B.z=0.3; B.vx=0; B.vy=-12; B.vz=0; B.lastKicker=sh; B.shotBy=sh; B.shotAt=M.t; B.isShot=true; let k=0; while(M.score[0]===g0&&k++<20) run(1);
+        o.g1=[M.score[0]-g0,+(M.freeze||0).toFixed(2),+(M.replayIn||0).toFixed(2),M.rec.length]; M.slow=0; M.freeze=0.012; M.replayIn=0.01; run(1); o.g1.push(!!M.replay,+(M.freeze||0).toFixed(3)); run(520);
+        o.dup=[M.score[0]-g0,M.events.length-e0,!!M.replay]; o.dupOk=o.g1[0]===1&&o.g1[5]&&o.dup[0]===1&&o.dup[1]===1;
+        M.replayIn=1; M.ball.shotBy=sh; M.ball.shotAt=M.t; kickoff(1); o.ko=[M.replayIn,M.ball.shotBy]; o.koOk=M.replayIn===0&&M.ball.shotBy==null;
+        // 1.5배속 · 관여 없는 구간 1초 뒤부터
+        const u=M.user; const placeCold=()=>{ M.freeze=0; M.setPiece=null; M.state='play'; M.restart=null; M.replay=null; M.replayIn=0; M.players.forEach(q=>{ if(q!==u&&q.role!=='GK') q.y=clamp(q.y,45,95); }); u.x=W/2; u.y=12; u.vx=u.vy=0; const bb=M.ball; bb.owner=null; bb.x=W/2+8; bb.y=58; bb.vx=bb.vy=0; bb.z=0; M.coldT=0; M.ffK=1; };
+        const hold=M.players.find(q=>q.team===0&&q.role==='DF'); const runH=n=>{ for(let f=0;f<n&&M;f++){ if(M.ball.owner!==hold) setOwner(hold); hold.x=W/2; hold.y=62; hold.vx=hold.vy=0; hold.touchT=1; M.freeze=0; M.setPiece=null; M.state='play'; M.slow=0; M.players.forEach((q,i)=>{ if(q.team===1&&q.role!=='GK'){ q.x=6+(i%10)*6; q.y=34; q.vx=q.vy=0; } }); u.x=W/2; u.y=12; u.vx=u.vy=0; t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); } }; /* 우리 수비가 공을 잡고 서 있음(관여 없음) */
+        placeCold(); runH(45); const k45=+(M.ffK||1).toFixed(2); placeCold(); runH(150); o.ff=[k45,+(M.ffK||1).toFixed(2),ffKOf(),+(M.coldT||0).toFixed(2)]; o.ffOk=k45<1.02&&o.ff[1]>1.3&&o.ff[1]<=1.5&&ffKOf()===1.5; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; S.noReplay=true; }
+      // 5경기 요약: 가장 긴 구단 이름도 칸 안(글자를 줄여 맞춤)
+      { const nx=nextEvent(); const lg=Object.values(CLUBS).filter(c=>!c.nat).sort((a,c)=>tShort(c).length-tShort(a).length)[0]; const L=[{opp:lg,my:3,op:0,g:2,a:0,sg:11,lbl:''},{opp:lg,my:1,op:0,g:1,a:0,sg:20,lbl:''},{opp:nx.opp,my:1,op:1,g:0,a:1,sg:20,lbl:''},{opp:lg,my:0,op:1,g:0,a:0,sg:20,lbl:''},{opp:nx.opp,my:2,op:0,g:3,a:0,sg:23,lbl:''}];
+        abSummary(L,'',5,5,{}); await w(600); const m=document.querySelector('.ab-m'); const bs=[...m.querySelectorAll('.ab-r .t b')]; o.ab=[tShort(lg),bs.map(x=>[x.scrollWidth,x.clientWidth,getComputedStyle(x).fontSize]).slice(0,2)]; o.abOk=bs.length===10&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)&&bs.filter(x=>x.clientWidth>0).every(x=>parseFloat(getComputedStyle(x).fontSize)>=8.5); clr(); }
+      // 5경기 요약 제목: 이번 창 골로 셈
+      { const p=S.player; const H0=S.history.slice(), c0=p.cond, st0=S.starter, g0=S.guaranteed; p.cond=80; S.starter=true; S.guaranteed=false; p.pos='FW'; S.history=H0.filter(m=>m.season!==S.season); [1,1,1,0,0].forEach(g=>S.history.push({season:S.season,type:'league',club:S.clubId,rating:6.5,goals:g}));
+        const A=planPick({b:0,d:0,g:0,n:5}), B2=planPick({b:0,d:0,g:3,n:5}); o.pp=[A&&A.s,A&&A.why,B2&&B2.s,B2&&B2.why]; o.ppOk=!!A&&A.s!=='hot'&&!/최근 5경기/.test(A.why||'')&&!!B2&&B2.s==='hot'&&B2.why==='이번 5경기 3골'; S.history=H0; p.cond=c0; S.starter=st0; S.guaranteed=g0; }
+      // 개막 뒤 투자 결정 창: 돈이 값의 3배 넘으면 한 번 · 사면 돈이 빠지고 이 시즌엔 다시 안 뜸
+      { const p=S.player; const m0=p.money; const H=hcS(); const sh0=H.sh; S.acad=S.acad||{lv:0,kids:0}; const al0=S.acad.lv||0; p.money=1e9; const iv=investPick(); clr(); show('screen-hub'); if(S.evSeen) delete S.evSeen['inv'+S.season];
+        if(iv){ p.money=iv.pr*4; const op1=invModal(); await w(150); const m=document.querySelector('.inv-m'); const c=m&&m.querySelector('.inv-c'); o.inv=[op1,!!m,c&&[c.scrollWidth,c.clientWidth],m&&m.querySelectorAll('[data-inv]').length]; if(m) m.querySelector('[data-inv="1"]').click(); await w(50); o.inv.push(p.money===iv.pr*3,!!(S.evSeen||{})['inv'+S.season],!document.querySelector('.inv-m'),invModal()); }
+        o.invOk=!!iv&&o.inv[0]&&o.inv[1]&&o.inv[2]&&o.inv[2][0]<=o.inv[2][1]+1&&o.inv[3]===2&&o.inv[4]&&o.inv[5]&&o.inv[6]&&o.inv[7]===false; p.money=m0; H.sh=sh0; S.acad.lv=al0; clr(); }
+      return o; });
+    const okJ=R.code&&R.proOk&&R.dupOk&&R.koOk&&R.ffOk&&R.abOk&&R.ppOk&&R.invOk&&eJ.length===0;
+    ok('v201 같은 골 두 번 안 들어감(리플레이·킥오프 같은 프레임) · 킥오프가 리플레이 예약·슛한 사람 지움 · 고교 결승 찬스 패스 골문 15~18m(76분부터 먼 곳도)·체력 숫자 그대로·동료도 못 가로챔·첫 터치 깔끔 · 1.5배속 1초 뒤 · 5경기 요약 이름 맞춤 · 제목은 이번 창 골 · 개막 뒤 투자 결정 창', okJ, JSON.stringify({...R,eJ:eJ.slice(0,2)}));
+    await cJ.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();
   const fail=results.filter(r=>r[0]==='실패').length;

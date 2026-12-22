@@ -1,13 +1,14 @@
 #!/bin/bash
 # a6.sh <html> <tag> [N] [knobs] : 평가자 저장 2개(노팅엄·지로나) 실경기 근사 — v200: proSkipAll 버그 고친 aiq5x
-SP=/tmp/claude-0/-home-claude/99dc0c2a-f95d-5557-84c3-47562decaedf/scratchpad
+# v207: 저장·결과는 $WORK(기본 .work/saves·.work/m — git 제외)
+W=${WORK:-/home/claude/star-player/.work}; mkdir -p $W/m
 F=$1; T=$2; N=${3:-6}; K=${4:-'{}'}; export NODE_PATH=$(npm root -g); cd /home/claude/star-player/review
-LS=$SP/eval195/car2/ls_div_s8_r1.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $SP/v200/$T.1.txt 2>&1 &
-LS=$SP/eval195/car/ls_div_s9_r1.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $SP/v200/$T.2.txt 2>&1 &
+LS=$W/saves/s_car2.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $W/m/$T.1.txt 2>&1 &
+LS=$W/saves/s_car.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $W/m/$T.2.txt 2>&1 &
 wait
-python3 - "$T" <<'P'
+python3 - "$T" "$W/m/" <<'P'
 import json,sys
-SP='/tmp/claude-0/-home-claude/99dc0c2a-f95d-5557-84c3-47562decaedf/scratchpad/v200/'
+SP=sys.argv[2]
 T=sys.argv[1]; R=[]
 for i in (1,2):
     try: R.append(json.loads(open(f'{SP}{T}.{i}.txt').read().split('\n')[0]))

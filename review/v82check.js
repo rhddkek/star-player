@@ -22,8 +22,8 @@ const {chromium}=require('playwright');
   { start(); const u=M.user; u.x=20; u.y=60; const o=M.players.find(q=>q.team===1&&q.role==='MF'); o.x=34; o.y=50; setOwner(o,{clean:true}); clearOpp([o]);
     input.mvHold=true; input.mvDown=true; for(let i=0;i<100;i++){ o.x=34; o.y=50; o.vx=o.vy=0; o.touchT=1; if(M.ball.owner!==o) setOwner(o,{clean:true}); fr(); }
     const gs=u.y>o.y, d=dist(u,o), face=(u.fx*(o.x-u.x)+u.fy*(o.y-u.y))/(d||1); const on=M.jockeyOn; input.mvHold=false; input.mvUp=true; fr();
-    let won=0, tries=0; for(let k=0;k<20;k++){ setOwner(o,{clean:true}); o.x=34; o.y=50; o.vx=o.vy=0; u.x=34; u.y=51.4; u.stun=0; M.shCd=0; M.ball.x=o.x; M.ball.y=o.y; input.mvHold=true; input.mvDown=true; fr(); input.mvHold=false; input.mvUp=true; fr(); tries++; if(M.ball.owner!==o) won++; }
-    r.def={on,goalSide:gs,d:+d.toFixed(1),face:+face.toFixed(2),duel:won+'/'+tries,duels:M.stats.duels||0}; }
+    const oFoul=foul; foul=()=>{}; /* v214: 몸싸움 20번 중 반칙(6%)이 쌓여 퇴장되면 그 뒤가 안 세어지던 검사 흔들림(v213에서도 40번 중 4번) */ let won=0, tries=0; for(let k=0;k<20;k++){ setOwner(o,{clean:true}); o.x=34; o.y=50; o.vx=o.vy=0; u.x=34; u.y=51.4; u.stun=0; M.shCd=0; M.ball.x=o.x; M.ball.y=o.y; input.mvHold=true; input.mvDown=true; fr(); input.mvHold=false; input.mvUp=true; fr(); tries++; if(M.ball.owner!==o) won++; }
+    foul=oFoul; r.def={on,goalSide:gs,d:+d.toFixed(1),face:+face.toFixed(2),duel:won+'/'+tries,duels:M.stats.duels||0}; }
   // ④ 화면: 개인기 버튼 글자 (공 있을 때/상대 공일 때)
   { start(); updateHUD(); const u=M.user; setOwner(u,{clean:true}); updateHUD(); const a=el('k-move').textContent; const o=M.players.find(q=>q.team===1&&q.role==='MF'); setOwner(o,{clean:true}); updateHUD(); const dd=el('k-move').textContent; r.hud={a,d:dd}; }
   M=null; show('screen-hub');

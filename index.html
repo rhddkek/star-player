@@ -3227,6 +3227,23 @@ body .hub-modal.st-m>.card.st-c{display:block!important}
  body .ab-side>.ab-me,body .ab-side>.ab-nm,body .ab-side>.ab-nx{padding:5px 12px}
  body .ab-side>.ab-nx{font-size:.92rem}
 }
+/* v212: 이적 비교표 맞춤 */
+.ofx-c .cx{font-style:normal}
+.ofx-w.c1 .cx{display:none}
+.ofx-w.c1 .ofx-c:not(.hd):not(.lab):not(.last){flex-wrap:nowrap;white-space:nowrap}
+.ofx-w .ofx-c.ns>small,.ofx-w .ofx-c.ns .spb{display:none}
+.ofx-w.nc .ofx-cmp{display:none!important}
+.hub-seg:has(~.fl-row .ofx-w.c1){margin-bottom:2px}
+.ofx-w.c2 .ofx-c:not(.hd){min-height:20px;padding-top:1px;padding-bottom:1px}
+.ofx-w.c2 .ofx-sc{padding-top:2px;padding-bottom:2px}
+.ofx-w.c2 .ofx-c.hd{padding-top:2px;padding-bottom:2px}
+.ofx-w.c2 .ofx-c.hd>.emb,.ofx-w.c2 .ofx-c.hd>.emb-s,.ofx-w.c2 .ofx-c.hd>img{width:24px!important;height:24px!important}
+.ofx-w.c3 .ofx-c.last:not(.hd)>small{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  body.land-fit .fl-col>.ofx-w{grid-template-rows:minmax(0,1fr) auto!important}
+  body.land-fit .fl-col>.ofx-w>.ofx-sc{grid-row:1!important}
+  body.land-fit .fl-col>.ofx-w>.ofx-f,body.land-fit .fl-col>.ofx-w>.ofx-no,body.land-fit .fl-col>.ofx-w>.ofx-f:last-child{grid-row:2!important}
+}
 body .ofx-c.lab small.bad{display:block!important;color:#a3271b;font-size:.68rem;line-height:1.15;font-weight:700;white-space:nowrap} /* v175: 1년 만의 이적 경고는 '계약' 줄 이름 아래 한 번 */
 .pill.half{background:#fff1c2!important;color:#7a5400!important}.pill.skip{background:rgba(0,0,0,.07)!important;color:#5b6577!important}
 .sv-r>.sv-tg{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0}.sv-r>.sv-tg small{flex-basis:100%;padding-left:20px} /* v175: 개막 창 머리 — 규칙 줄을 제목 아래 한 줄로 (제목이 두 줄로 쪼개지던 것) */
@@ -5568,7 +5585,7 @@ function spLegacy(o,c){ c=c||CLUBS[o.clubId]; if(o&&o.renew){ const ms=(S.histor
 function spOfD(d){ const T=[[-10,7],[-7,16],[-5,38],[-3,55],[-1,74],[1,88],[3,95],[5,97]]; if(d<=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(d<=T[i][0]){ const [a,x]=T[i-1],[b,y]=T[i]; return x+(y-x)*(d-a)/(b-a); } return T[T.length-1][1]; }
 function negTrust(o,c,v){ /* v199: 협상 창 '시작 신뢰 · 선발 기준(적응 끝나면)' — 강팀 '주급 우선'이 '경쟁자 74 박빙 · 선발 ~48%'였는데 개막 신뢰 35 · 기준 79로 시즌 선발 10% */ const renew=!!o.renew&&S.clubId===c.id; if(renew&&S.trust!=null){ const T=trustThr(); return {t0:Math.round(S.trust),up0:T.up,up1:T.up}; }
   const guar=!o.loan&&(v===2||!!o.guaranteed), hop=typeof hopNow==='function'&&hopNow(o); const t0=Math.min(85,trustStart(c)+(guar?15:0)-(hop?8:0)); const A=adaptPreview(c), comp=compOvrOf(c), my=ovr(), E=guar?0:eliteF(c); const upOf=g=>Math.round(Math.min(92,TRUST_UP+Math.max(0,-g-5)*2.5+6*E)); return {t0,up0:upOf(my-(A?A.pen:0)-comp),up1:upOf(my-comp),an:A?A.n:0}; }
-function spTag(v){ return `<em class="sp ${v>=70?'hi':v>=45?'mid':'lo'}">선발 ~${v}%</em>`; }
+function spTag(v){ return `<em class="sp ${v>=70?'hi':v>=45?'mid':'lo'}"><i class="cx">선발 </i>~${v}%</em>`; }
 function rustyN(){ const L=(S.history||[]).filter(m=>m.type!=='nat'&&!m.injured).slice(-8); if(L.length<6) return 0; const st=L.filter(m=>!m.bench&&!m.dnp).length; return st<=2?1:0; }
 function rusty(){ return !!(S&&S.player&&rustyN()&&!S.guaranteed); }
 function benchRisk(o){ if(o.renew||o.guaranteed) return 0; const g=compOvrOf(CLUBS[o.clubId])-ovr(); return g>=9?2:g>=5?1:0; }
@@ -6509,15 +6526,15 @@ function offerGrid(){ const O=S.offers; const bestO=(()=>{ const r=offRank(O,fal
   const rnI=O.findIndex(o=>o.renew), defSel=stayBest?(rnI>=0?rnI:-1):(bestR>=0?bestR:bestO); /* v185: 기본 선택 = '추천' 칸 (잔류 추천이면 재계약 칸, 계약이 남았으면 잔류) — 추천과 다른 칸이 골라져 큰 버튼이 선발 5% 구단으로 가던 것 */
   let sel=offerGrid.sel; if(sel==null||(sel!==-1&&!O[sel])||(sel===-1&&!stayOK)) sel=defSel; offerGrid.sel=sel; /* v154: 선발 45% 이상인 곳 중 최선 (없으면 점수) · 남는 게 낫다면 '잔류 추천' */
   const tagOf=(o,c)=>o.home?'고향팀':o.boGo?'바이아웃 발동':o.rev?'내 제안':o.renew?'재계약':o.loan?'임대':o.pre?'사전 계약':o.hot?'깜짝 제안':o.raised?'경쟁 입찰':o.back?'재제안':o.scouted?'스카우트 추천':clubKindRel(c);
-  const pri=O.map((o,i)=>i).filter(i=>O[i].renew||O[i].home||O[i].rev), rest=O.map((o,i)=>i).filter(i=>!pri.includes(i)).sort((a,b)=>offScore(O[b])-offScore(O[a])); let vis=offerGrid.all?pri.concat(rest):pri.concat(rest).slice(0,Math.max(4,pri.length)); if(sel>=0&&!vis.includes(sel)) vis.push(sel); const more=O.length-vis.length; /* v115: 표에는 4곳까지 */
+  const pri=O.map((o,i)=>i).filter(i=>O[i].renew||O[i].home||O[i].rev), rest=O.map((o,i)=>i).filter(i=>!pri.includes(i)).sort((a,b)=>offScore(O[b])-offScore(O[a])); let vis=offerGrid.all?pri.concat(rest):pri.concat(rest).slice(0,Math.max(4,pri.length)); if(sel>=0&&!vis.includes(sel)){ if(vis.length>=4){ const k=vis.map((i,q)=>pri.includes(i)?-1:q).filter(q=>q>=0).pop(); if(k!=null) vis.splice(k,1); } vis.push(sel); } /* v212: 추천 구단이 앞 네 곳 밖이면 다섯 칸이 돼 칸이 좁아지고 줄이 접혀 표가 28px 넘치던 것 → 마지막 칸과 바꿈 */ const more=O.length-vis.length; /* v115: 표에는 4곳까지 */
   const cols=[{cur:1,c:cur,i:-1}].concat(vis.map(i=>({o:O[i],i,c:CLUBS[O[i].clubId]})));
   const hopV=vis.filter(i=>hopNow(O[i])), hopAll=hopV.length>0&&hopV.length===vis.length; /* v175: '1년 만의 이적 · 신뢰 −8'이 제안 칸마다 똑같이 되풀이되던 것 → 위에 한 줄 */
   const R=[['banknote','주급',x=>x.cur?fmtMoney(S.wage):fmtMoney(offWage(x.o))],
     ['calendar',`계약${hopV.length?`<small class="bad">${hopAll?'1년 만 이적 −8':'−8 = 1년 만 이적'}</small>`:''}`,x=>x.cur?(S.loan?'임대 중':left<=0?'마지막 시즌':`${left+1}시즌`):x.o.loan?'반 시즌 임대':x.o.pre?'사전 계약':`${x.o.years}년${hopNow(x.o)&&!hopAll?'<em class="bad">신뢰 −8</em>':''}`],
-    ['users','예상 역할',x=>{ if(x.cur){ const o0={renew:1,clubId:cur.id}; return `${roleFor(o0,cur).t}${spTag(startPct(o0,cur))}`; } const r=roleFor(x.o,x.c); const dv=x.o.v!=null?x.o.v:offDefV(x.o); const b1=dv===2&&!x.o.loan&&!x.o.renew?startPct({...x.o,v:1},x.c):null; return b1!=null?`<span class="spw">${spTag(startPct(x.o,x.c)).replace('class="sp ','class="sp gu ').replace('>선발 ~','>🛡 ~')}<small class="spb">균형 ${b1}%</small></span>`:`${r.t}${spTag(startPct(x.o,x.c))}`; }], /* 보장 칸은 역할 이름 대신 '균형이면' 줄(칸이 좁으면 세 줄이 돼 표가 잘리던 것) */ /* v199: '출전 우선'(첫 12경기 선발 보장)이 기본인 칸은 '균형' 계약 %도 — 시장 칸 절반이 85% 이상으로 몰려 경쟁 정도가 안 보이던 것 */
+    ['users','예상 역할',x=>{ if(x.cur){ const o0={renew:1,clubId:cur.id}; return `${roleFor(o0,cur).t}${spTag(startPct(o0,cur))}`; } const r=roleFor(x.o,x.c); const dv=x.o.v!=null?x.o.v:offDefV(x.o); const b1=dv===2&&!x.o.loan&&!x.o.renew?startPct({...x.o,v:1},x.c):null; return b1!=null?`<span class="spw">${spTag(startPct(x.o,x.c)).replace('class="sp ','class="sp gu ').replace('><i class="cx">선발 </i>~','>🛡 ~')}<small class="spb">균형 ${b1}%</small></span>`:`${r.t}${spTag(startPct(x.o,x.c))}`; }], /* 보장 칸은 역할 이름 대신 '균형이면' 줄(칸이 좁으면 세 줄이 돼 표가 잘리던 것) */ /* v199: '출전 우선'(첫 12경기 선발 보장)이 기본인 칸은 '균형' 계약 %도 — 시장 칸 절반이 85% 이상으로 몰려 경쟁 정도가 안 보이던 것 */
     ['chart-column',`경쟁자 OVR<small>나 ${ovr()}</small>`,x=>{ const o=compOvrOf(x.c); return compFar(o)?'<small>없음</small>':`${o}`; }], /* v197: 나보다 10 넘게 낮은 경쟁자(대신할 선수 없음)는 '없음' — 재계약 칸 '경쟁자 61'(나 79)이 남던 것 */
     ['swords','팀 전력',x=>{ const R=strRank(x.c), bt=strBottom(x.c); return R?`<span class="${bt?'bad':''}">${R.r}/${R.n}위 ${expLabel(x.c)}</span><small>${esc(tacticOf(x.c).name)}</small>`:esc(tacticOf(x.c).name); }], /* v171e: 리그 안 전력 순위 — 비교표에 전력이 없어 1부 최약체 추천을 그대로 따르던 것 (전술은 작은 글자로) */
-    ['trophy','리그',x=>{ const A=x.cur||x.o.renew?null:adaptPreview(x.c); return `${esc(divName(divOf(x.c.id).id))}<small>수준 ${lgLvOf(x.c)}/10</small>${A?`<em class="bad">적응 −${A.pen}</em>`:''}`; }]];
+    ['trophy','리그',x=>{ const A=x.cur||x.o.renew?null:adaptPreview(x.c); return `${esc(divName(divOf(x.c.id).id))}<small><i class="cx">수준 </i>${lgLvOf(x.c)}/10</small>${A?`<em class="bad">적응 −${A.pen}</em>`:''}`; }]];
   const cell=(x,inner,cls)=>`<div class="ofx-c ${cls||''} ${x.cur?'cur':''} ${x.i===sel?'on':''}" ${x.cur?(stayOK?'data-stay="1"':''):`data-pick="${x.i}"`}>${inner}</div>`;
   const so=sel>=0?O[sel]:null, so0=so; /* 잔류를 고르면 비교 줄은 가장 나은 제안과 */
   /* v171: '추천' 배지가 구단 엠블럼 위에 겹치던 것 → 꼬리표 자리에 · 펼친 표는 .all */ const g=h(`<div class="ofx-w${offerGrid.all?' all':''}"><div class="ofx-hd">${luc('handshake',24)}<b>이적 제안 비교</b><span class="chip">${mid?`${S.win&&S.win.k==='summer'?'여름':'겨울'} 이적시장 · ${winLeft()}R 남음`:'다음 시즌 계약'}</span></div>
@@ -6530,7 +6547,13 @@ function offerGrid(){ const O=S.offers; const bestO=(()=>{ const r=offRank(O,fal
     const rj=e.target.closest('[data-rj]'); if(rj){ offerGrid.sel=null; rejectOffer(+rj.dataset.rj); return; } const b=e.target.closest('[data-oc]'); if(b){ negotiate(+b.dataset.oc); return; }
     if(e.target.closest('#tr-hold')){ tab='home'; renderHub(); return; }
     if(e.target.closest('#tr-noall')||e.target.closest('#tr-stay')){ (S.offers||[]).forEach(o=>{ if(!o.renew&&!o.loan&&!o.back){ S.rejected=S.rejected||[]; S.rejected.push({clubId:o.clubId,o:{...o},s:S.season}); } }); S.offers=[]; S.offersFor=null; offerGrid.sel=null; save(); toast(winOpen()?'모두 거절 · 이적시장 안에 조건을 올려 다시 올 수도 있음':'전부 거절 · 잔류'); tab='home'; renderHub(); } });
-  return g; }
+  ofxWatch(g); return g; }
+/* v212: 표가 화면보다 길면 마지막 줄(리그)이 반쯤 잘리던 것 → 넘칠 때만 군더더기 낱말을 빼고(c1), 그래도 넘치면 줄 간격을 줄인다(c2). 글자 크기는 그대로 */
+function ofxWatch(g){ let n=0; const go=()=>{ if(n++<8&&g.isConnected) ofxFit(g); }; requestAnimationFrame(go); if(typeof ResizeObserver==='function'){ const ro=new ResizeObserver(go); ro.observe(g.querySelector('.ofx')); ro.observe(g.querySelector('.ofx-sc')); setTimeout(()=>ro.disconnect(),1500); } } /* 그린 뒤에 아이콘·배치가 바뀌어 다시 넘치는 경우까지 */
+function ofxFit(w){ const sc=w&&w.isConnected&&w.querySelector('.ofx-sc'); if(!sc) return; w.classList.remove('c1','c2','c3','nc'); w.querySelectorAll('.ns').forEach(c=>c.classList.remove('ns'));
+  for(const c of ['c1','c2','c3']){ if(sc.scrollHeight<=sc.clientHeight+1) break; w.classList.add(c); if(c==='c1') sc.querySelectorAll('.ofx-c:not(.hd):not(.lab):not(.last)').forEach((x,i,A)=>{ const n=sc.querySelectorAll('.ofx-c.hd').length; const ch=[...x.children]; if(ch.length&&x.querySelector('small')&&Math.max(...ch.map(q=>q.getBoundingClientRect().right))-Math.min(...ch.map(q=>q.getBoundingClientRect().left))>x.getBoundingClientRect().width-3) [...A].forEach((z,j)=>{ if(Math.floor(j/n)===Math.floor(i/n)) z.classList.add('ns'); }); /* 한 줄은 같은 모양으로 */ }); }
+  const f=w.querySelector('.ofx-f:has(.ofx-b)'), cm=f&&f.querySelector('.ofx-cmp'); if(cm){ const L=[...f.children].filter(e=>e.offsetWidth), over=()=>{ const R=f.getBoundingClientRect(); let x=R.left-2; for(const e of L){ const kids=e.classList.contains('ofx-b')?[...e.children]:[e]; for(const k of kids){ const q=k.getBoundingClientRect(); if(q.left<x-2) return true; x=q.right; } } return x>R.right+3; }; if(over()) w.classList.add('nc'); } } /* 아래 줄이 좁으면 단추가 서로 겹치던 것 → 표에 이미 있는 비교 숫자를 뺀다 */
+window.addEventListener('resize',()=>requestAnimationFrame(()=>ofxFit(document.querySelector('.ofx-w'))));
 function needOf(c){ const p=S.player; const rn=Math.max(0,Math.round(c.rep*(hasItem('jet')?0.7:1)-p.rep)), on=Math.max(0,c.str-9-ovr()); return {rn,on}; }
 function needTxt(c){ const {rn,on}=needOf(c); const B=t=>`<span style="font-weight:600">${t}</span>`; return `${rn?`명성 ${B(rn.toLocaleString()+' 부족')}`:'명성 ✓'} · ${on?`OVR ${B(on+' 부족')}`:'OVR ✓'}${({prospect:` · ${B('가면 벤치 출발')}`,sub:` · ${B('가면 교체 요원')}`})[roleAt(c).k]||''}${!rn&&!on?' · '+B('이적시장에서 제안 가능'):''}`; }
 function transferGoal(ids,sc){ const p=S.player; const half=Math.ceil(seasonLen(divOf(S.clubId).id)/2); const when=S.round<=half?`❄️ 겨울 이적시장 · ${half-S.round+1}라운드 뒤`:'☀️ 여름 이적시장 · 시즌 종료 후';
@@ -7798,7 +7821,7 @@ function minLbl(){ const m=Math.floor(M.min); return !M.half2&&m>=45?`45+${m-44}
 function ustat(k){ // 내 선수 유효 스탯 (버프·컨디션·적응 포함)
   return clamp((M.user.st[k]??S.player.stats[k]??50)+((M.gearB&&M.gearB.st[k])||0)+(M.buffT>0?25:0)+(M.leadT>0?8:0)+aStat(k)-(S.player.cond<50?6:0)-(S.player.adapt>0?5:0)-adaptPen(),1,120);
 }
-function maxSpeed(pl){ const s=pl.isUser?ustat('spd'):pl.st.spd; let v=(5.6+s/100*3.6)*1.3*(M&&M.weather==='snow'?0.95:1)*(S&&S.tempo==='real'&&M&&!M.practice?0.9:1); if(!pl.isUser&&pl.sta!=null&&pl.sta<0.5) v*=1-(0.5-pl.sta)*0.3; if(pl.isUser){ if(M.sta<25&&!(M.proWindT>M.t)) v*=0.8; if(M.dashT>0) v*=1.6*(M.dashB>0?1.22:1); if(M.tornT>0) v*=0.55; if(M.phantomT>0) v*=1.2; if(M.sprintT>0) v*=1.3; if(M.boostT>0) v*=1.22; if(M.mvShield) v*=0.5; if(M.jockeyOn) v*=0.88; if(M.sprinting) v*=((M.ball&&M.ball.owner===pl)?1.32:1.45)*(trait('runner')?1.05:1); if(M.ball&&M.ball.owner===pl) v*=0.96; } if(pl.stun>0) v*=0.3; if(pl.bumpT>0) v*=0.6; if(pl.role==='GK') v*=0.9; if(!pl.isUser&&pl.boostT>0) v*=1.16; if(pl.slowT>M.t) v*=0.84; /* slowT: 내 스루에 허를 찔린 수비 */ /* v144: 침투·스루를 받으러 뛰는 동료는 진짜로 더 빠르게 */ return v; }
+function maxSpeed(pl){ const s=pl.isUser?ustat('spd'):pl.st.spd; let v=(5.6+s/100*3.6)*1.3*(M&&M.weather==='snow'?0.95:1)*(S&&S.tempo==='real'&&M&&!M.practice?0.9:1); if(!pl.isUser&&pl.sta!=null&&pl.sta<0.5) v*=1-(0.5-pl.sta)*0.3; if(pl.isUser){ if(M.sta<25&&!(M.proWindT>M.t)) v*=0.8; if(M.dashT>0) v*=1.6*(M.dashB>0?1.22:1); if(M.tornT>0) v*=0.55; if(M.phantomT>0) v*=1.2; if(M.sprintT>0) v*=1.3; if(M.thruRun>M.t&&!(M.ball&&M.ball.owner)) v*=AIK('urBs',1.14); /* v212: 침투 패스를 받으러 뛸 때 — 내 스루를 받는 동료(×1.16)와 같은 규칙 */ if(M.boostT>0) v*=1.22; if(M.mvShield) v*=0.5; if(M.jockeyOn) v*=0.88; if(M.sprinting) v*=((M.ball&&M.ball.owner===pl)?1.32:1.45)*(trait('runner')?1.05:1); if(M.ball&&M.ball.owner===pl) v*=0.96; } if(pl.stun>0) v*=0.3; if(pl.bumpT>0) v*=0.6; if(pl.role==='GK') v*=0.9; if(!pl.isUser&&pl.boostT>0) v*=1.16; if(pl.slowT>M.t) v*=0.84; /* slowT: 내 스루에 허를 찔린 수비 */ /* v144: 침투·스루를 받으러 뛰는 동료는 진짜로 더 빠르게 */ return v; }
 
 const PLAN_NM={build:'후방 빌드업',direct:'롱볼',tiki:'짧은 패스 연계',wing:'측면 공략',counter:'역습'};
 function planReset(team,why){ M.plan=M.plan||[null,null]; M.plan[team]={k:null,why,t:M.t}; }
@@ -9694,21 +9717,27 @@ function proBigOk(){ /* v200: 결정적 찬스 조건 — 고교 결승, 동점�
   if(dS!==0||(M.stats.goals||0)>0) return false; if(st>=3) return false;
   if(M.min<[68,76,82][st]||M.min>=89) return false; /* 68·76·82분부터 최대 세 번 (v201: 70·78·84 → 0-0으로 끝난 판은 찬스가 한두 번만 뜨던 것) */ if(st&&M.t-(M._proBigT||0)<5) return false;
   const ev=M.events||[]; const lg=ev.length?ev[ev.length-1].min:-99; return M.min-lg>=4; }
-function uRunPass(pl,nod){ /* v208: 내가 골문 쪽으로 뛰어들면 공 가진 동료가 수비 뒤 빈 곳으로 찔러 줌 — 수비·키퍼보다 내가 먼저 닿는 자리가 있을 때만(상대를 늦추지 않음). 공을 하프라인 근처에서만 받아(내 소유의 열에 여덟) 골문 앞 슛이 판당 한 번이 안 되던 것 */
+function uRunPass(pl,nod){ /* v208: 내가 골문 쪽으로 뛰어들면 공 가진 동료가 수비 뒤 빈 곳으로 찔러 줌 — 수비·키퍼보다 내가 먼저 닿는 자리가 있을 때만. 공을 하프라인 근처에서만 받아(내 소유의 열에 여덟) 골문 앞 슛이 판당 한 번이 안 되던 것 */
   const u=M.user, goal=goalOf(0); if(!u||u===pl||u.sentOff||u.stun>0||uAI()||S.prologue||M.chance||M.practice||M.highlight||M.setPiece||(M.urCd||0)>M.t) return false;
   const dg=M.dbg||(M.dbg={}), rq=M.reqThru>0, ug=dist(u,goal); const run=u.vy<-AIK('urV',2.6); if(!(run||rq)) return false; dg.urA=(dg.urA||0)+1;
   if(u.y>pl.y-3||ug<11||ug>AIK('urMax',62)||dist(pl,u)>44||nod<(rq?1.0:1.4)) return false;
   if(offsideSet(pl).includes(u)){ dg.urOff=(dg.urOff||0)+1; return false; } dg.urB=(dg.urB||0)+1;
-  const fO=M.players.filter(q=>q.team===1&&q.role!=='GK'&&!q.sentOff), gk=M.players.find(q=>q.team===1&&q.role==='GK'); const fr=M.weather==='rain'?0.55:M.weather==='snow'?0.68:0.85, uS=Math.max(6.5,maxSpeed(u)*(M.sprinting?1:1.25));
-  let P=null, best=-1e9, bT=0; const cx=clamp(u.x,W/2-13,W/2+13);
-  for(const gd of [12,14,16,18,21,24,28,33]) for(const ox of [-8,-4,0,4,8]){ const x=clamp(cx+ox,W/2-15,W/2+15); const rr=gd*gd-(x-W/2)*(x-W/2); if(rr<36) continue; const y=goal.y+Math.sqrt(rr), dU=Math.hypot(u.x-x,u.y-y), dP=Math.hypot(pl.x-x,pl.y-y); if(y>u.y-2||dU<4||dU>AIK('urD',30)||dP<8||dP>50) continue;
-    const tU=dU/uS+0.12, tO=fO.reduce((m,o)=>Math.min(m,Math.hypot(o.x+(o.vx||0)*AIK('urPv',0.35)-x,o.y+(o.vy||0)*AIK('urPv',0.35)-y)/(maxSpeed(o)*0.92)),99)+AIK('urLag',0.3), tG=gk?Math.hypot(gk.x-x,gk.y-y)/7+0.45:99; const mg=Math.min(tO,tG)-tU; if(mg<=(rq?-0.2:AIK('urM',0.1))) continue; const lr=laneRisk(pl,{x,y},fO), lf=dP>16&&fO.every(o=>dist(o,pl)>2.2)&&tU>1.0; if(lr>AIK('urL',0.35)&&!lf) continue; const sc=Math.min(mg,1.2)*3-gd*AIK('urG',0.1)-Math.abs(x-W/2)*0.05-(lr>AIK('urL',0.35)?0.8:lr); if(sc>best){ best=sc; P={x,y,lob:lr>AIK('urL',0.35)}; bT=tU; } }
+  const fO=M.players.filter(q=>q.team===1&&q.role!=='GK'&&!q.sentOff), gk=M.players.find(q=>q.team===1&&q.role==='GK'); const fr=M.weather==='rain'?0.55:M.weather==='snow'?0.68:0.85, uS=Math.max(6.5,maxSpeed(u)*(M.sprinting?1:1.25))*AIK('urBs',1.14);
+  let P=null, best=-1e9, bT=0; const ga0=Math.atan2(goal.y-u.y,goal.x-u.x); /* v212: 받을 자리는 내 앞 3~21m의 부채꼴 */
+  for(const ln of [3,5.5,8,11,14,17,21]) for(const da of [-0.75,-0.4,0,0.4,0.75]){ const x=clamp(u.x+Math.cos(ga0+da)*ln,5,W-5), y=u.y+Math.sin(ga0+da)*ln; const gd=Math.hypot(x-W/2,y-goal.y), dU=Math.hypot(u.x-x,u.y-y), dP=Math.hypot(pl.x-x,pl.y-y); if(y>u.y-1.5||y<4||gd<9||gd>AIK('urGx',42)||dU<2.5||dU>AIK('urD',30)||dP<8||dP>50) continue;
+    const tU=dU/uS*AIK('urUk',1.12)+0.12, tO=fO.reduce((m,o)=>Math.min(m,Math.hypot(o.x+(o.vx||0)*AIK('urPv',0.35)-x,o.y+(o.vy||0)*AIK('urPv',0.35)-y)/(maxSpeed(o)*0.92)),99)+AIK('urLag',0.3), tG=gk?Math.hypot(gk.x-x,gk.y-y)/7+0.45:99, tD=Math.min(tO*AIK('urSk',1.08),tG)*AIK('urDk',0.97); /* 실제로 재 보니 나는 예상보다 1.28배 늦고 수비는 0.9배로 빨랐음 */
+    /* v212: 공이 닿는 시간도 봄 — 전에는 내가 먼저 뛰어가는지만 봐서, 땅볼은 도착점에서 멈추게 굴러(22m에 2.9초) 수비가 먼저 끊고, 로빙은 평균 43m를 띄웠음. 땅볼은 내가 닿는 때에 맞춰 세게(도착 때 6m/s까지) */
+    const sg=clamp(Math.min(dP*fr/(1-Math.exp(-fr*Math.max(0.35,tU+AIK('urGg',0.12)))),dP*fr+AIK('urVe',6)),10,34), tg=-Math.log(Math.max(0.02,1-dP*fr/sg))/fr; const lr=laneRisk(pl,{x,y},fO,sg*0.8);
+    const mG=tD-Math.max(tU,tg); let c=null; if(lr<=AIK('urL',0.35)&&mG>(rq?-0.2:AIK('urM',0.1))) c={mg:mG,lob:0,sp:sg,t:tg,pen:lr};
+    else if(dP>15&&dP<AIK('urLob',42)){ const T=Math.max(tU+AIK('urHg',0.2),0.7+dP*0.018,0.85), mL=T>2.2?-9:tD-Math.max(tU,T+AIK('urRl',0.1)), ux=(x-pl.x)/dP, uy=(y-pl.y)/dP; const blk=fO.some(o=>{ const ax=o.x-pl.x, ay=o.y-pl.y, al=ax*ux+ay*uy; return Math.hypot(ax,ay)<2.2||(al>0&&al<7&&Math.abs(ax*uy-ay*ux)<1.8); }); if(!blk&&mL>(rq?0:AIK('urMl',0.12))) c={mg:mL,lob:1,T,t:T,pen:0.8}; }
+    if(!c) continue; const sc=Math.min(c.mg,1.2)*3-gd*AIK('urG',0.07)-Math.abs(x-W/2)*0.04-c.pen; if(sc>best){ best=sc; P={x,y,lob:c.lob,sp:c.sp,T:c.T,tU,tD,t:c.t}; bT=tU; } }
   if(!P){ dg.urNo=(dg.urNo||0)+1; return false; }
-  const ps=pl.isUser?70:(pl.st.pass||60); if(Math.random()>(rq?1:AIK('urP',0.75)*clamp(0.7+(ps-50)/80,0.55,1.1))){ M.urCd=M.t+0.8; return false; }
+  const ps=pl.isUser?70:(pl.st.pass||60); if(Math.random()>(rq?1:AIK('urP',1.1)*clamp(0.7+(ps-50)/80,0.55,1.1))){ M.urCd=M.t+0.8; return false; }
   const er=(Math.random()+Math.random()-1)*clamp(0.09-(ps-50)/1200,0.03,0.09); const a=Math.atan2(P.y-pl.y,P.x-pl.x)+er, dP=dist(pl,P); const Q={x:pl.x+Math.cos(a)*dP,y:pl.y+Math.sin(a)*dP};
-  const air=P.lob||dP>36; let sp,vz=0; if(!air) sp=clamp((dP+2)*fr,10,34); else { const T=clamp(Math.max(bT*0.8,0.7+dP*0.018),0.85,1.8), e=Math.exp(-0.2*T), c=0.2*e*0.6/((1-e)*fr), kk=loftKick(T,(dP+1.5)/(1+c)); sp=kk.sp; vz=kk.vz; }
+  const air=!!P.lob; let sp,vz=0; if(!air) sp=P.sp; else { const kk=loftKick(P.T,Math.max(6,dP-0.5)); /* v212: 떨어지는 곳이 곧 받는 곳(전에는 굴러 멈추는 곳을 도착점으로 봐서 10m 앞에 떨어짐) */ sp=kk.sp; vz=kk.vz; }
   const off=offsideSet(pl); if(kick(pl,Math.cos(a),Math.sin(a),sp,vz,{target:u,thru:true})===false) return false; M.ball.offside=off; M.ball.thruP=Q; if(air) M.ball.longP=true;
-  M.reqThru=0; M.urCd=M.t+AIK('urGap',5); M.lastPasser=pl; M.lastPassT=M.t; popup(pl.x,pl.y-2,air?'로빙 침투 패스!':'침투 패스!','#9fd0ff'); dg.ur=(dg.ur||0)+1; dg.urGd=(dg.urGd||0)+dist(Q,goal); return true; }
+  if(AIK('urSl',1)) fO.forEach(o=>{ if(dist(o,P)<20||dist(o,u)<12) o.slowT=Math.max(o.slowT||0,M.t+clamp(P.t,0.7,1.5)); }); /* v212: 허를 찔린 수비는 잠깐 늦음 — 내가 찌르는 스루와 같은 규칙(속도 84%) */
+  M.thruRun=M.t+P.t+0.6; M.reqThru=0; M.urCd=M.t+AIK('urGap',3.5); M.lastPasser=pl; M.lastPassT=M.t; popup(pl.x,pl.y-2,air?'로빙 침투 패스!':'침투 패스!','#9fd0ff'); dg.ur=(dg.ur||0)+1; dg.urP=[P.tU,P.tD,P.t]; dg.urGd=(dg.urGd||0)+dist(Q,goal); return true; }
 function proBigPass(pl){ /* v201: 공을 가진 동료가 골문 15~18m의 빈 곳으로 침투 패스(받는 곳을 골문 가까이로 — v200은 패스 때 내가 골문 28~43m라 받는 곳이 20~25m, 15m 안에서 차는 플레이어는 드리블하다 수비에 잡힘) · 공은 그 앞 2m에서 멈추게 · 상대는 못 건드림 · 수비·키퍼는 내가 닿을 때까지 반 속도 */
   const u=M.user, goal=goalOf(0); if(!u||u.sentOff||u.stun>0||u===pl) return false;
   const late=M.min>=76; /* 76분부터는 내가 골문에서 멀어도(56m) — 동료가 우리 진영에서 공을 잡으면 내가 골문 48m 밖이라 0-0 판에서 찬스가 한 번 남짓 */
@@ -10550,7 +10579,7 @@ function fitApply(box,key){ if(!box) return; const on=LAND_MQ.matches; document.
   [...row.children].forEach(c=>{ if(!c.children.length) c.remove(); });
   [...row.children].forEach((c,i)=>fitTabs(c,key+'#'+i));
   [...row.children].forEach(fitFill);
-  const go=box.querySelector(':scope>.res-go'); if(go&&box.lastElementChild!==go) box.append(go); }
+  const go=box.querySelector(':scope>.res-go'); if(go&&box.lastElementChild!==go) box.append(go); if(/^transfer/.test(key)) ofxFit(box.querySelector('.ofx-w')); }
 let fitBusy=false, fitMO=null;
 /* 한 칸에 카드가 넘치면: 카드마다 작은 탭을 달아 한 번에 하나씩 (스크롤 대신) */
 const FIT_TAB={};

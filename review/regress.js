@@ -2225,7 +2225,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     const all=v=>Array.isArray(v)&&v.every(x=>x===true); const okM=R.row&&R.row[0]&&R.row[1]&&R.row[2]==='false'&&R.toggle==='true'&&all(R.sign)&&all(R.fee)&&all(R.go)&&all(R.renew)&&all(R.none)&&all(R.run)&&R.still===true&&R.off===true&&all(R.sp)&&eM.length===0;
     ok('v208 바이아웃(주급 −12% · 금액 고정 · 큰 구단 발동 · 재계약 이어 감) · 침투하면 동료가 찔러 줌(오프사이드·서 있으면 안 줌) · 먼 세트피스 빨리감기', okM, JSON.stringify({...R,eM:eM.slice(0,2)}));
     await cM.close(); }
-  // v209: 스킬 순간 멈춤·암전·번쩍 · 골문 뒤 관중석 이어 붙이기
+  // v209: 스킬 순간 멈춤·암전·번쩍 · v210 줌인 · 골문 뒤 관중석 이어 붙이기
   { const cM=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pg=await cM.newPage(); const eM=[]; pg.on('pageerror',e=>eM.push(e.message));
     await pg.goto(FILE); await pg.waitForTimeout(500); await pg.tap('#go-create'); await pg.waitForTimeout(300); await pg.tap('#btn-new'); await pg.waitForTimeout(400);
     const R=await pg.evaluate(async()=>{ const o={}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); toast=()=>{}; const oRAF=window.requestAnimationFrame;
@@ -2233,7 +2233,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       let t=performance.now(); const run=n=>{ for(let i=0;i<n&&M;i++){ t+=16.667; lastT=t-16.667; loop(t); } }; const u=M.user;
       const set=(id,has)=>{ M.paused=false; M.introT=0; M.freeze=0; M.restart=null; M.setPiece=null; M.state='play'; M.chance=null; M.chanceReq=false; M.cutin=null; M.cine=null; M.skD=null; M.hitStop=0; M.slow=0; M.flash=null; M.comics=[]; M.mp=M.mpMax=300; M.cds=[0,0,0,0]; M.ultN={}; S.player.equip=[id]; S.skUsed={[id]:1}; u.x=36; u.y=24; u.vx=0; u.vy=-3; u.fx=0; u.fy=-1; M.players.forEach((q,i)=>{ if(q!==u&&q.role!=='GK'){ q.x=6+i*2.6; q.y=44+(i%3)*4; q.vx=q.vy=0; } }); if(has){ setOwner(u); } M.ffK=1; };
       // ① 일반 스킬: 0.14초 멈춤 → 풀림, 암전·의성어 순서
-      set('dash',true); const t0=M.t; useSkill(0,true,0,-1); run(6); const f=M.skD; o.stop=[M.t-t0<0.01,!!f&&f.a>0.95,!!f&&!f.rel,(M.comics||[]).length===0]; run(8); o.rel=[!!M.skD&&M.skD.rel>0,M.t-t0>0.05,(M.comics||[]).length>0]; run(30); o.end=[!M.skD,!(M.hitStop>0)];
+      set('dash',true); run(1); draw(); const p0={...M._uScr}; const t0=M.t; useSkill(0,true,0,-1); run(6); const f=M.skD; { const z=skZoom(), p1=M._uScr; o.zoom=[z>1.18&&z<1.26,Math.hypot(p1.x-p0.x,p1.y-p0.y)<14]; o.zoomD=[+z.toFixed(2),+Math.hypot(p1.x-p0.x,p1.y-p0.y).toFixed(1)]; } o.stop=[M.t-t0<0.01,!!f&&f.a>0.95,!!f&&!f.rel,(M.comics||[]).length===0]; run(8); o.rel=[!!M.skD&&M.skD.rel>0,M.t-t0>0.05,(M.comics||[]).length>0]; run(30); o.end=[!M.skD,!(M.hitStop>0),skZoom()===1];
       // ② 필살기: 컷인은 멈춤 뒤에, 컷인이 걷힐 때 풀림
       set('zone',true); useSkill(0,true,0,-1); o.ult=[M.cutin&&M.cutin.t>M.cutin.T,M.skD&&M.skD.ult]; run(30); o.ult.push(!!M.cutin&&!!M.skD&&!M.skD.rel&&M.skD.a>0.95); run(70); o.ult.push(!M.cutin); run(60); o.ult.push(!M.skD);
       // ③ 기력을 돌려받은 스킬은 멈춤 없음
@@ -2241,8 +2241,8 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       // ④ 골문 앞 장면: 화면 오른쪽 끝이 검은색이 아님
       { M.skD=null; M.vgfx=venueGfx({...M.venue,tier:3}); for(let i=0;i<90;i++){ u.x=36; u.y=9; u.vx=u.vy=0; if(M.ball.owner!==u) setOwner(u); M.freeze=0; M.cutin=null; run(1); } draw(); const c=el('cv'), x=c.getContext('2d'); const d=x.getImageData(Math.floor(c.width*0.93),Math.floor(c.height*0.3),Math.floor(c.width*0.05),Math.floor(c.height*0.4)).data; let n=0,s1=0,s2=0; for(let i=0;i<d.length;i+=16){ const v=d[i]+d[i+1]+d[i+2]; n++; s1+=v; s2+=v*v; } o.end3=+Math.sqrt(Math.max(0,s2/n-(s1/n)**2)).toFixed(1); }
       window.requestAnimationFrame=oRAF; M.over=true; M=null; clr(); show('screen-hub'); return o; });
-    const all=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x===true); const okM=all(R.stop)&&all(R.rel)&&all(R.end)&&all(R.ult)&&all(R.back)&&R.end3>25&&eM.length===0;
-    ok('v209 스킬 순간 0.14초 멈춤·암전·번쩍(필살기는 컷인 뒤 풀림 · 돌려받은 스킬은 없음) · 골문 뒤 관중석 이어짐', okM, JSON.stringify({...R,eM:eM.slice(0,2)}));
+    const all=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x===true); const okM=all(R.stop)&&all(R.zoom)&&all(R.rel)&&all(R.end)&&all(R.ult)&&all(R.back)&&R.end3>25&&eM.length===0;
+    ok('v209·v210 스킬 순간 0.14초 멈춤·암전·번쩍·내 선수 둘레로 줌인(필살기는 컷인 뒤 풀림 · 돌려받은 스킬은 없음) · 골문 뒤 관중석 이어짐', okM, JSON.stringify({...R,eM:eM.slice(0,2)}));
     await cM.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

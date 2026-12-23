@@ -8738,7 +8738,8 @@ function drawSkCut(ctx,cw,ch,o){ const T=o.T, tt=Math.max(0,o.tt); if(tt>=T) ret
   ctx.restore(); }
 /* v209: 스킬 순간 — 누르면 0.14~0.18초 경기가 멈추고(히트스톱) 주변이 어두워지며 내 선수만 밝은 테두리로 남음 → 번쩍하고 풀림 (스트리트 파이터 초필살기 암전 · 이나즈마 일레븐 필살기 식) */
 function skFocus(sk){ if(!M||M.replay||!M.user) return; const ult=!!sk.ult, hi=(sk.lvl||1)>=8, shot=sk.type==='shot'; const st=AIK('skSt',ult?0.18:hi?0.16:0.14);
-  M.skD={t:0,st,D:AIK('skDk',ult?0.76:hi?0.68:0.62),out:ult?(shot?0.9:0.55):shot?0.5:0.36,col:ult?(ULT_COL[sk.id]||'#ffd54a'):(SK_FX_COL[sk.type]||'#9fd0ff'),ult,a:0,rel:0,q:[]}; M.hitStop=Math.max(M.hitStop||0,st); M.punch=0.34; }
+  M.skD={t:0,st,D:AIK('skDk',ult?0.76:hi?0.68:0.62),out:ult?(shot?0.9:0.55):shot?0.5:0.36,col:ult?(ULT_COL[sk.id]||'#ffd54a'):(SK_FX_COL[sk.type]||'#9fd0ff'),ult,a:0,rel:0,q:[]}; M.hitStop=Math.max(M.hitStop||0,st); M.punch=0; M.skD.z=AIK('skZm',ult?0.32:hi?0.26:0.22)*(S.noShake?0.4:1); }
+function skZoom(){ /* v210: 스킬 줌인 — 내 선수의 화면 자리를 그대로 두고 그 둘레로 당김(0.1초에 확 들어가 멈춘 동안 머물고, 풀리면 0.45초에 부드럽게 빠짐). 반환: 배율 */ const f=M&&M.skD; if(!f||M.replay||!f.z) return 1; let e; if(!f.rel){ const q=Math.min(1,f.t/0.1); e=1-Math.pow(1-q,3); } else { const q=Math.min(1,(f.t-f.rel)/Math.min(0.45,f.out)); e=1-q*q*(3-2*q); } return 1+f.z*e; }
 function skFocusTick(d){ const f=M.skD; if(!f) return; f.t+=d; if(f.t>=f.st&&f.q.length){ const Q=f.q; f.q=[]; Q.forEach(g=>{ try{ g(); }catch(e){} }); }
   if(!f.rel){ f.a=Math.min(1,f.t/0.04); if(f.t>=f.st&&(!M.cutin||M.cutin.mini)){ f.rel=f.t; const u=M.user; if(M.flash) M.flash.a=Math.min(M.flash.a||0.28,0.14); /* 스킬 자체 번쩍임과 겹쳐 뿌옇게 되지 않게 */ M.shake=Math.max(M.shake||0,f.ult?0.45:0.22); (M.rings=M.rings||[]).push({x:u.x,y:u.y,max:f.ult?8:5.6,life:0.42,L:0.42,c:f.col}); if(f.ult) M.hitStop=Math.max(M.hitStop||0,0.06); } }
   else { const k=(f.t-f.rel)/f.out; if(k>=1) M.skD=null; else f.a=(f.ult?0.8:0.66)*Math.pow(1-k,1.4); } } /* 풀리는 순간 어둠이 바로 옅어지고, 흰 막 대신 화면 자체를 밝게 태움(회색으로 뿌옇게 되지 않게) */
@@ -9778,11 +9779,12 @@ function simPanel(c,x,y,w,h){ const t0=M.tstats[0]||{}, t1=M.tstats[1]||{}; cons
 function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom')){ ahDom(null); drawSimView(); return; } /* v171b: 전술판 위에 남은 행동 안내('패스 · 스루 · 돌파') 지움 */
   let cw=cv._w, ch=cv._h; PK=psz(); const LD=isLand(); const TL=LD&&!!cv._tilt; let OVon=false; const OV=on=>{ if(!TL||on===OVon) return; OVon=on; if(on){ ctx=CTX2; cw=cv2._w; ch=cv2._h; } else { ctx=CTX1; cw=cv._w; ch=cv._h; } }; ctx=CTX1; if(TL) CTX2.clearRect(0,0,cv2._w||0,cv2._h||0); if(M._ld!==LD){ M._ld=LD; M.trail=[]; } const vw=LD?ch:cw, vh=LD?cw:ch; // 가로 화면이면 경기장을 90도 돌려서 보여 줌
   const ik=M.introT>0?Math.min(1,M.introT/1.4):0, ie=ik*ik*(3-2*ik);
-  const vT=M.vgfx?M.vgfx.tier:2, padO=vT===1?26:18; const ppmO=Math.min(vw/(W+padO),vh/(H+22)); const ppmB=M.cam.ppm*(M.replay?1:(M.cam.z||1))*(M.punch>0?1+0.1*Math.sin(Math.min(1,M.punch/0.34)*Math.PI):1); const ppm=ppmB+(ppmO-ppmB)*ie;
+  const vT=M.vgfx?M.vgfx.tier:2, padO=vT===1?26:18; const ppmO=Math.min(vw/(W+padO),vh/(H+22)); const ppmB=M.cam.ppm*(M.replay?1:(M.cam.z||1))*(M.punch>0?1+0.1*Math.sin(Math.min(1,M.punch/0.34)*Math.PI):1); let ppm=ppmB+(ppmO-ppmB)*ie;
   ctx.fillStyle='#0a120d'; ctx.fillRect(0,0,cw,ch);
   const cc=(v,a,b2)=>a>b2?(a+b2)/2:clamp(v,a,b2);
   let camx=cc(M.cam.x,vw/M.cam.ppm/2-(TL?15:7),W-vw/M.cam.ppm/2+(TL?5:7)), camy=LD?cc(M.cam.y,Math.min(vh/M.cam.ppm/2-8,ctlSafeR(cv._w)/M.cam.ppm-3),H-vh/M.cam.ppm/2+8):clamp(M.cam.y,ch/M.cam.ppm/2-200/M.cam.ppm,H-ch/M.cam.ppm/2+8);
   if(ie>0){ camx+=(W/2-camx)*ie; camy+=(H/2-camy)*ie; }
+  { const zk=M.user?skZoom():1; if(zk>1.001){ ppm*=zk; camx=M.user.x-(M.user.x-camx)/zk; camy=M.user.y-(M.user.y-camy)/zk; } } /* v210 */
   try{ const u=M.user; if(u){ const px=LD?cw/2-(u.y-camy)*ppm:cw/2+(u.x-camx)*ppm, py=LD?ch/2+(u.x-camx)*ppm:ch/2+(u.y-camy)*ppm; M._uScr=TL?PJ(px,py):{x:px,y:py}; } }catch(e){} /* v206: 내 선수 발의 실제 화면 위치(자막 자리 정하기) */
   if(S.noShake) M.shake=0;
   const shx=M.shake>0?(Math.random()-0.5)*M.shake*18:0, shy=M.shake>0?(Math.random()-0.5)*M.shake*18:0;

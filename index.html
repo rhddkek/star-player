@@ -8737,9 +8737,11 @@ function drawSkCut(ctx,cw,ch,o){ const T=o.T, tt=Math.max(0,o.tt); if(tt>=T) ret
   if(tt<0.16){ path(); ctx.fillStyle='#fff'; ctx.globalAlpha=Math.max(0,0.85*(1-tt/0.16)); ctx.fill(); }
   ctx.restore(); }
 /* v209: 스킬 순간 — 누르면 0.14~0.18초 경기가 멈추고(히트스톱) 주변이 어두워지며 내 선수만 밝은 테두리로 남음 → 번쩍하고 풀림 (스트리트 파이터 초필살기 암전 · 이나즈마 일레븐 필살기 식) */
-function skFocus(sk){ if(!M||M.replay||!M.user) return; const ult=!!sk.ult, hi=(sk.lvl||1)>=8, shot=sk.type==='shot'; const st=AIK('skSt',ult?0.18:hi?0.16:0.14);
-  M.skD={t:0,st,D:AIK('skDk',ult?0.76:hi?0.68:0.62),out:ult?(shot?0.9:0.55):shot?0.5:0.36,col:ult?(ULT_COL[sk.id]||'#ffd54a'):(SK_FX_COL[sk.type]||'#9fd0ff'),ult,a:0,rel:0,q:[]}; M.hitStop=Math.max(M.hitStop||0,st); M.punch=0; M.skD.z=AIK('skZm',ult?0.32:hi?0.26:0.22)*(S.noShake?0.4:1); }
-function skZoom(){ /* v210: 스킬 줌인 — 내 선수의 화면 자리를 그대로 두고 그 둘레로 당김(0.1초에 확 들어가 멈춘 동안 머물고, 풀리면 0.45초에 부드럽게 빠짐). 반환: 배율 */ const f=M&&M.skD; if(!f||M.replay||!f.z) return 1; let e; if(!f.rel){ const q=Math.min(1,f.t/0.1); e=1-Math.pow(1-q,3); } else { const q=Math.min(1,(f.t-f.rel)/Math.min(0.45,f.out)); e=1-q*q*(3-2*q); } return 1+f.z*e; }
+function skFocus(sk){ if(!M||M.replay||!M.user) return; const ult=!!sk.ult, hi=(sk.lvl||1)>=8, shot=sk.type==='shot'; const st=AIK('skSt',ult?0.28:hi?0.24:0.22);
+  M.skD={t:0,st,D:AIK('skDk',ult?0.76:hi?0.68:0.62),out:ult?(shot?0.9:0.6):0.52,col:ult?(ULT_COL[sk.id]||'#ffd54a'):(SK_FX_COL[sk.type]||'#9fd0ff'),ult,a:0,rel:0,zo:0.5,q:[]}; M.hitStop=Math.max(M.hitStop||0,st); M.punch=0; M.skD.z=AIK('skZm',ult?1.0:hi?0.85:0.75)*(S.noShake?0.35:1); }
+function skZoom(){ /* v210: 스킬 줌인 — 내 선수를 화면 가운데로 데려오며 1.75~2배로 당김(0.12초에 확 들어가 멈춘 동안 머물고, 풀리면 0.5초에 부드럽게 빠짐). 반환: 들어간 정도 0~1 */ const f=M&&M.skD; if(!f||M.replay||!f.z) return 0; if(!f.rel){ const q=Math.min(1,f.t/0.12); return 1-Math.pow(1-q,3); } const q=Math.min(1,(f.t-f.rel)/f.zo); return 1-q*q*(3-2*q); }
+function skCam(cx,cy,ppm,vw,vh,LD){ /* 줌인한 카메라: 내 선수 둘레로 당기면서 가운데(가로는 이름 띠를 피해 조금 아래)로. 경기장 그림 밖은 안 보이게 */ const e=skZoom(); if(e<0.002) return null; const u=M.user, zk=1+M.skD.z*e, p2=ppm*zk, k=0.9*e; const tx=LD?0.125*vw/p2:0, ty=LD?0.04*vh/p2:0.04*vh/p2;
+  let x=u.x-((u.x-cx)/zk*(1-k)+tx*k), y=u.y-((u.y-cy)/zk*(1-k)+ty*k); const lim=(v,c,half,a,b)=>{ const lo=Math.min(c-half,a), hi=Math.max(c+half,b), h2=half/zk; return clamp(v,lo+h2,hi-h2); }; x=lim(x,cx,vw/ppm/2,-13,W+13); y=lim(y,cy,vh/ppm/2,-28,H+28); return {x,y,ppm:p2}; }
 function skFocusTick(d){ const f=M.skD; if(!f) return; f.t+=d; if(f.t>=f.st&&f.q.length){ const Q=f.q; f.q=[]; Q.forEach(g=>{ try{ g(); }catch(e){} }); }
   if(!f.rel){ f.a=Math.min(1,f.t/0.04); if(f.t>=f.st&&(!M.cutin||M.cutin.mini)){ f.rel=f.t; const u=M.user; if(M.flash) M.flash.a=Math.min(M.flash.a||0.28,0.14); /* 스킬 자체 번쩍임과 겹쳐 뿌옇게 되지 않게 */ M.shake=Math.max(M.shake||0,f.ult?0.45:0.22); (M.rings=M.rings||[]).push({x:u.x,y:u.y,max:f.ult?8:5.6,life:0.42,L:0.42,c:f.col}); if(f.ult) M.hitStop=Math.max(M.hitStop||0,0.06); } }
   else { const k=(f.t-f.rel)/f.out; if(k>=1) M.skD=null; else f.a=(f.ult?0.8:0.66)*Math.pow(1-k,1.4); } } /* 풀리는 순간 어둠이 바로 옅어지고, 흰 막 대신 화면 자체를 밝게 태움(회색으로 뿌옇게 되지 않게) */
@@ -8749,11 +8751,12 @@ function drawSkFocus(u,col,ppm,cx,cy){ /* 선수들을 다 그린 뒤, 공·이�
   ctx.globalCompositeOperation='lighter'; ctx.save(); ctx.translate(u.x,u.y+0.2); ctx.scale(1,0.62); const r=f.ult?8:6, g=ctx.createRadialGradient(0,0,0,0,0,r); g.addColorStop(0,f.col); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.globalAlpha=0.5*a; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.restore();
   { const n=f.ult?34:22, sd=Math.floor(f.t*24); ctx.globalAlpha=(f.ult?0.42:0.3)*a*(f.rel?0.6:1); for(let i=0;i<n;i++){ const j=((i*7919+sd*104729)%97)/97, an=(i+j*0.7)/n*Math.PI*2, r0=(f.ult?4.2:3.6)+j*3.2, r1=70, w=0.005+j*0.011; ctx.fillStyle=i%3?'#ffffff':f.col; ctx.beginPath(); ctx.moveTo(u.x+Math.cos(an)*r0,u.y-1+Math.sin(an)*r0); ctx.lineTo(u.x+Math.cos(an-w)*r1,u.y-1+Math.sin(an-w)*r1); ctx.lineTo(u.x+Math.cos(an+w)*r1,u.y-1+Math.sin(an+w)*r1); ctx.closePath(); ctx.fill(); } }
   ctx.restore();
+  if(f.rel){ drawSkHero(u,col,ppm); const q=1-(f.t-f.rel)/0.12; if(q>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=q*(f.ult?0.75:0.5)*(S.noShake?0.35:1); const g2=ctx.createRadialGradient(u.x,u.y-1,0,u.x,u.y-1,26); g2.addColorStop(0,'#ffffff'); g2.addColorStop(0.35,f.col); g2.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g2; ctx.fillRect(cx-R,cy-R,R*2,R*2); ctx.restore(); } } }
+function drawSkHero(u,col,ppm){ /* v210: 멈춘 동안엔 불꽃·용 같은 이펙트보다 앞에 그림(줌인한 내 선수가 가려지지 않게) */ const f=M.skD, a=f.a;
   const k=ppm*((cv.width/(cv._w||cv.width))||1), Z=10, px=Math.min(900,Math.ceil(Z*k)), kk=px/Z, x0=u.x-Z/2, y0=u.y-Z*0.7; const [C,X]=skfCv('a',px); X.setTransform(kk,0,0,kk,-x0*kk,-y0*kk); const c0=ctx; let ok=false; try{ ctx=X; ok=drawSprite(u,col); }finally{ ctx=c0; } if(!ok) return;
   const [B,Y]=skfCv('b',px); Y.drawImage(C,0,0); Y.globalCompositeOperation='source-in'; Y.fillStyle='#ffffff'; Y.fillRect(0,0,px,px); const [B2,Y2]=skfCv('c',px); Y2.drawImage(C,0,0); Y2.globalCompositeOperation='source-in'; Y2.fillStyle=f.col; Y2.fillRect(0,0,px,px);
   ctx.save(); ctx.imageSmoothingEnabled=false; for(const [im,o] of [[B2,0.24],[B,0.11]]){ ctx.globalAlpha=a; for(let i=0;i<8;i++){ const an=i/8*Math.PI*2; ctx.drawImage(im,x0+Math.cos(an)*o,y0+Math.sin(an)*o,Z,Z); } }
   ctx.globalAlpha=1; ctx.drawImage(C,x0,y0,Z,Z); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.28*a; ctx.drawImage(C,x0,y0,Z,Z);
-  if(f.rel){ const q=1-(f.t-f.rel)/0.12; if(q>0){ ctx.globalAlpha=q*(f.ult?0.75:0.5)*(S.noShake?0.35:1); const g2=ctx.createRadialGradient(u.x,u.y-1,0,u.x,u.y-1,26); g2.addColorStop(0,'#ffffff'); g2.addColorStop(0.35,f.col); g2.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g2; ctx.fillRect(cx-R,cy-R,R*2,R*2); } }
   ctx.restore(); }
 function skLater(g){ if(M.skD&&!M.skD.rel&&M.skD.t<M.skD.st) M.skD.q.push(g); else g(); }
 function skJuice(sk){ skFocus(sk); const col=SK_FX_COL[sk.type]||'#9fd0ff'; const u=M.user; M.skBan={name:sk.name,id:sk.id,col,t:0.8,T:0.8,small:true,ty:sk.type}; M.skQuiet={n:String(sk.name).replace(/\s/g,''),t:M.t+1.4}; /* v171d: 내 필살기는 띠 하나 + 의성어 하나 — 칩·머리 위 이름까지 5겹이던 것 */ M.slow=Math.max(M.slow||0,0.08);
@@ -9784,7 +9787,7 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
   const cc=(v,a,b2)=>a>b2?(a+b2)/2:clamp(v,a,b2);
   let camx=cc(M.cam.x,vw/M.cam.ppm/2-(TL?15:7),W-vw/M.cam.ppm/2+(TL?5:7)), camy=LD?cc(M.cam.y,Math.min(vh/M.cam.ppm/2-8,ctlSafeR(cv._w)/M.cam.ppm-3),H-vh/M.cam.ppm/2+8):clamp(M.cam.y,ch/M.cam.ppm/2-200/M.cam.ppm,H-ch/M.cam.ppm/2+8);
   if(ie>0){ camx+=(W/2-camx)*ie; camy+=(H/2-camy)*ie; }
-  { const zk=M.user?skZoom():1; if(zk>1.001){ ppm*=zk; camx=M.user.x-(M.user.x-camx)/zk; camy=M.user.y-(M.user.y-camy)/zk; } } /* v210 */
+  if(M.skD&&M.user&&!M.replay){ const C=skCam(camx,camy,ppm,vw,vh,LD); if(C){ ppm=C.ppm; camx=C.x; camy=C.y; } } /* v210 */
   try{ const u=M.user; if(u){ const px=LD?cw/2-(u.y-camy)*ppm:cw/2+(u.x-camx)*ppm, py=LD?ch/2+(u.x-camx)*ppm:ch/2+(u.y-camy)*ppm; M._uScr=TL?PJ(px,py):{x:px,y:py}; } }catch(e){} /* v206: 내 선수 발의 실제 화면 위치(자막 자리 정하기) */
   if(S.noShake) M.shake=0;
   const shx=M.shake>0?(Math.random()-0.5)*M.shake*18:0, shy=M.shake>0?(Math.random()-0.5)*M.shake*18:0;
@@ -9917,6 +9920,7 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
   // 이펙트
   M.fx.forEach(f=>{ ctx.globalAlpha=Math.max(0,f.life*2); ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,Math.PI*2); ctx.fill(); }); ctx.globalAlpha=1; drawVfx(ctx,false);
   (M.rings||[]).forEach(r=>{ const k=1-r.life/r.L; ctx.globalAlpha=Math.max(0,r.life/r.L); ctx.strokeStyle=r.c; ctx.lineWidth=0.35*(1-k)+0.08; ctx.beginPath(); ctx.ellipse(r.x,r.y+0.3,r.max*(0.25+k*0.75),r.max*(0.25+k*0.75)*0.62,0,0,Math.PI*2); ctx.stroke(); }); ctx.globalAlpha=1;
+  if(skfOn&&M.skD&&!M.skD.rel) drawSkHero(M.user,M.myTeamColor,ppm);
   // 이름표/팝업
   ctx.restore();
   postFX(cw,ch,night);

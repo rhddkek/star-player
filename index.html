@@ -7422,8 +7422,9 @@ function postFX0(cw,ch,night){ // 가장자리 어둡게 + 낮/밤 색감
     g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,night?'rgba(0,4,20,.5)':'rgba(10,20,10,.32)'); x.fillStyle=g; x.fillRect(0,0,c.width,c.height);
     if(!night){ const sg=x.createLinearGradient(0,0,c.width,c.height); sg.addColorStop(0,'rgba(255,236,190,.10)'); sg.addColorStop(0.5,'rgba(255,236,190,0)'); x.fillStyle=sg; x.fillRect(0,0,c.width,c.height); }
     VIG={c,w:cw,h:ch,n:night}; }
-  ctx.save(); ctx.imageSmoothingEnabled=true; ctx.drawImage(VIG.c,0,0,cw,ch); ctx.restore(); }
+  ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(VIG.c,0,0,cw,ch); ctx.restore(); } /* v213: 늘려 그릴 때 부드럽게 섞지 않음 — 이웃 칸 차이가 1단계 미만이라 모습은 같고 비용은 절반 */
 function drawPlShadow(pl,night){ // 발밑 접지 그림자 + 빛 방향 그림자
+  const vb=M._vb; if(vb&&(pl.x<vb[0]||pl.x>vb[1]||pl.y<vb[2]||pl.y>vb[3])) return; /* v213: 화면 밖 선수 그림자(야간엔 한 명에 다섯 개)는 건너뜀 */
   const air=pl.headT>0?0.25:0;
   if(night){ ctx.fillStyle='rgba(0,0,0,.13)'; (VLAND?[[6,-4],[6,W+4],[-H-6,-4],[-H-6,W+4]]:[[-4,-6],[W+4,-6],[-4,H+6],[W+4,H+6]]).forEach(([lx,ly])=>{ const dx=pl.x-lx, dy=pl.y-ly, l=Math.hypot(dx,dy)||1, a=Math.atan2(dy,dx); ctx.beginPath(); ctx.ellipse(pl.x+dx/l*0.75*PK,pl.y+0.3+dy/l*0.45*PK,1.05*PK,0.3*PK,a,0,Math.PI*2); ctx.fill(); }); }
   else { ctx.fillStyle='rgba(10,20,10,.22)'; ctx.beginPath(); ctx.ellipse(pl.x+0.55*PK,pl.y+0.55,1.15*PK,0.36*PK,0.5,0,Math.PI*2); ctx.fill(); }
@@ -7647,11 +7648,11 @@ function startMatch(highlight,practice){ try{ el('screen-match').classList.remov
   } else if(M.practice){ practiceReset(); setTimeout(()=>{ if(M&&!(M.chal&&M.chal.id==='warm')) banner('연습장','공을 잃거나 골이 나면 다시 공을 받음',1); },80); } /* v171b: 조작 배우기 1/6 상자 뒤로 비치던 띠 */ else if(ev.pro&&S.prologue&&!M.practice){ M.t=80; M.t0=80; M.min=45; M.min0=45; M.half2=true; try{ simTeamStats(0.5,0,0); }catch(e){} kickoff(1); M.freeze=2.0; { const M0=M; let n=0; const w=()=>{ if(!M||M!==M0||n++>300) return; const ov=el('m-overlay'), lg=document.getElementById('lu-go'); if((ov&&!ov.hidden)||(lg&&lg.offsetParent)){ setTimeout(w,200); return; } banner('후반 시작','0:0 · 스카우트들이 지켜보는 마지막 45분',1); }; setTimeout(w,50); } } /* 경기 준비 창이 닫힌 뒤 띠 */ /* v185: 고교 결승은 후반부터 (첫 실경기가 3분이던 것 → 약 1분 40초) */ else kickoff(M.firstKick);
   if(S.echo&&S.echo.left>0){ setTimeout(()=>{ if(M) banner(S.echo.neg?'야유':'환호',S.echo.neg?`해설: 지난 인터뷰 "${S.echo.said}" 발언이 아직 화제임`:`"${S.echo.said}" · 팬들이 ${josa(S.player.name,'을','를')} 연호`); },1100); }
   show('screen-match');
-  resize();
+  gfxRetry(); resize();
   setupHUD(); try{ (S.player.equip||[]).forEach(id=>{ if(id&&UI2_IMG['g_'+id]){ const u=skArt(id), C=drawSkCut.im||(drawSkCut.im={}), LK=drawSkCut.lk||(drawSkCut.lk={}); delete LK[id]; if(!C[u]){ const im=new Image(); im.onload=()=>{ if(!LK[id]) LK[id]=im; }; im.src=u; C[u]=im; } else if(C[u].complete&&C[u].naturalWidth) LK[id]=C[u]; } }); }catch(e){} /* v187: 장착 스킬 컷인 그림을 경기 시작 때 이 유니폼 색으로 미리 칠함 */
   el('m-overlay').hidden=true;
   M.night=Math.random()<0.3; { const r0=Math.random(); const half=Math.ceil(seasonLen(divOf(S.clubId).id)/2); const winter=S.round>half*0.75&&S.round<=half*1.25; M.weather=r0<0.13?'rain':(winter&&r0<0.22)?'snow':'clear'; }
-  M.gearB=gearTotal(); M.bootC=bootColor(); M.venue=venueOf(ev); if(M.venue.tier===0) M.night=false; if(M.venue.tier===4&&ev.type!=='league') M.night=Math.random()<0.6; try{ M.vgfx=venueGfx(M.venue); }catch(e){ M.vgfx=null; }
+  M.gearB=gearTotal(); M.bootC=bootColor(); M.venue=venueOf(ev); if(M.venue.tier===0) M.night=false; if(M.venue.tier===4&&ev.type!=='league') M.night=Math.random()<0.6; try{ M.vgfx=venueGfx(M.venue); }catch(e){ M.vgfx=null; } if(!M.night) nightPitch.c=nightPitch.src=null; /* v213: 낮 경기에는 야간 잔디 그림을 놓아줌(9MB) */
   if(AC&&ambNode&&ambNode._g) ambNode._g.gain.value=AMB_G[M.venue.tier]; if(AC&&ambNode) ambience(true);
   if(S.tutSeen&&!M.bench&&!M.practice){ M.paused=true; const fmN=TACTIC_FORM[M.tactic[0]], fmO=TACTIC_FORM[M.tactic[1]];
     const board=team=>{ const LY={GK:90,DF:70,MF:46,FW:22}; const club=team===0?M.me:M.opp; const ps=M.players.filter(p=>p.team===team);
@@ -9465,9 +9466,11 @@ function concludeMatch(){ simFlag(false);
 /* ---------- RENDER ---------- */
 /* v156: 화질 — 자동이면 경기 중 프레임이 느릴 때(평균 28ms↑, 약 36fps↓) 해상도를 2 → 1.5 → 1로 낮추고 기억 */
 function gfxDpr(){ const q=S&&S.gfxQ; return q==='hi'?2:q==='mid'?1.5:q==='low'?1:(S&&S.autoDpr)||2; }
+/* v213: 60Hz 휴대폰은 한 장이 늘 16.7ms라 '13ms 밑이면 올림'에 못 걸려, 야간 경기에서 한 번 낮아진 화질이 그 뒤로 계속 흐릿하던 것 → 몇 경기 뒤 킥오프 때 한 단계 올려 보고, 다시 느리면 낮추고 기다리는 경기 수를 두 배로. 옛 버전에서 낮아진 저장은 바로 한 번 되돌려 봄 */
+function gfxRetry(){ if(!S||S.gfxQ||!S.autoDpr||S.autoDpr>=2) return; if(S.autoN==null){ S.autoDpr=2; S.autoTry=1; S.autoN=3; return; } if(--S.autoN<=0){ S.autoDpr=S.autoDpr<=1?1.5:2; S.autoTry=1; S.autoN=3; } }
 function gfxLabel(){ const q=S&&S.gfxQ; return q==='hi'?'높음':q==='mid'?'보통':q==='low'?'낮음':`자동${S&&S.autoDpr&&S.autoDpr<2?' · '+(S.autoDpr===1?'낮음':'보통'):''}`; }
 function perfTick(now){ const P=M.pf||(M.pf={last:now,ema:16,t:0}); const d=now-P.last; P.last=now; if(M.paused||M.freeze>0||M.replay||M.cutin||d>250||(M.tw&&M.tw.length)){ P.t=0; return; } P.ema=P.ema*0.95+d*0.05; P.t+=d;
-  if(P.t>3500&&!S.gfxQ){ if(P.ema>28&&(S.autoDpr||2)>1){ S.autoDpr=(S.autoDpr||2)>=2?1.5:1; save(); resize(); P.t=0; P.ema=16; if(!M._gfxT){ M._gfxT=1; toast('화질을 낮춰 부드럽게 · 설정에서 바꿀 수 있음'); } } else if(P.t>20000&&P.ema<13&&(S.autoDpr||2)<2){ S.autoDpr=(S.autoDpr||2)<=1?1.5:2; save(); resize(); P.t=0; } } }
+  if(P.t>3500&&!S.gfxQ){ if(P.ema>28&&(S.autoDpr||2)>1){ S.autoDpr=(S.autoDpr||2)>=2?1.5:1; S.autoW=S.autoTry?Math.min(24,(S.autoW||3)*2):3; S.autoN=S.autoW; S.autoTry=0; save(); resize(); P.t=0; P.ema=16; if(!M._gfxT){ M._gfxT=1; toast('화질을 낮춰 부드럽게 · 설정에서 바꿀 수 있음'); } } else if(P.t>20000&&P.ema<13&&(S.autoDpr||2)<2){ S.autoDpr=(S.autoDpr||2)<=1?1.5:2; save(); resize(); P.t=0; } } }
 function resize(){ const sm=el('screen-match'); const vw0=(sm&&sm.clientWidth)||innerWidth, vh0=(sm&&sm.clientHeight)||innerHeight; const land=vw0>vh0*1.05; const tilt=land&&vw0>vh0*1.25&&!(S&&S.noTilt);
   if(sm){ sm.classList.toggle('land',land); sm.classList.toggle('tilt',tilt); if(tilt&&!sm._cr){ sm._cr=1; sm.style.setProperty('--crowd',`url(${CROWD_SRC})`); } }
   if(tilt){ const a=17*Math.PI/180, k=2.4, P=k*vh0, x=k/(k*Math.cos(a)-Math.sin(a)); sm.style.setProperty('--tH',x.toFixed(4)); sm.style.setProperty('--tP',Math.round(P)+'px'); cv._tp={P,sa:Math.sin(a),ca:Math.cos(a),hc:vh0*x,wc:vw0,hv:vh0,wv:vw0}; } else cv._tp=null;
@@ -9507,6 +9510,10 @@ const CROWD_SRC=__D["5d40ac971c9f"]; let CROWD=null;
 function crowdImg(){ if(!CROWD){ const im=new Image(); CROWD={im,flip:null}; im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.translate(c.width,0); x.scale(-1,1); x.drawImage(im,0,0); CROWD.flip=c; }catch(e){} }; im.src=CROWD_SRC; } return CROWD; }
 function standLightImg(){ if(standLightImg.c) return standLightImg.c; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); const rg=g.createRadialGradient(32,32,0.9,32,32,32); rg.addColorStop(0,'rgba(255,248,214,.22)'); rg.addColorStop(1,'rgba(255,248,214,0)'); g.fillStyle=rg; g.fillRect(0,0,64,64); return standLightImg.c=c; }
 function nightLayer(){ if(M._nl) return M._nl; const K=4, x0=-14, y0=-14, w=W+28, h=H+28; const c=document.createElement('canvas'); c.width=Math.round(w*K); c.height=Math.round(h*K); const g=c.getContext('2d'); g.scale(K,K); g.translate(-x0,-y0); if(M.vgfx){ g.fillStyle='rgba(6,14,38,.24)'; g.fillRect(x0,y0,w,h); } [[0,0],[W,0],[0,H],[W,H]].forEach(([lx,ly])=>{ const gr=g.createRadialGradient(lx,ly,2,lx,ly,60); gr.addColorStop(0,'rgba(255,250,220,.22)'); gr.addColorStop(1,'rgba(255,250,220,0)'); g.fillStyle=gr; g.fillRect(lx-60,ly-60,120,120); }); M._nl={c,x0,y0,w,h}; return M._nl; }
+/* v213: 야간 그리기 줄이기 — 보이는 모습은 그대로 */
+function nightPitch(V){ const Q=nightPitch; if(Q.src===V.pitch) return Q.c; const N=nightLayer(), K=N.c.width/N.w, P=V.pitch; const c=document.createElement('canvas'); c.width=P.width; c.height=P.height; const g=c.getContext('2d'); g.drawImage(P,0,0); g.imageSmoothingEnabled=true; g.drawImage(N.c,(-2.4-N.x0)*K,(-3.6-N.y0)*K,(W+4.8)*K,(H+7.2)*K,0,0,c.width,c.height); Q.src=P; Q.c=c; return c; }
+function nightRing(c){ const N=nightLayer(), K=N.c.width/N.w; const R=(x0,y0,x1,y1)=>c.drawImage(N.c,(x0-N.x0)*K,(y0-N.y0)*K,(x1-x0)*K,(y1-y0)*K,x0,y0,x1-x0,y1-y0); const X=N.x0+N.w, Y=N.y0+N.h; R(N.x0,N.y0,X,-3); R(N.x0,H+3,X,Y); R(N.x0,-3,-2,H+3); R(W+2,-3,X,H+3); } /* 잔디 바깥 관중석 띠만 어둡게(잔디 밑은 어차피 가려짐) */
+function nightGlow(LD){ const Q=nightGlow, k=LD?'l':'p'; if(Q[k]) return Q[k]; const L=[[-4,-6],[W+4,-6],[-4,H+6],[W+4,H+6]].map(([x,y])=>LD?[-y,x]:[x,y]), R=62, K=2; const x=Math.min(...L.map(q=>q[0]))-R, y=Math.min(...L.map(q=>q[1]))-R, w=Math.max(...L.map(q=>q[0]))+R-x, h=Math.max(...L.map(q=>q[1]))+R-y; const c=document.createElement('canvas'); c.width=Math.round(w*K); c.height=Math.round(h*K); const g=c.getContext('2d'); g.scale(c.width/w,c.height/h); g.translate(-x,-y); g.globalCompositeOperation='lighter'; L.forEach(([lx,ly])=>{ const gr=g.createRadialGradient(lx,ly,2,lx,ly,R); gr.addColorStop(0,'rgba(255,250,215,.20)'); gr.addColorStop(0.5,'rgba(255,250,215,.07)'); gr.addColorStop(1,'rgba(255,250,215,0)'); g.fillStyle=gr; g.fillRect(lx-R,ly-R,R*2,R*2); }); return Q[k]={c,x,y,w,h}; }
 function PJ(x,y){ const T=cv._tp; if(!T||!cv._tilt) return {x,y}; const v=y-T.hc, u=x-T.wc/2; const s=T.P/(T.P-v*T.sa); return {x:T.wv/2+u*s,y:T.hv+v*T.ca*s}; } // 기울인 캔버스 좌표 → 실제 화면 좌표
 function wText(c,ppm,t,x,y,px,col,opt={}){ c.save(); c.translate(x,y); c.scale(1/ppm,1/ppm); c.font=`${opt.w||800} ${px}px ${opt.f||'"Noto Sans KR",sans-serif'}`; c.textAlign='center'; c.textBaseline='middle';
   if(opt.bg){ const tw=c.measureText(t).width+(opt.pad||12); c.fillStyle=opt.bg; c.beginPath(); if(c.roundRect) c.roundRect(-tw/2,-px*0.78,tw,px*1.56,px*0.78); else c.rect(-tw/2,-px*0.78,tw,px*1.56); c.fill(); if(opt.bd){ c.strokeStyle=opt.bd; c.lineWidth=1.2; c.stroke(); } }
@@ -9825,11 +9832,11 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
   // 경기장 밖: 관중석 → 광고판 → 잔디
   drawStands(ctx); try{ drawFanBanners(ctx); }catch(e){}
   const night=M.night; const VT=M.vgfx?M.vgfx.tier:2;
-  if(M.vgfx){ ctx.drawImage(M.vgfx.pitch,-2.4,-3.6,W+4.8,H+7.2); }
+  if(M.vgfx){ if(night) nightRing(ctx); ctx.drawImage(night?nightPitch(M.vgfx):M.vgfx.pitch,-2.4,-3.6,W+4.8,H+7.2); } /* v213: 야간 어둡게+바닥 조명을 잔디 그림에 미리 입혀 둠 */
   else { ctx.fillStyle=night?'#2c5636':'#3b6e45'; ctx.fillRect(-2.4,-3.6,W+4.8,H+7.2);
   for(let i=0;i<15;i++){ ctx.fillStyle=night?(i%2?'#2f5e3a':'#2b5836'):(i%2?'#427a4c':'#3e7448'); ctx.fillRect(0,i*7,W,7); } }
   if(!night&&VT>=1){ const gr=ctx.createLinearGradient(-3,0,13,0); gr.addColorStop(0,'rgba(10,20,30,.26)'); gr.addColorStop(0.55,'rgba(10,20,30,.12)'); gr.addColorStop(1,'rgba(10,20,30,0)'); ctx.fillStyle=gr; ctx.fillRect(-3,-4,16,H+8); } // 서쪽 스탠드 그늘
-  if(night){ const N=nightLayer(); ctx.drawImage(N.c,N.x0,N.y0,N.w,N.h); } /* v206: 야간 어둡게 + 조명 4개를 한 장으로 미리 그려 둠 — 매 프레임 화면 전체 그라디언트 5번이라 야간 경기 31~35fps(낮 54fps) */
+  if(night&&!M.vgfx){ const N=nightLayer(); ctx.drawImage(N.c,N.x0,N.y0,N.w,N.h); } /* v206: 야간 어둡게 + 조명 4개를 한 장으로 미리 그려 둠 — 매 프레임 화면 전체 그라디언트 5번이라 야간 경기 31~35fps(낮 54fps) */
   ctx.strokeStyle=VT===0?'rgba(250,245,230,.55)':VT===1?'rgba(255,255,255,.72)':'rgba(255,255,255,.85)'; ctx.lineWidth=VT===0?0.18:0.14;
   ctx.strokeRect(0,0,W,H); ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
   ctx.beginPath(); ctx.arc(W/2,H/2,9.15,0,Math.PI*2); ctx.stroke();
@@ -9858,7 +9865,7 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
   ctx.restore();
   if(LD) vSwap(true);
   try{
-  const TV=(x,y)=>LD?{x:-y,y:x}:{x,y}; const cvx=LD?-camy:camx, cvy=LD?camx:camy;
+  const TV=(x,y)=>LD?{x:-y,y:x}:{x,y}; const cvx=LD?-camy:camx, cvy=LD?camx:camy; M._vb=[cvx-cw/2/ppm-5,cvx+cw/2/ppm+5,cvy-ch/2/ppm-5,cvy+ch/2/ppm+5]; /* v213: 화면에 보이는 경기장 범위(여유 5m) */
   ctx.save(); ctx.translate(cw/2-cvx*ppm+shx,ch/2-cvy*ppm+shy); ctx.scale(ppm,ppm);
   if(LD) drawLandStands(ctx,ppm);
   { const u0=M.user, own=M.ball.owner; // 동료 침투 화살표 · 수비 마크선
@@ -9945,7 +9952,7 @@ function draw(){ if(M&&M.chance&&(M.chance.phase==='sim'||M.chance.phase==='zoom
     else if(!b._cmB){ if(b._mgA<1) ctx.globalAlpha=b._mgA; ctx.drawImage(BF[fi],gx-bs,gy-bs,bs*2,bs*2); } } ctx.globalAlpha=1;
   ctx.restore();
   if(night){ ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='rgb(172,184,226)'; ctx.fillRect(-H-80,-H-80,2*H+W+160,2*H+W+160); ctx.restore(); } // 밤: 선수까지 함께 어둡게
-  if(night){ ctx.save(); ctx.globalCompositeOperation='lighter'; [[-4,-6],[W+4,-6],[-4,H+6],[W+4,H+6]].map(([x,y])=>{ const q=TV(x,y); return [q.x,q.y]; }).forEach(([lx,ly])=>{ const g=ctx.createRadialGradient(lx,ly,2,lx,ly,62); g.addColorStop(0,'rgba(255,250,215,.20)'); g.addColorStop(0.5,'rgba(255,250,215,.07)'); g.addColorStop(1,'rgba(255,250,215,0)'); ctx.fillStyle=g; ctx.fillRect(lx-62,ly-62,124,124); }); ctx.restore(); }
+  if(night){ const G=nightGlow(LD); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=false; ctx.drawImage(G.c,G.x,G.y,G.w,G.h); ctx.restore(); } /* v213: 화면 전체 원형 그라디언트 4번(야간 추가 비용의 절반 이상) → 한 장으로 미리 그려 한 번에 더함 */
   // 이펙트
   M.fx.forEach(f=>{ ctx.globalAlpha=Math.max(0,f.life*2); ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,Math.PI*2); ctx.fill(); }); ctx.globalAlpha=1; drawVfx(ctx,false);
   (M.rings||[]).forEach(r=>{ const k=1-r.life/r.L; ctx.globalAlpha=Math.max(0,r.life/r.L); ctx.strokeStyle=r.c; ctx.lineWidth=0.35*(1-k)+0.08; ctx.beginPath(); ctx.ellipse(r.x,r.y+0.3,r.max*(0.25+k*0.75),r.max*(0.25+k*0.75)*0.62,0,0,Math.PI*2); ctx.stroke(); }); ctx.globalAlpha=1;
@@ -10214,7 +10221,8 @@ function drawEndFill(ctx,V,F){ /* v209: 골문 뒤 관중석 그림이 14m에서
   const half=(cv._h&&isLand()?cv._w:cv._h)/2/(M.cam.ppm*0.8)+6; for(const top of [true,false]){ if(top?M.cam.y-half>-P:M.cam.y+half<H+P) continue; if(top&&M.cam.y>45||!top&&M.cam.y<H-45) continue;
     const sy=T>=2?(top?0:F.height-far*S8):F.height-far*S8; let k=0; for(let d=0;d<D;d+=far,k++){ const h=Math.min(far,D-d)+0.06, y0=top?-P-d-h+0.06:H+P+d-0.06; ctx.save(); ctx.translate(W/2,y0+h/2); ctx.scale(k%2?1:-1,(top===(T>=2))===(k%2===1)?1:-1); ctx.drawImage(F,0,sy,FW,far*S8,-(W/2+P),-h/2,W+P*2,h); ctx.restore(); }
     const g=ctx.createLinearGradient(0,top?-P:H+P,0,top?-P-D:H+P+D); g.addColorStop(0,'rgba(4,8,16,.12)'); g.addColorStop(1,'rgba(4,8,16,.72)'); ctx.fillStyle=g; ctx.fillRect(-P,top?-P-D:H+P,W+P*2,D); if(T>=3){ ctx.fillStyle='#0d1420'; ctx.fillRect(-P,top?-P-0.35:H+P-0.35,W+P*2,0.7); ctx.fillStyle='#55657d'; ctx.fillRect(-P,top?-P+0.3:H+P-0.4,W+P*2,0.1); } } }
-function drawStands(ctx){ const V=M.vgfx; if(V){ const f=M.cheerT>0?((M.t*9|0)%2?2:1):((M.t*1.6|0)%2?1:0); ctx.drawImage(V.frames[f],-V.PAD,-V.PAD,W+V.PAD*2,H+V.PAD*2); try{ drawEndFill(ctx,V,V.frames[f]); }catch(e){}
+function standRing(c,V,F){ const P=V.PAD, K=V.S8; const R=(x0,y0,x1,y1)=>c.drawImage(F,(x0+P)*K,(y0+P)*K,(x1-x0)*K,(y1-y0)*K,x0,y0,x1-x0,y1-y0); R(-P,-P,W+P,-3); R(-P,H+3,W+P,H+P); R(-P,-3.5,-2,H+3.5); R(W+2,-3.5,W+P,H+3.5); } /* v213: 관중석 그림에서 잔디 밑에 깔려 안 보이는 가운데(화면의 절반 넘음)는 건너뜀 */
+function drawStands(ctx){ const V=M.vgfx; if(V){ const f=M.cheerT>0?((M.t*9|0)%2?2:1):((M.t*1.6|0)%2?1:0); standRing(ctx,V,V.frames[f]); try{ drawEndFill(ctx,V,V.frames[f]); }catch(e){}
     if(V.tier>=2&&(M.cheerT>0||(M.night&&Math.random()<0.25))){ const n=M.cheerT>0?10:1; ctx.fillStyle='rgba(255,255,255,.9)'; for(let i=0;i<n;i++){ const side=Math.random()<0.5; const fx=side?(Math.random()<0.5?rnd(-V.PAD+1,-4):rnd(W+4,W+V.PAD-1)):rnd(-4,W+4), fy=side?rnd(-4,H+4):(Math.random()<0.5?rnd(-V.PAD+1,-5):rnd(H+5,H+V.PAD-1)); ctx.fillRect(fx,fy,0.35,0.35); } } return; }
   if(!STANDS){ try{ buildStands(); }catch(e){ return; } } const st=STANDS; ctx.drawImage(st.c,-st.PAD,-st.PAD,W+st.PAD*2,H+st.PAD*2); }
 function fanLevel(){ const r=(S&&S.player&&S.player.rep)||0; return r<250?0:r<1200?1:r<4000?2:3; }

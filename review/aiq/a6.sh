@@ -3,8 +3,8 @@
 # v207: 저장·결과는 $WORK(기본 .work/saves·.work/m — git 제외)
 W=${WORK:-/home/claude/star-player/.work}; mkdir -p $W/m
 F=$1; T=$2; N=${3:-6}; K=${4:-'{}'}; export NODE_PATH=$(npm root -g); cd /home/claude/star-player/review
-LS=$W/saves/s_car2.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $W/m/$T.1.txt 2>&1 &
-LS=$W/saves/s_car.json nice -n 19 timeout 3000 node aiq/aiq5x.js $F $N save save "$K" > $W/m/$T.2.txt 2>&1 &
+LS=$W/saves/s_car2.json nice -n 19 timeout 3000 node aiq/${BOT:-aiq6}.js $F $N save save "$K" > $W/m/$T.1.txt 2>&1 &
+LS=$W/saves/s_car.json nice -n 19 timeout 3000 node aiq/${BOT:-aiq6}.js $F $N save save "$K" > $W/m/$T.2.txt 2>&1 &
 wait
 python3 - "$T" "$W/m/" <<'P'
 import json,sys

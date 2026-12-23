@@ -516,9 +516,9 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         goalScored=oGS; outOfBounds=oOB; gkSave=oSV; r.gk={...res,pct:Math.round(res.save/Math.max(1,res.save+res.goal)*100)}; }
       // ② 내가 자리를 비우면 동료가 메움
       { M=null; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.freeze=0;
-        const u=M.user; const mates=M.players.filter(q=>q.team===0&&!q.isUser&&q.role!=='GK'); const holder=M.players.find(q=>q.team===1&&q.role==='MF'); let sum=0,n=0;
+        S.ffOff=true; /* v208: 2.6배 빨리감기면 한 프레임에 여러 스텝이 돌아, 프레임 끝에만 공을 붙잡아 두는 이 검사에서 공이 새 나감 */ const u=M.user; const mates=M.players.filter(q=>q.team===0&&!q.isUser&&q.role!=='GK'); const holder=M.players.find(q=>q.team===1&&q.role==='MF'); let sum=0,n=0;
         for(let f=0;f<180;f++){ t+=33.3; lastT=t-33.3; u.x=34; u.y=14; u.vx=u.vy=0; if(M.ball.owner!==holder) setOwner(holder); holder.touchT=1; holder.vx=holder.vy=0; M.freeze=0; M.setPiece=null; loop(t); if(f>90){ const Pu=shapePoint(u,0,false,H-M.ball.y,M.ball.x,null); sum+=nearest(mates,Pu)[1]; n++; } }
-        r.cover={avg:+(sum/n).toFixed(1),dbg:(M.dbg||{}).cover||0}; }
+        r.cover={avg:+(sum/n).toFixed(1),dbg:(M.dbg||{}).cover||0}; S.ffOff=false; }
       // ③ 엔진 기록: 양 팀 AI 한 경기 (그리기 끔)
       { M=null; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.botUser=true; M.chanceReq=false; M.chance=null; const real=M.user; real.isUser=false; M.user={x:-60,y:-60,vx:0,vy:0,fx:0,fy:-1,team:0,i:99,role:'FW',isUser:true,st:{...real.st},hx:-60,hy:-60,ai:{},sta:1};
         const oFT=fullTime; let over=false; fullTime=function(){ over=true; M.over=true; }; let fr=0; while(!over&&fr<10000){ t+=33.3; lastT=t-33.3; loop(t); fr++; if(M.ball.owner===M.user){ setOwner(real); M.restart=null; M.setPiece=null; } /* 시험용 가짜 내 선수가 킥오프 공을 받으면 진짜 선수에게 */ if(M.htWait>0){ M.htWait=0; } if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } if(M.replay) endReplay(); } fullTime=oFT;
@@ -1558,13 +1558,13 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
     await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
     const R=await px.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; document.querySelectorAll('.hub-modal').forEach(m=>m.remove());
-      S.mlen=undefined; o.clkStd=matchClk()===fmK(0.4,0.5); /* v183: 보통 0.5 · v200: 풀경기 0.4(찬스 모드 0.5) */ S.mlen='short'; o.clkShort=matchClk()===0.6; S.mlen='std';
+      S.mlen=undefined; o.clkStd=matchClk()===fmK(0.38,0.5); /* v183: 보통 0.5 · v200: 풀경기 0.4(찬스 모드 0.5) */ S.mlen='short'; o.clkShort=matchClk()===0.6; S.mlen='std';
       { let a=0,b2=0; for(let i=0;i<4000;i++){ const [x,y]=simMatch(70,60,0); a+=x; b2+=y; } o.simShare=+(a/(a+b2)).toFixed(3); o.sim=o.simShare>0.66&&o.simShare<0.72&&(a+b2)/4000>2.4&&(a+b2)/4000<3.0; }
       { S.player.injury=0; S.trust=95; renderHome.mode='play'; S.lastMode='play'; startMatch(false); await w(300); const g=el('lu-go'); if(g) g.click(); await w(150); el('m-overlay').hidden=true; M.paused=false; M.introT=0; await w(1200);
         cancelAnimationFrame(raf); M.paused=false; M.freeze=0; M.restart=null; M.setPiece=null; M.introT=0; let tt=performance.now(); lastT=tt; const m0=M.min; for(let i=0;i<30;i++){ tt+=33.3; lastT=tt-33.3; loop(tt); } cancelAnimationFrame(raf); const dm=M.min-m0; o.rate=+dm.toFixed(3); o.st=M.state; { const ck=fmK(0.4,0.5); o.rateOk=dm>ck*0.9&&dm<ck*1.9; } /* v200: 풀경기 0.4 · 관여 없는 구간 최대 1.8배 */
         const own=M.players.find(q=>q.team===0&&!q.isUser&&q.role==='MF'); M.setPiece=null; M.restart=null; M.freeze=0; setOwner(own,{clean:true}); own.gotT=M.t; M.decisionT=0; M.decT=[0,0]; for(let i=0;i<6;i++){ updateAI(0.033); }
         const close=M.players.filter(q=>q.team===0&&q!==own&&!q.isUser&&q.role!=='GK'&&q.ai&&q.ai.tx!=null&&!q.chase&&!(q.runT>M.t)&&!(q.ovT>M.t)&&M.ball.passTarget!==q&&Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y)<6.8); o.mateSpace=close.length===0||M.ball.owner!==own; o.mateD=close.map(q=>+Math.hypot(q.ai.tx-own.x,q.ai.ty-own.y).toFixed(1));
-        const q=M.players.find(x=>x.team===1&&x.role==='MF'); q.sta=1; q.vx=maxSpeed(q); q.vy=0; staTick(q,1); const d45=1-q.sta; S.mlen='short'; q.sta=1; staTick(q,1); const d60=1-q.sta; S.mlen='std'; o.fatigue=Math.abs(d45/d60-fmK(0.4,0.5)/0.6)<0.02;
+        const q=M.players.find(x=>x.team===1&&x.role==='MF'); q.sta=1; q.vx=maxSpeed(q); q.vy=0; staTick(q,1); const d45=1-q.sta; S.mlen='short'; q.sta=1; staTick(q,1); const d60=1-q.sta; S.mlen='std'; o.fatigue=Math.abs(d45/d60-fmK(0.38,0.5)/0.6)<0.02;
         cancelAnimationFrame(raf); ambience(false); M=null; show('screen-hub'); }
       return o; });
     const okAll=['clkStd','clkShort','sim','rateOk','mateSpace','fatigue'].every(k=>R[k]===true)&&eX.length===0;
@@ -1573,7 +1573,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
   // v183: AI 선택지(컷백·원투·로빙 스루·드래그백·페인트 4종·코너 키핑·롱 스로인·숏코너·프리킥 트릭·빠른 프리킥·세컨드볼·측면 스위칭·오프사이드 트랩·전술적 파울·수비 굳히기/총공세) · 첫 경기 짧게 · 이야기 두 번까지
   { const cX=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const px=await cX.newPage(); const eX=[]; px.on('pageerror',e=>eX.push(e.message));
     await px.goto(FILE); await px.waitForTimeout(500); await px.tap('#go-create'); await px.waitForTimeout(300); await px.tap('#btn-new'); await px.waitForTimeout(400);
-    const R=await px.evaluate(async()=>{ const o={}; o.proShort=!!S.prologue&&matchClk()===0.6; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; S.startLock=1; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); o.stdClk=matchClk()===fmK(0.4,0.5);
+    const R=await px.evaluate(async()=>{ const o={}; o.proShort=!!S.prologue&&matchClk()===0.6; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; S.startLock=1; document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); o.stdClk=matchClk()===fmK(0.38,0.5);
       { S.storyCnt={}; S.storyOff=[]; const ids=storyCands().map(x=>x.id); ids.slice(0,3).forEach(id=>S.storyCnt[id]=2); let rep=0; for(let i=0;i<20;i++){ S.storyOff=[]; const L=storyPick2(); if(L.some(x=>ids.slice(0,3).includes(x.id))) rep++; Object.keys(S.storyCnt).forEach(k=>{ if(!ids.slice(0,3).includes(k)) S.storyCnt[k]=0; }); ids.slice(0,3).forEach(id=>S.storyCnt[id]=2); } o.storyCap=ids.length<6||rep<=2; o.storyRep=rep; S.storyCnt={}; }
       const oDraw=draw; draw=()=>{}; let t=performance.now(); const X={};
       for(let k=0;k<2;k++){ M=null; show('screen-hub'); startMatch(false); { const g=el('lu-go'); if(g) g.click(); } el('m-overlay').hidden=true; M.paused=false; M.introT=0; M.botUser=true; M.chanceReq=false; M.chance=null; const real=M.user; real.isUser=false; M.user={x:-60,y:-60,vx:0,vy:0,fx:0,fy:-1,team:0,i:99,role:'FW',isUser:true,st:{...real.st},hx:-60,hy:-60,ai:{},sta:1};
@@ -1832,7 +1832,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
     await pf.goto(FILE); await pf.waitForTimeout(500); await pf.tap('#go-create'); await pf.waitForTimeout(300); await pf.tap('#btn-new'); await pf.waitForTimeout(400);
     const R=await pf.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; toast=()=>{}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); clr();
       const scr=t=>[...document.scripts].some(x=>x.textContent.includes(t));
-      o.code=scr("function growEst()")&&scr("function sgRetune(notes)")&&scr("function planPick(")&&scr("M.lastSk={pl,kind,name,t:M.t}")&&scr("e._end=performance.now()+1500;")&&scr("compFar(o)?'<small>없음</small>'")&&scr("perf*0.6+posB")&&scr("mine>=best&&mine>=AIK('cpM',5)")&&scr("return '다음 경기 출전'; }")&&scr("function sgK(sp){ return 0.95-0.17*(1-clamp(sp,0,1)); }")&&scr("if(o.v!==v0&&tab==='transfer') renderHub();")&&scr("let dt=Math.min(0.0175,el0/sub);")&&scr("if(S.prologue&&b.lastKicker&&b.lastKicker.team===0) p*=b.lastKicker.isUser?0.55:0.72;");
+      o.code=scr("function growEst()")&&scr("function sgRetune(notes)")&&scr("function planPick(")&&scr("M.lastSk={pl,kind,name,t:M.t}")&&scr("e._end=performance.now()+1500;")&&scr("compFar(o)?'<small>없음</small>'")&&scr("perf*0.6+posB")&&scr("mine>=best&&mine>=AIK('cpM',5)")&&scr("return '다음 경기 출전'; }")&&scr("function sgK(sp){ return 0.95-0.17*(1-clamp(sp,0,1)); }")&&scr("if((o.v!==v0||!!o.bo!==!!bo0)&&tab==='transfer') renderHub();")&&scr("let dt=Math.min(0.0175,el0/sub);")&&scr("if(S.prologue&&b.lastKicker&&b.lastKicker.team===0) p*=b.lastKicker.isUser?0.55:0.72;");
       // 칩이 뜨면 앞 사건 자막을 내림 · 자막은 칩이 내려간 뒤
       { M=null; S.player.injury=0; startMatch(false); el('m-overlay').hidden=true; cancelAnimationFrame(raf); const tk=el('ticker'); tick('🧤 선방 · 검사'); const on1=tk.classList.contains('show'); skChip('상대 검사 · 화염 슛','#f80'); const off=!tk.classList.contains('show'); tick('🧤 선방 · 다음'); await w(900); const wait=!tk.classList.contains('show'); await w(1300); const after=tk.classList.contains('show')&&/다음/.test(tk.textContent); o.chip=[on1,off,wait,after]; o.chipOk=on1&&off&&wait&&after; M=null; }
       // 방침: 피로 → 회복 우선 → 5주 휴식 · 5경기 뒤 '지난 방침'
@@ -1964,7 +1964,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         placeCold(); const m0=M.min; runH(150); o.ff=[+(M.ffK||1).toFixed(2),el('sc-t').textContent,+(M.min-m0).toFixed(2)];
         S.tempo='real'; placeCold(); runH(150); o.ffReal=+(M.ffK||1).toFixed(2); S.tempo=null;
         placeCold(); setOwner(u); u.y=30; M.ffK=1.8; run(30); o.ffHot=+(M.ffK||1).toFixed(2);
-        o.ffOk=!M.bench&&o.ff[0]>1.3&&/▶▶/.test(o.ff[1])&&o.ffReal<1.05&&o.ffHot<1.15&&matchClk()===0.4&&ffKOf()===1.5&&!S.prologue; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; }
+        o.ffOk=!M.bench&&o.ff[0]>1.3&&/▶▶/.test(o.ff[1])&&o.ffReal<1.05&&o.ffHot<1.15&&matchClk()===0.38&&ffKOf()===2.6&&!S.prologue; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; }
       // 5경기 요약: 2골로 10호골을 넘긴 경기 칩 '멀티골 · 10호' · 1골이면 '10호골' · 긴 구단 이름은 작은 글자로 칸 안
       { const nx=nextEvent(); const long=Object.values(CLUBS).find(c=>!c.nat&&tShort(c).length>=6); const L=[{opp:long||nx.opp,my:3,op:0,g:2,a:0,sg:11,lbl:''},{opp:nx.opp,my:1,op:0,g:1,a:0,sg:20,lbl:''},{opp:nx.opp,my:1,op:1,g:0,a:1,sg:20,lbl:''},{opp:nx.opp,my:0,op:1,g:0,a:0,sg:20,lbl:''},{opp:nx.opp,my:2,op:0,g:3,a:0,sg:23,lbl:''}];
         abSummary(L,'',5,5,{}); await w(200); const m=document.querySelector('.ab-m'); const hl=[...m.querySelectorAll('.ab-hl')].map(x=>x.textContent); const ln=m.querySelector('.ab-r .t.o b.ln'); o.ab=[hl,long&&tShort(long),ln?[ln.scrollWidth,ln.clientWidth]:null,[...m.querySelectorAll('.ab-hl')].map(x=>[x.scrollWidth,x.clientWidth])];
@@ -2019,7 +2019,7 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
         // 1.5배속 · 관여 없는 구간 1초 뒤부터
         const u=M.user; const placeCold=()=>{ M.freeze=0; M.setPiece=null; M.state='play'; M.restart=null; M.replay=null; M.replayIn=0; M.players.forEach(q=>{ if(q!==u&&q.role!=='GK') q.y=clamp(q.y,45,95); }); u.x=W/2; u.y=12; u.vx=u.vy=0; const bb=M.ball; bb.owner=null; bb.x=W/2+8; bb.y=58; bb.vx=bb.vy=0; bb.z=0; M.coldT=0; M.ffK=1; };
         const hold=M.players.find(q=>q.team===0&&q.role==='DF'); const runH=n=>{ for(let f=0;f<n&&M;f++){ if(M.ball.owner!==hold) setOwner(hold); hold.x=W/2; hold.y=62; hold.vx=hold.vy=0; hold.touchT=1; M.freeze=0; M.setPiece=null; M.state='play'; M.slow=0; M.players.forEach((q,i)=>{ if(q.team===1&&q.role!=='GK'){ q.x=6+(i%10)*6; q.y=34; q.vx=q.vy=0; } }); u.x=W/2; u.y=12; u.vx=u.vy=0; t+=16.7; lastT=t-16.7; loop(t); cancelAnimationFrame(raf); } }; /* 우리 수비가 공을 잡고 서 있음(관여 없음) */
-        placeCold(); runH(45); const k45=+(M.ffK||1).toFixed(2); placeCold(); runH(150); o.ff=[k45,+(M.ffK||1).toFixed(2),ffKOf(),+(M.coldT||0).toFixed(2)]; o.ffOk=k45<1.02&&o.ff[1]>1.3&&o.ff[1]<=1.5&&ffKOf()===1.5; cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; S.noReplay=true; }
+        placeCold(); runH(15); const k45=+(M.ffK||1).toFixed(2); placeCold(); runH(150); o.ff=[k45,+(M.ffK||1).toFixed(2),ffKOf(),+(M.coldT||0).toFixed(2)]; o.ffOk=k45<1.02&&o.ff[1]>1.3&&o.ff[1]<=2.6&&ffKOf()===2.6; /* v208: 1.5배·1초 → 2.6배(멀면 0.35초) */ cancelAnimationFrame(raf); M=null; show('screen-hub'); S.startLock=0; S.sel=null; S.noReplay=true; }
       // 5경기 요약: 가장 긴 구단 이름도 칸 안(글자를 줄여 맞춤)
       { const nx=nextEvent(); const lg=Object.values(CLUBS).filter(c=>!c.nat).sort((a,c)=>tShort(c).length-tShort(a).length)[0]; const L=[{opp:lg,my:3,op:0,g:2,a:0,sg:11,lbl:''},{opp:lg,my:1,op:0,g:1,a:0,sg:20,lbl:''},{opp:nx.opp,my:1,op:1,g:0,a:1,sg:20,lbl:''},{opp:lg,my:0,op:1,g:0,a:0,sg:20,lbl:''},{opp:nx.opp,my:2,op:0,g:3,a:0,sg:23,lbl:''}];
         abSummary(L,'',5,5,{}); await w(600); const m=document.querySelector('.ab-m'); const bs=[...m.querySelectorAll('.ab-r .t b')]; o.ab=[tShort(lg),bs.map(x=>[x.scrollWidth,x.clientWidth,getComputedStyle(x).fontSize]).slice(0,2)]; o.abOk=bs.length===10&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)&&bs.filter(x=>x.clientWidth>0).every(x=>parseFloat(getComputedStyle(x).fontSize)>=8.5); clr(); }
@@ -2198,6 +2198,32 @@ const results=[]; const ok=(name,cond,info='')=>{ results.push([cond?'통과':'�
       return o; });
     const okM=R.code.every(Boolean)&&R.legOk&&R.dimOk&&eM.length===0;
     ok('v207 막판 키퍼 · 자막 겹치면 흐리게 · 13경기째부터 범위 · 재계약 초반 벤치 기록 · 은퇴 뒤 계획 순서 · 중거리 되돌림', okM, JSON.stringify({...R,eM:eM.slice(0,2)}));
+    await cM.close(); }
+  // v208: 바이아웃 조항 · 침투하면 동료가 찔러 줌
+  { const cM=await b.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}); const pg=await cM.newPage(); const eM=[]; pg.on('pageerror',e=>eM.push(e.message));
+    await pg.goto(FILE); await pg.waitForTimeout(500); await pg.tap('#go-create'); await pg.waitForTimeout(300); await pg.tap('#btn-new'); await pg.waitForTimeout(400);
+    const R=await pg.evaluate(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); const o={}; const clr=()=>document.querySelectorAll('.hub-modal').forEach(m=>m.remove()); toast=()=>{};
+      proSkipAll(1); S.tutSeen=true; S.compIntro=false; S.noReplay=true; clr(); show('screen-hub');
+      // ① 바이아웃: 켜면 주급 −12%, 서명한 주급 = 창에 보인 주급, 금액은 그대로 남음
+      { S.offersFor='end'; const C=Object.values(CLUBS).filter(c=>!c.nat&&divOf(c.id)&&c.id!==S.clubId).map(c=>({c,A:adaptPreview(c),cp:compOvrOf(c)})).filter(x=>x.A&&x.A.pen>=4&&x.cp<=80).sort((a,b2)=>b2.A.pen-a.A.pen||a.cp-b2.cp); const X=C[0]; let g=0; while(ovr()<X.cp-1&&g++<60) Object.keys(S.player.stats).forEach(k=>S.player.stats[k]++); spSim.k={};
+        S.offers=[{clubId:X.c.id,wage:Math.round((S.wage||100)*2.3),years:2,v:1}]; const w0=offWage(S.offers[0]); negotiate(0); await w(500); const bt=document.querySelector('.neg-bo'), q=document.querySelector('.neg'); o.row=[bt.getBoundingClientRect().height>=44,q.scrollHeight<=q.clientHeight+1,bt.getAttribute('aria-pressed')]; bt.click(); await w(200);
+        const w1=offWage(S.offers[0]), amt=boAmt(), mv0=marketValue(); o.toggle=document.querySelector('.neg-bo').getAttribute('aria-pressed'); document.querySelector('[data-o]').click(); await w(400); clr();
+        o.sign=[S.wage===w1,Math.abs(w1/w0-0.88)<0.02,!!S.boc&&S.boc.amt===amt,amt<mv0,!!boAct()];
+        S.season=S.contractEnd-1; Object.keys(S.player.stats).forEach(k=>S.player.stats[k]=Math.min(99,S.player.stats[k]+7)); S.player.rep=9000; spSim.k={}; o.fee=[marketValue()>amt*2,relFee()===amt];
+        let bo=null; for(let i=0;i<12&&!bo;i++){ const L=makeOffers(); bo=L.find(x=>x.boGo); if(bo){ o.go=[L.every(x=>x===bo||x.renew||x.loan||x.pre||x.home||startPct(x,CLUBS[x.clubId])<35||CLUBS[x.clubId].str<=CLUBS[bo.clubId].str),startPct(bo,CLUBS[bo.clubId])>=40,clubBudget(CLUBS[bo.clubId])>=relFee(),CLUBS[bo.clubId].str>CLUBS[S.clubId].str]; const rn=L.find(x=>x.renew); o.renew=rn?[offBo(rn),offWage(rn)<rn.wage]:[true,true]; } }
+        const keep=S.boc; S.boc=null; o.none=[relFee()===marketValue(),!Array.from({length:4},()=>makeOffers()).flat().some(x=>x.boGo)]; S.boc=keep; S.offers=[]; S.offersFor=null; }
+      // ② 침투 패스: 내가 앞으로 뛰면 수비 뒤 빈 곳으로(오프사이드면 안 줌 · 서 있으면 안 줌)
+      { S.season=S.contractEnd-1; M=null; S.sel=null; let g9=0; while(nextEvent()&&(nextEvent().type!=='league'||bigMatch(nextEvent()))&&g9++<12) autoMatch(true); startMatch(false); el('m-overlay').hidden=true; M.paused=false; cancelAnimationFrame(raf); M.introT=0; M.freeze=0; M.restart=null; M.setPiece=null; M.state='play'; M.chance=null; M.chanceReq=false; await w(200); M.paused=true;
+        const u=M.user, mt=M.players.find(q=>q.team===0&&q!==u&&q.role==='MF')||M.players.find(q=>q.team===0&&q!==u&&q.role!=='GK'); const op=M.players.filter(q=>q.team===1);
+        const put=(uy,vy)=>{ M.setPiece=null; M.restart=null; M.freeze=0; M.state='play'; M.urCd=0; M.reqThru=0; op.forEach((q,i)=>{ q.vx=q.vy=0; q.x=q.role==='GK'?W/2:6+i*6; q.y=q.role==='GK'?3:30; }); u.x=W/2; u.y=uy; u.vx=0; u.vy=vy; u.stun=0; mt.x=W/2-6; mt.y=52; mt.stun=0; M.ball.x=mt.x; M.ball.y=mt.y-0.6; M.ball.z=0; M.ball.owner=mt; M.ball.offside=null; };
+        const nod=q=>op.reduce((m,z)=>Math.min(m,dist(z,q)),99); const rnd=Math.random; Math.random=()=>0.3; try{ put(33,-6); const r1=uRunPass(mt,nod(mt)); o.run=[r1===true,!!M.ball.thruP&&M.ball.thruP.y<30]; put(33,0); o.still=uRunPass(mt,nod(mt))===false; put(22,-6); o.off=uRunPass(mt,nod(mt))===false; }catch(e){ o.err=String(e); } Math.random=rnd;
+        // ③ 빨리감기: 나와 먼 스로인도 포함 · 나에게 오는 패스면 꺼짐 · 먼 세트피스는 덜 기다림
+        { M.setPiece=null; M.restart=null; M.freeze=0; M.paused=false; u.x=W/2; u.y=12; M.user=u; const sp={type:'throw',taker:mt,team:0,t0:M.t,pos:{x:1,y:62}}; M.setPiece=sp; const a1=ffSp(); M.setPiece={...sp,pos:{x:W/2,y:18}}; const a2=ffSp(); M.setPiece={...sp,taker:u}; const a3=ffSp(); M.setPiece={...sp,type:'corner'}; const a4=ffSp(); M.setPiece=null;
+          startSetPieceNow('throw',0,{x:0.5,y:62}); const q1=!!M.setPiece.qk, f1=M.freeze; M.setPiece=null; M.restart=null; startSetPieceNow('pen',1,{x:W/2,y:H-11}); const q2=!!M.setPiece.qk; o.sp=[a1===true,a2===false,a3===false,a4===false,q1&&f1<0.6,!q2]; }
+        M.over=true; M=null; clr(); show('screen-hub'); }
+      return o; });
+    const all=v=>Array.isArray(v)&&v.every(x=>x===true); const okM=R.row&&R.row[0]&&R.row[1]&&R.row[2]==='false'&&R.toggle==='true'&&all(R.sign)&&all(R.fee)&&all(R.go)&&all(R.renew)&&all(R.none)&&all(R.run)&&R.still===true&&R.off===true&&all(R.sp)&&eM.length===0;
+    ok('v208 바이아웃(주급 −12% · 금액 고정 · 큰 구단 발동 · 재계약 이어 감) · 침투하면 동료가 찔러 줌(오프사이드·서 있으면 안 줌) · 먼 세트피스 빨리감기', okM, JSON.stringify({...R,eM:eM.slice(0,2)}));
     await cM.close(); }
   ok('페이지 오류 없음', errs.length===0, errs.slice(0,3).join(' / '));
   await b.close();

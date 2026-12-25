@@ -7869,7 +7869,7 @@ function dist(a,b){ const dx=a.x-b.x,dy=a.y-b.y; return Math.hypot(dx,dy); }
 function goalOf(team){ return {x:W/2,y:team===0?0:H}; } // 공격 목표 골
 function nearest(list,pt){ let best=null,bd=1e9; list.forEach(p=>{ const d=dist(p,pt); if(d<bd){bd=d;best=p;} }); return [best,bd]; }
 
-function kick(pl,dirx,diry,speed,z=0,opts={}){ if(pl) pl.inHands=false; M.ball.kickAt=M.t; M.ball.kickFrom=pl?{x:pl.x,y:pl.y}:null;
+function kick(pl,dirx,diry,speed,z=0,opts={}){ if(pl) pl.inHands=false; M.ball.leadP=null; M.ball.kickAt=M.t; M.ball.kickFrom=pl?{x:pl.x,y:pl.y}:null;
   if(pl.touchT>0.05&&!opts.force) return false;
   const b=M.ball, len=Math.hypot(dirx,diry)||1; b.offside=null; pl.touchT=0; if(S&&S.tempo==='real'&&!M.practice) speed*=0.94;
   const sp=M.setPiece; if(sp&&sp.taker===pl){ if(sp.type==='pen'){ b.pen=M.t; b.penD=null; } if(sp.type==='throw'){ speed=Math.min(speed,16); z=Math.max(z,3.5); } M.setPiece=null; M.spHint=null; M.fk=null; if(M.wallPl){ const gg=goalOf(pl.team); const ga=Math.atan2(gg.y-pl.y,gg.x-pl.x), ka=Math.atan2(diry,dirx); const da=Math.abs(Math.atan2(Math.sin(ga-ka),Math.cos(ga-ka))); wallGo(pl,da<0.6&&speed>17); } }
@@ -7919,7 +7919,7 @@ function drawCrossTargets(ctx,ppm){ const u=M.user; const WP=q=>VLAND?{x:q.y,y:-
     ctx.globalAlpha=0.9*pulse; ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(q.x*ppm,q.y*ppm+0.3*ppm,1.05*ppm,0.6*ppm,0,0,7); ctx.stroke();
     ctx.globalAlpha=0.35*pulse; ctx.fillStyle=col; ctx.fill(); }); ctx.restore(); ctx.shadowBlur=4; }
 
-const PASS_K=1.2; /* v87 땅볼 패스 속도 배율 (쭉쭉) */
+function PASS_KF(){ return 1.2*AIK('pK',1.08); } /* v222: 8% 빠르게 */ /* v87 땅볼 패스 속도 배율 (쭉쭉) */
 function passTo(pl,target,opts={}){ const r=passTo0(pl,target,opts); try{ passAfter(pl,target); }catch(e){} try{ if(pl.isUser) mfAfterPass(pl); }catch(e){} return r; }
 function passAfter(pl,target){ const b=M.ball; if(b.owner||b.lastKicker!==pl||pl.team!==0||pl.isUser) return; const P=M._lpp;
   if(target.isUser&&P&&P.pl===pl){ M.delMark={x:P.x,y:P.y,t:1.0,mate:1}; } /* v129: 내게 오는 패스는 떨어질 곳을 잔디에 잠깐 표시 */
@@ -7929,20 +7929,20 @@ function passTo0(pl,target,opts={}){
   const spType=M.setPiece&&M.setPiece.taker===pl?M.setPiece.type:null;
   if(opts.cross&&!spType){ const gy=goalOf(pl.team).y; const blk=M.players.find(q=>q.team!==pl.team&&q.role!=='GK'&&!q.sentOff&&q.stun<=0&&dist(q,pl)<2.6&&((target.x-pl.x)*(q.x-pl.x)+(target.y-pl.y)*(q.y-pl.y))>0); if(blk&&Math.random()<0.4){ const b=M.ball; b.owner=null; b.x=(pl.x+blk.x)/2; b.y=(pl.y+blk.y)/2; b.z=0.6; b.vx=(pl.x<W/2?-1:1)*rnd(3,8); b.vy=Math.sign(gy-pl.y||1)*rnd(8,14); b.vz=rnd(1,4); b.lastKicker=blk; b.passTarget=null; b.offside=null; b.crossH=false; b.isShot=false; b.saveChecked=false; pl.kickCd=0.35; pl.kickAnimT=0.38; blk.kickCd=0.3; popup(blk.x,blk.y-1.5,'크로스 차단!','#9fd0ff'); sfx('kick'); if(pl.isUser) M.stats.passes++; return; } } /* v87: 붙어 있는 수비에 크로스가 막히면 골라인 쪽으로 튐 → 코너 */
   const d=dist(pl,target); const pw=opts.power==null?0.5:opts.power; const lead=(opts.lead||0.3)*(0.6+pw);
-  let tx=target.x+target.vx*lead*(d/PASS_K/18), ty=target.y+target.vy*lead*(d/PASS_K/18); let LPp=null; if(target.isUser&&!pl.isUser&&!opts.air&&!opts.long&&!opts.cross&&Math.hypot(target.vx,target.vy)>4){ LPp=leadPoint(pl,target); tx=LPp.P.x; ty=LPp.P.y; } M._lpp={x:tx,y:ty,pl};
+  let tx=target.x+target.vx*lead*(d/PASS_KF()/18), ty=target.y+target.vy*lead*(d/PASS_KF()/18); let LPp=null; if(target.isUser&&!pl.isUser&&!opts.air&&!opts.long&&!opts.cross&&Math.hypot(target.vx,target.vy)>4){ LPp=leadPoint(pl,target); tx=LPp.P.x; ty=LPp.P.y; } M._lpp={x:tx,y:ty,pl};
   const acc=pl.isUser?ustat('pass'):pl.st.pass;
   const err=(pl.isUser?aPassMul(pl,target,opts):1)*(1-acc/100)*0.18*(!pl.isUser&&pl.team===0&&((M.tacSwT>M.t)||(S.tacAdapt>0))?1.22:1)*(opts.oneTouch?(pl.isUser&&trait('onetouch')?0.68:1.35):1)*(opts.sure?0.2:1)*(0.7+pw*0.6)*(!pl.isUser&&M.tactic[pl.team]==='poss'?0.7:1)*(pl.isUser?1:AIK('aiErr',0.65)*(1-0.3*teamQ(pl.team)))*(target.isUser&&!pl.isUser?0.35:1);
   const ang=Math.atan2(ty-pl.y,tx-pl.x)+rnd(-err,err);
   const air=!opts.driven&&(opts.air||pw>0.8||opts.long); let vz=air?6+pw*3:0; const lift=!!opts.lift&&!air&&!opts.cross;
   // 땅볼: 도착 속도(6~12m/s)가 남도록 구름 저항(초당 0.85)만큼 더 세게 / 로빙: 체공 시간에 맞춘 속도
   const fr=M.weather==='rain'?0.55:M.weather==='snow'?0.68:0.85;
-  let sp=air?clamp(d/(2*vz/22)*0.85,10,30):clamp((6.8+pw*7+fr*d*1.04)*PASS_K,13,38); if(target.isUser&&!pl.isUser&&!air) sp=Math.min(39,sp*1.12); if(LPp&&!air) sp=Math.max(sp*0.9,LPp.sp); if(!pl.isUser&&!air&&!target.isUser) sp=Math.min(39,sp*(1+0.08*Math.max(0,teamQ(pl.team)))); /* 강팀은 패스가 빠름 */
+  let sp=air?clamp(d/(2*vz/22)*0.85,10,30):clamp((6.8+pw*7+fr*d*1.04)*PASS_KF(),13,AIK('pCap',41)); if(target.isUser&&!pl.isUser&&!air) sp=Math.min(42,sp*1.12); if(LPp&&!air) sp=Math.max(sp*0.9,LPp.sp); if(!pl.isUser&&!air&&!target.isUser) sp=Math.min(42,sp*(1+0.08*Math.max(0,teamQ(pl.team)))); /* 강팀은 패스가 빠름 */
   if(lift){ vz=clamp(6.5+d*0.07,7,8.6); sp=clamp(d/(2*vz/22)*0.86,9,26); }
   if(opts.driven&&!air) sp=Math.min(40,sp*1.25); // 강한 땅볼: 빠르고 끊기 어려움
   let LT=null, lAng=null; if(air&&!opts.cross&&!lift){ LT=clamp(0.62+d*0.023,0.9,1.95); const lx=target.x+target.vx*LT*0.65, ly=target.y+target.vy*LT*0.65; const dl=Math.hypot(lx-pl.x,ly-pl.y); const k=loftKick(LT,dl); vz=k.vz; sp=k.sp*(1+rnd(-1,1)*(1-acc/100)*(opts.sure?0.03:0.1)); lAng=Math.atan2(ly-pl.y,lx-pl.x)+rnd(-err,err)*0.6; }
   let curlA=0, curlC=0, curlT=null; if(opts.curl&&!air&&!lift&&!opts.cross){ const nx=-Math.sin(ang); const sd=Math.sign(nx*opts.curl)||(Math.abs(nx)<0.2?opts.curl:1); curlA=sd*0.42; sp=Math.min(37,sp*1.07); curlT=3; }
   if(opts.cross){ const hi=opts.cross==='high'; if(hi){ const T=opts.corner?clamp(0.85+d*0.011,1.05,1.3):clamp(0.8+d*0.016,0.95,1.4); /* v87: 크로스·코너는 낮고 빠르게(정점 4~6m) */ const k=loftKick(T,d); sp=k.sp; vz=(2.4+11*T*T)/T; } else { sp=clamp(14+d*0.5,20,30); vz=4.2; } }
-  { const A=lAng!=null?lAng:ang+curlA; kick(pl,Math.cos(A),Math.sin(A),sp,vz,{target,curve:curlC}); } if(opts.cross==='high') M.ball.crossH=true; if(opts.cross) M.ball.xSafe=true; if(opts.corner) M.ball.cornX=true; /* v91: 크로스는 발을 떠나는 순간 붙은 수비가 그냥 줍지 못함(차단은 위 확률로만) */ if(LT!=null){ M.ball.longP=true; } if(curlT!=null){ M.ball.curlP=true; M.ball.curlTo={x:tx,y:ty}; M.ball.curlT=curlT; } { const dg=M.dbg||(M.dbg={}); dg['pa'+pl.team]=(dg['pa'+pl.team]||0)+1; }
+  { const A=lAng!=null?lAng:ang+curlA; kick(pl,Math.cos(A),Math.sin(A),sp,vz,{target,curve:curlC}); if(LPp&&!air&&!lift) M.ball.leadP={x:tx,y:ty}; } if(opts.cross==='high') M.ball.crossH=true; if(opts.cross) M.ball.xSafe=true; if(opts.corner) M.ball.cornX=true; /* v91: 크로스는 발을 떠나는 순간 붙은 수비가 그냥 줍지 못함(차단은 위 확률로만) */ if(LT!=null){ M.ball.longP=true; } if(curlT!=null){ M.ball.curlP=true; M.ball.curlTo={x:tx,y:ty}; M.ball.curlT=curlT; } { const dg=M.dbg||(M.dbg={}); dg['pa'+pl.team]=(dg['pa'+pl.team]||0)+1; }
   if(lift){ M.ball.lift=true; if(pl.isUser){ popup(pl.x,pl.y-1.5,'띄워 넘기기','#cfe8ff'); M.stats.lifts=(M.stats.lifts||0)+1; } }
   if(pl.isUser&&LT!=null){ popup(pl.x,pl.y-1.5,d>=38?'롱패스!':'로빙 패스','#fff'); if(d>=30){ M.camOutT=LT+0.6; sfx('sk_curve'); } }
   if(pl.isUser&&curlT!=null) popup(pl.x,pl.y-1.5,'감아 패스','#bfe0ff');
@@ -8226,6 +8226,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
     if(M.request>0&&ud<45&&laneOk&&uod>1.8){ passTo(pl,u,{sure:true}); M.request=0; M.stats.reqOk=(M.stats.reqOk||0)+1; popup(u.x,u.y-2.4,'패스 와요!','#9fd0ff'); return; }
     if(M.request>0&&pl.buddy&&(M.buddySt||0)>=2&&ud<40&&uod>1.4){ passTo(pl,u,{sure:true,lift:!laneOk,lead:0.7}); M.request=0; M.stats.reqOk=(M.stats.reqOk||0)+1; popup(u.x,u.y-2.4,'(호흡) 패스 와요!','#9fd0ff'); return; }
     if(pl.buddy&&(M.buddySt||0)>=1&&!attackThird&&ud>4&&ud<30&&laneOk&&uod>2.4&&Math.random()<0.12*(M.buddySt||0)){ passTo(pl,u,{sure:true}); return; }
+    if(AIK('uAh',1)&&!uAI()&&!S.prologue&&!M.practice&&!M.setPiece&&pl.role!=='GK'&&pl.touchT<=0.05&&held>AIK('uAhH',0.12)&&u.y<pl.y-AIK('uAhF',5)&&ud>6&&ud<AIK('uAhD',32)&&uod>AIK('uAhO',3)&&M.t-(M.lastUserTouchT||0)>AIK('uAhCd',2.2)&&uLaneRisk(pl,u,theirs)<AIK('uAhL',0.3)&&!offsideSet(pl).includes(u)&&Math.random()<AIK('uAhP',0.45)){ passTo(pl,u,{sure:true,power:0.58}); { const dg=M.dbg||(M.dbg={}); dg.uAh=(dg.uAh||0)+1; } return; } /* v222: 내가 앞에서 비어 있어도 요청 버튼을 안 누르면 다섯 번에 한 번만 주던 것 */
     if(!S.prologue&&cbUser(pl,team,theirs,goal)) return;
   if(userBetter&&Math.random()<(S.prologue?0.9:AIK('ubP',0.75))){ passTo(pl,u,{sure:true}); return; } /* v199: 내가 골문에 3m 더 가깝고 비어 있으면 0.55 → 0.75로 나에게 (실경기 근사 48판씩: 내 슛 3.04 → 3.52, 0-0 7 → 3, 판당 1.83 → 2.31골) · 길목 슛 0.4 → 0.25 */
     if(starving&&!attackThird&&ud>3&&ud<38&&laneOk&&uod>2.4&&Math.random()<0.3){ passTo(pl,u,{sure:true}); return; }
@@ -8243,7 +8244,7 @@ function ownerAI(pl,team,mine,theirs,goal,dir){
   let best=null,bs=-1e9,safe=null,sRk=9; const crowd=theirs.filter(q=>dist(q,pl)<12).length; const fieldO=theirs.filter(q=>q.role!=='GK');
   const pf=AIK('lrBall',1)>0&&Math.hypot(M.ball.x-pl.x,M.ball.y-pl.y)>0.8?{x:M.ball.x,y:M.ball.y}:pl; /* v196: 공을 앞으로 밀어 둔 채 차면 공 자리에서 위험을 잼 — 2m 앞 공 옆 수비에 바로 걸리던 것 */
   mine.forEach(q=>{ if(q===pl||q.role==='GK') return; const d=dist(pl,q); if(d<4||d>48) return; const [,od]=nearest(theirs,q); const fwd=(pl.y-q.y)*dir*-1;
-    const swC=(crowd>=5||(stl==='playmaker'||pl.role==='DF')&&crowd>=4)&&Math.abs(q.x-pl.x)>22&&od>10&&!(team===0?pl.y>H*0.72:pl.y<H*0.28)&&d<46&&(q.y-pl.y)*dir>-8; /* v88: 반대 전환 더 자주 */ let risk=laneRisk(pf,q,theirs); if(swC) risk=Math.min(risk,laneRisk(pf,q,theirs.filter(o=>dist(o,q)<6))+0.1); { const qv=Math.hypot(q.vx||0,q.vy||0); if(qv>2.5&&!swC&&AIK('lrLead',1)>0){ let LP=null; if(q.isUser&&qv>4){ try{ LP=leadPoint(pl,q).P; }catch(e){} } else if(!q.isUser){ const run=qv>4&&(q.vy*dir)>1.5, ld=(run?0.7:0.3)*(0.6+(d>22?0.6:0.5))*(d/PASS_K/18); LP={x:clamp(q.x+q.vx*ld,1,W-1),y:clamp(q.y+q.vy*ld,1,H-1)}; } if(LP) risk=Math.max(risk,laneRisk(pf,LP,theirs)*AIK('lrLead',1)); } } /* v196: 뛰는 동료에게는 공이 실제로 가는 앞쪽 지점까지의 길로 위험을 잼 — 지금 위치까지의 길만 보고 '안전'이라 찬 패스가 바로 앞 수비에 걸리던 것 (위험 0.2 미만 땅볼 패스 실패 11%) */ const qg=dist(q,goal); const ownHalf=team===0?pl.y>H*0.55:pl.y<H*0.45;
+    const swC=(crowd>=5||(stl==='playmaker'||pl.role==='DF')&&crowd>=4)&&Math.abs(q.x-pl.x)>22&&od>10&&!(team===0?pl.y>H*0.72:pl.y<H*0.28)&&d<46&&(q.y-pl.y)*dir>-8; /* v88: 반대 전환 더 자주 */ let risk=laneRisk(pf,q,theirs); if(swC) risk=Math.min(risk,laneRisk(pf,q,theirs.filter(o=>dist(o,q)<6))+0.1); { const qv=Math.hypot(q.vx||0,q.vy||0); if(qv>2.5&&!swC&&AIK('lrLead',1)>0){ let LP=null; if(q.isUser&&qv>4){ try{ LP=leadPoint(pl,q).P; }catch(e){} } else if(!q.isUser){ const run=qv>4&&(q.vy*dir)>1.5, ld=(run?0.7:0.3)*(0.6+(d>22?0.6:0.5))*(d/PASS_KF()/18); LP={x:clamp(q.x+q.vx*ld,1,W-1),y:clamp(q.y+q.vy*ld,1,H-1)}; } if(LP) risk=Math.max(risk,laneRisk(pf,LP,theirs)*AIK('lrLead',1)); } } /* v196: 뛰는 동료에게는 공이 실제로 가는 앞쪽 지점까지의 길로 위험을 잼 — 지금 위치까지의 길만 보고 '안전'이라 찬 패스가 바로 앞 수비에 걸리던 것 (위험 0.2 미만 땅볼 패스 실패 11%) */ const qg=dist(q,goal); const ownHalf=team===0?pl.y>H*0.55:pl.y<H*0.45;
     const bu=ownHalf&&(pl.role==='DF'||pl.role==='GK'||(pk==='build'&&pl.role==='MF'))&&!pressured; const fK=pk==='counter'?1.35:pk==='build'&&ownHalf?0.8:1, dK=pk==='tiki'?1.8:pk==='build'?1.25:pk==='direct'?0.7:1;
     const fwdE=pk==='counter'||pk==='direct'?(fwd>16?16+(fwd-16)*0.35:fwd):(fwd>11?11+(fwd-11)*0.3:fwd); /* v169: 짧게 이어 가는 계획에선 11m 넘는 전진을 덜 쳐줌 */ /* v164: 멀리 앞만 보던 것 — 16m 넘는 전진은 덜 쳐줌 */ let sc=Math.min(od,8)*1.3+fwdE*(tac==='counter'?1.4:stl==='playmaker'?1.45:1.2)*fK*(bu&&fwd<0?0.4:1)*(d>24&&pk!=='direct'&&pk!=='counter'?0.78:1)-(fwd<-6?(bu?1.5:pk==='tiki'?3.5:6):0)-(fwd<-12&&d>22?6:0)-d*(tac==='poss'?0.16:stl==='playmaker'?0.09:0.12)*dK-(d>14&&pk!=='direct'&&pk!=='counter'?(d-14)*0.15:0)-(d>22?(d-22)*0.42*(pk==='direct'?0.5:pk==='counter'?0.7:pk==='tiki'?1.5:1)*(swC?0.5:1):0)-risk*(ownHalf?16:10)*(1.25-0.5*MD.risk);
     if(pk==='tiki'&&d<14) sc+=1.5; if(pk==='build'&&ownHalf&&d>30) sc-=4; if(pk==='wing'&&Math.abs(q.x-W/2)>17&&fwd>-4) sc+=2.5; /* v91: 계획에 따라 짧게·길게·측면으로 */
@@ -8469,6 +8470,7 @@ function updateUser(dt){
   if(isLand()){ const sx=jx, sy=jy; jx=sy; jy=-sx; } // 가로 화면: 오른쪽 = 공격 방향
   if(AIK('rcvA',1)>0&&b.passTarget===u&&!b.owner&&b.lastKicker&&b.lastKicker.team===u.team&&b.lastKicker!==u&&b.z<2.2&&!M.setPiece&&!M.sentOff&&Math.hypot(b.vx,b.vy)>3){ /* v196: 동료 패스 받기 보정 — 공이 오는 길에서 내가 먼저 닿을 지점으로 몸을 틀어 줌 (조이스틱을 반대로 밀면 그대로) · 동료가 나에게 준 패스 성공 52~64%이던 것 (EA FC·이풋볼 모바일의 받기 보정처럼) */
     const k=M.weather==='rain'?0.55:M.weather==='snow'?0.68:0.85, ms=maxSpeed(u)||7; let P=null; for(let tt=0.05;tt<=1.6;tt+=0.05){ const f=(1-Math.exp(-k*tt))/k; const px=b.x+b.vx*f, py=b.y+b.vy*f; if(Math.hypot(px-u.x,py-u.y)<=ms*tt*0.9+1.3){ P={x:px,y:py}; break; } }
+    if(AIK('rcvL',1)&&b.leadP&&b.z<0.6){ /* v222: 앞에 떨어뜨려 준 패스는 가장 먼저 닿는 곳(공 쪽으로 되돌아감)이 아니라 떨어질 자리로 — 내가 공보다 0.3초 넘게 늦지 않고 상대가 먼저 닿지 않을 때만 */ const L=b.leadP, D=Math.hypot(L.x-b.x,L.y-b.y), bv=Math.hypot(b.vx,b.vy), on=((L.x-b.x)*b.vx+(L.y-b.y)*b.vy)>0, tb=on&&k*D<bv*0.98?-Math.log(1-k*D/bv)/k:(on?9:0), tu=Math.hypot(L.x-u.x,L.y-u.y)/ms; if(on&&tb<9&&tu<=tb+AIK('rcvLs',0.3)){ let to=9; M.players.forEach(o=>{ if(o.team===1&&o.role!=='GK'&&!o.sentOff) to=Math.min(to,Math.hypot(L.x-o.x,L.y-o.y)/(maxSpeed(o)||7)); }); if(to>Math.max(tu,tb)-AIK('rcvLo',0.15)) P=L; } }
     if(P){ const dx=P.x-u.x, dy=P.y-u.y, dl=Math.hypot(dx,dy); if(dl>0.5&&dl<10){ const ux=dx/dl, uy=dy/dl, jm=Math.hypot(jx,jy); const dot=jm>0.15?(jx*ux+jy*uy)/jm:1; if(dot>-0.3){ const w=AIK('rcvW',0.7); const ax=(jm>0.15?jx/jm:0)*(1-w)+ux*w, ay=(jm>0.15?jy/jm:0)*(1-w)+uy*w, al=Math.hypot(ax,ay)||1; const mag=Math.max(jm,Math.min(1,dl/3)); jx=ax/al*mag; jy=ay/al*mag; } } } }
   if(Math.hypot(jx,jy)>0.15||input.shotHold||input.passHold||input.thruHold||input.mvHold||input.sprint) M._inT=M.t; /* v171: 마지막 입력 시각 — 찬스에서 아무것도 안 하면 실패 처리 */
   if(input.shotHold&&!M.chaseLock&&looseClear(u)&&dist(u,b)<1.9&&b.z<2.3&&!(u.kickCd>0)){ input.shotHold=false; input.shotRelease=false; M.charge=null; userClear(u,jx,jy,true); }
@@ -8612,7 +8614,7 @@ function planThru(u,jx,jy,pw){ const fr=ballFr(); const lob=pw>=THRU_LOB;
     // 공 속도: 동료가 닿을 즈음 공도 도착 (도착 속도는 발에 붙을 만큼)
     let T=clamp(tq*0.9,0.55,3.2), v0, v1, vz=0;
     if(lob){ const k=loftKick(clamp(0.65+d*0.02,0.85,1.6),d); v0=k.sp; vz=k.vz; T=clamp(0.65+d*0.02,0.85,1.6); v1=Math.max(3,v0*0.5); }
-    else { /* 도착 속도는 발에 붙는 정도(4~7m/s): 동료가 늦으면 공이 먼저 와서 천천히 굴러감 */ const vt=clamp(4+d*0.07,4.5,7.5)+(tq<1.2?2:0); v0=vt+d*fr; v1=vt; if(v0>30){ v0=30; v1=v0-d*fr; if(v1<1.5) return; } if(v0<10){ v0=10; v1=Math.max(0.5,v0-d*fr); } T=Math.log(v0/Math.max(v1,0.5))/fr; if(v1>14) return; }
+    else { /* 도착 속도는 발에 붙는 정도(4~7m/s): 동료가 늦으면 공이 먼저 와서 천천히 굴러감 */ const vt=clamp(4+d*0.07,4.5,7.5)+(tq<1.2?2:0); v0=vt+d*fr; v1=vt; if(v0>30){ v0=30; v1=v0-d*fr; if(v1<1.5) return; } if(v0<10){ v0=10; v1=Math.max(0.5,v0-d*fr); } T=Math.log(v0/Math.max(v1,0.5))/fr; if(AIK('thV',1)){ /* v222: 전에는 도착 속도를 4.5~7.5m/s로 묶어 가까운 스루도 공이 동료보다 늦게 굴러 옴(12m에 1.3초) — 동료가 닿는 때에 맞춰 더 세게 */ const v0m=AIK('thV0',36), Tb=clamp(tq*AIK('thTk',0.92),0.3,3.2), vB=Math.min(v0m,d*fr/(1-Math.exp(-fr*Tb)))-d*fr; if(vB>v1){ v1=Math.min(vB,AIK('thV1',13)); v0=v1+d*fr; if(v0>v0m){ v0=v0m; v1=v0-d*fr; } T=Math.log(v0/Math.max(v1,0.5))/fr; } } if(v1>14) return; }
     const arrive=Math.max(T,tq);
     // 상대: 그 자리에 먼저 오는지 + 땅볼이면 지나가는 길목에서 끊는지
     let margin=9, cut=0; const ux=(P.x-u.x)/d, uy=(P.y-u.y)/d;
@@ -8650,12 +8652,12 @@ function thruPoint(q,pw){ const L=3.5+pw*14; const fwdY=q.team===0?-1:1; const g
   return best; }
 function leadPoint(pl,q){ // 뛰는 내 선수에게: 공이 도착하는 순간 내가 있을 자리로 (뒤로 흘리지 않게)
   const fr=M.weather==='rain'?0.55:M.weather==='snow'?0.68:0.85, v=Math.hypot(q.vx,q.vy); let T=0.6, P={x:q.x,y:q.y}, sp=20;
-  const ux=v>0.1?q.vx/v:0, uy=v>0.1?q.vy/v:0; const a0=Math.max(7,v+3.5); /* 도착할 때 공 속도 = 내 달리기 속도보다 조금 빠르게 (쭉 뻗어 와서 발에 붙음) */ const LK=AIK('uLeadK',0.5); for(let i=0;i<6;i++){ P={x:clamp(q.x+q.vx*T*LK+ux*0.8,1.5,W-1.5),y:clamp(q.y+q.vy*T*LK+uy*0.8,1,H-1)}; const d=Math.hypot(P.x-pl.x,P.y-pl.y); sp=clamp(a0+d*fr,13,36); T=Math.log(sp/a0)/fr; } return {P,sp}; }
+  const ux=v>0.1?q.vx/v:0, uy=v>0.1?q.vy/v:0; const a0=Math.max(7,v+3.5); /* 도착할 때 공 속도 = 내 달리기 속도보다 조금 빠르게 (쭉 뻗어 와서 발에 붙음) */ const calc=LK=>{ let T=0.6, P={x:q.x,y:q.y}, sp=20; for(let i=0;i<6;i++){ P={x:clamp(q.x+q.vx*T*LK+ux*0.8,1.5,W-1.5),y:clamp(q.y+q.vy*T*LK+uy*0.8,1,H-1)}; const d=Math.hypot(P.x-pl.x,P.y-pl.y); sp=clamp(a0+d*fr,13,36); T=Math.log(sp/a0)/fr; } return {P,sp,T}; }; const LK=AIK('uLeadK',0.85); let R=calc(LK); /* v222: 달릴 거리의 절반(0.5) 앞이 아니라 0.85 앞에 — 달리던 내가 공을 받으러 속도를 죽이던 것(전진 속도 9 → 4m/s). 다만 그 자리에 상대가 나보다 가깝거나 2.4m 안에 있으면 예전처럼 짧게 */ if(LK>0.5&&AIK('uLeadS',1)){ const dq=Math.hypot(q.x-R.P.x,q.y-R.P.y); if(M.players.some(o=>{ if(o.team===q.team||o.role==='GK'||o.sentOff) return false; const dd=Math.hypot(o.x-R.P.x,o.y-R.P.y); return dd<AIK('uLeadR',2.4)||dd<dq+AIK('uLeadM',0.8); })) R=calc(0.5); } return {P:R.P,sp:R.sp}; }
 function throughBall(pl,q,pw,opts={}){ let P=thruPoint(q,pw); let LP=null; if(q.isUser&&!pl.isUser&&!opts.lob&&pw<0.88&&Math.hypot(q.vx,q.vy)>4){ LP=leadPoint(pl,q); P=LP.P; } const d=Math.hypot(P.x-pl.x,P.y-pl.y);
   const acc=pl.isUser?ustat('pass'):pl.st.pass; let err=(1-acc/100)*0.14; if(pl.isUser&&q.buddy&&q.telT>M.t){ err*=0.4; M.stats.tele=(M.stats.tele||0)+1; chemAdd('combo',2); popup(pl.x,pl.y-2.4,'텔레파시 스루!','#ffd25a'); } const ang=Math.atan2(P.y-pl.y,P.x-pl.x)+rnd(-err,err);
-  const lofted=pw>=0.88||opts.lob; let sp,vz=0; if(lofted){ const k=loftKick(clamp(0.65+d*0.02,0.85,1.6),d); vz=k.vz; sp=k.sp; } else sp=LP?LP.sp:clamp((2+pw*8+(M.weather==='rain'?0.55:0.85)*d)*PASS_K,11,37);
+  const lofted=pw>=0.88||opts.lob; let sp,vz=0; if(lofted){ const k=loftKick(clamp(0.65+d*0.02,0.85,1.6),d); vz=k.vz; sp=k.sp; } else sp=LP?LP.sp:clamp((2+pw*8+(M.weather==='rain'?0.55:0.85)*d)*PASS_KF(),11,37); if(!lofted&&!LP&&q.isUser&&!pl.isUser&&AIK('tbU',1)){ const f9=ballFr(), tU=Math.hypot(P.x-q.x,P.y-q.y)/(maxSpeed(q)*1.05)+0.15; sp=clamp(Math.min(d*f9/(1-Math.exp(-f9*Math.max(0.35,tU))),d*f9+13),11,37); }
   const spType=M.setPiece&&M.setPiece.taker===pl?M.setPiece.type:null;
-  kick(pl,Math.cos(ang),Math.sin(ang),sp,vz,{target:q,thru:true}); if(lofted) M.ball.longP=true; M.ball.offside=offsideSet(pl);
+  kick(pl,Math.cos(ang),Math.sin(ang),sp,vz,{target:q,thru:true}); if(q.isUser&&!pl.isUser&&!lofted) M.ball.leadP={x:P.x,y:P.y}; if(lofted) M.ball.longP=true; M.ball.offside=offsideSet(pl);
   q.boostT=Math.max(q.boostT||0,2.0); q.thruT=2.6; q.thruP=P; const dg=M.dbg||(M.dbg={}); dg['thru'+pl.team]=(dg['thru'+pl.team]||0)+1;
   if(pl.isUser){ popup(pl.x,pl.y-1.6,lofted?'로빙 스루!':'스루패스!','#9fd0ff'); M.stats.passes++; M.stats.thru=(M.stats.thru||0)+1; M.lastPassFwd=true; M.lastPassTarget=q; if(M.recv){ M.stats.recvAct=(M.stats.recvAct||0)+1; M.recv=null; } }
   else if(q.isUser) popup(q.x,q.y-2.4,'스루패스 온다!','#9fd0ff');
@@ -8682,7 +8684,7 @@ function userReceive(u,jx,jy,l){
   M.oneTouch=null;
   // 방향 지정 첫 터치: 조이스틱을 기울인 채로 받으면 그 방향으로 공을 밀어 둠
   if(l<0.45||M.setPiece) return;
-  const dx=jx/l, dy=jy/l; const ctl=ustat('ctrl'); const ok=clamp(0.72+ctl/250-Math.max(0,inSp-16)/70-(od<1.8?0.08:0)+(trait('soft')?0.12:0),0.5,0.98);
+  const dx=jx/l, dy=jy/l; const ctl=ustat('ctrl'); const ok=clamp(0.72+ctl/250-Math.max(0,inSp-AIK('ftS',18))/70-(od<1.8?0.08:0)+(trait('soft')?0.12:0),0.5,0.98);
   const chFirst=(M.chance&&M.chance.phase==='live'&&M.chance.cur&&!M.chance.cur.touched)||u._proClean>M.t; if(M.chance&&M.chance.cur&&chFirst) M.chance.cur.touched=true; u._proClean=0; // 찬스 첫 터치는 깔끔하게 (v201: 고교 결승 결정적 찬스 패스도 — 빠른 패스를 받다 '터치가 길다!'로 상대 공이 되던 것)
   if(chFirst||Math.random()<ok){ u.touchT=0; u.fx=dx; u.fy=dy; const ms=maxSpeed(u); u.vx=dx*ms; u.vy=dy*ms; M.sprintT=Math.max(M.sprintT||0,0.35); u.protT=Math.max(u.protT,0.6);
     const away=opp&&od<3.5&&((opp.x-u.x)*dx+(opp.y-u.y)*dy)<0;
@@ -10042,15 +10044,15 @@ function uRunPass(pl,nod){ /* v208: 내가 골문 쪽으로 뛰어들면 공 가
   for(const ln of [3,5.5,8,11,14,17,21]) for(const da of [-0.75,-0.4,0,0.4,0.75]){ const x=clamp(u.x+Math.cos(ga0+da)*ln,5,W-5), y=u.y+Math.sin(ga0+da)*ln; const gd=Math.hypot(x-W/2,y-goal.y), dU=Math.hypot(u.x-x,u.y-y), dP=Math.hypot(pl.x-x,pl.y-y); if(y>u.y-1.5||y<4||gd<9||gd>AIK('urGx',42)||dU<2.5||dU>AIK('urD',30)||dP<8||dP>50) continue;
     const tU=dU/uS*AIK('urUk',1.12)+0.12, tO=fO.reduce((m,o)=>Math.min(m,Math.hypot(o.x+(o.vx||0)*AIK('urPv',0.35)-x,o.y+(o.vy||0)*AIK('urPv',0.35)-y)/(maxSpeed(o)*0.92)),99)+AIK('urLag',0.3), tG=gk?Math.hypot(gk.x-x,gk.y-y)/7+0.45:99, tD=Math.min(tO*AIK('urSk',1.08),tG)*AIK('urDk',0.97); /* 실제로 재 보니 나는 예상보다 1.28배 늦고 수비는 0.9배로 빨랐음 */
     /* v212: 공이 닿는 시간도 봄 — 전에는 내가 먼저 뛰어가는지만 봐서, 땅볼은 도착점에서 멈추게 굴러(22m에 2.9초) 수비가 먼저 끊고, 로빙은 평균 43m를 띄웠음. 땅볼은 내가 닿는 때에 맞춰 세게(도착 때 6m/s까지) */
-    const sg=clamp(Math.min(dP*fr/(1-Math.exp(-fr*Math.max(0.35,tU+AIK('urGg',0.12)))),dP*fr+AIK('urVe',6)),10,34), tg=-Math.log(Math.max(0.02,1-dP*fr/sg))/fr; const lr=laneRisk(pl,{x,y},fO,sg*0.8);
-    const mG=tD-Math.max(tU,tg); let c=null; if(lr<=AIK('urL',0.35)&&mG>(rq?-0.2:AIK('urM',0.1))) c={mg:mG,lob:0,sp:sg,t:tg,pen:lr};
-    else if(dP>15&&dP<AIK('urLob',42)){ const T=Math.max(tU+AIK('urHg',0.2),0.7+dP*0.018,0.85), mL=T>2.2?-9:tD-Math.max(tU,T+AIK('urRl',0.1)), ux=(x-pl.x)/dP, uy=(y-pl.y)/dP; const blk=fO.some(o=>{ const ax=o.x-pl.x, ay=o.y-pl.y, al=ax*ux+ay*uy; return Math.hypot(ax,ay)<2.2||(al>0&&al<7&&Math.abs(ax*uy-ay*ux)<1.8); }); if(!blk&&mL>(rq?0:AIK('urMl',0.12))) c={mg:mL,lob:1,T,t:T,pen:0.8}; }
+    const sg=clamp(Math.min(dP*fr/(1-Math.exp(-fr*Math.max(0.35,tU+AIK('urGg',0.12)))),dP*fr+AIK('urVe',13)),10,AIK('urV0',36)), tg=-Math.log(Math.max(0.02,1-dP*fr/sg))/fr; const lr=laneRisk(pl,{x,y},fO,sg*0.8);
+    const mG=tD-Math.max(tU,tg); let c=null; if(lr<=AIK('urL',0.45)&&mG>(rq?-0.2:AIK('urM',0))) c={mg:mG,lob:0,sp:sg,t:tg,pen:lr};
+    else if(dP>15&&dP<AIK('urLob',42)){ const T=Math.max(tU+AIK('urHg',0.2),0.7+dP*0.018,0.85), mL=T>2.2?-9:tD-Math.max(tU,T+AIK('urRl',0.1)), ux=(x-pl.x)/dP, uy=(y-pl.y)/dP; const blk=fO.some(o=>{ const ax=o.x-pl.x, ay=o.y-pl.y, al=ax*ux+ay*uy; return Math.hypot(ax,ay)<2.2||(al>0&&al<7&&Math.abs(ax*uy-ay*ux)<1.8); }); if(!blk&&mL>(rq?0:AIK('urMl',0.05))) c={mg:mL,lob:1,T,t:T,pen:0.8}; }
     if(!c) continue; const sc=Math.min(c.mg,1.2)*3-gd*AIK('urG',0.07)-Math.abs(x-W/2)*0.04-c.pen; if(sc>best){ best=sc; P={x,y,lob:c.lob,sp:c.sp,T:c.T,tU,tD,t:c.t}; bT=tU; } }
   if(!P){ dg.urNo=(dg.urNo||0)+1; return false; }
   const ps=pl.isUser?70:(pl.st.pass||60); if(Math.random()>(rq?1:AIK('urP',1.1)*clamp(0.7+(ps-50)/80,0.55,1.1))){ M.urCd=M.t+0.8; return false; }
   const er=(Math.random()+Math.random()-1)*clamp(0.09-(ps-50)/1200,0.03,0.09); const a=Math.atan2(P.y-pl.y,P.x-pl.x)+er, dP=dist(pl,P); const Q={x:pl.x+Math.cos(a)*dP,y:pl.y+Math.sin(a)*dP};
   const air=!!P.lob; let sp,vz=0; if(!air) sp=P.sp; else { const kk=loftKick(P.T,Math.max(6,dP-0.5)); /* v212: 떨어지는 곳이 곧 받는 곳(전에는 굴러 멈추는 곳을 도착점으로 봐서 10m 앞에 떨어짐) */ sp=kk.sp; vz=kk.vz; }
-  const off=offsideSet(pl); if(kick(pl,Math.cos(a),Math.sin(a),sp,vz,{target:u,thru:true})===false) return false; M.ball.offside=off; M.ball.thruP=Q; if(air) M.ball.longP=true;
+  const off=offsideSet(pl); if(kick(pl,Math.cos(a),Math.sin(a),sp,vz,{target:u,thru:true})===false) return false; M.ball.offside=off; M.ball.thruP=Q; if(!air) M.ball.leadP=Q; if(air) M.ball.longP=true;
   if(AIK('urSl',1)) fO.forEach(o=>{ if(dist(o,P)<20||dist(o,u)<12) o.slowT=Math.max(o.slowT||0,M.t+clamp(P.t,0.7,1.5)); }); /* v212: 허를 찔린 수비는 잠깐 늦음 — 내가 찌르는 스루와 같은 규칙(속도 84%) */
   M.thruRun=M.t+P.t+0.6; M.reqThru=0; M.urCd=M.t+AIK('urGap',3.5); M.lastPasser=pl; M.lastPassT=M.t; popup(pl.x,pl.y-2,air?'로빙 침투 패스!':'침투 패스!','#9fd0ff'); dg.ur=(dg.ur||0)+1; dg.urP=[P.tU,P.tD,P.t]; dg.urGd=(dg.urGd||0)+dist(Q,goal); return true; }
 function proBigPass(pl){ /* v201: 공을 가진 동료가 골문 15~18m의 빈 곳으로 침투 패스(받는 곳을 골문 가까이로 — v200은 패스 때 내가 골문 28~43m라 받는 곳이 20~25m, 15m 안에서 차는 플레이어는 드리블하다 수비에 잡힘) · 공은 그 앞 2m에서 멈추게 · 상대는 못 건드림 · 수비·키퍼는 내가 닿을 때까지 반 속도 */

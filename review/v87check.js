@@ -22,5 +22,5 @@ const {chromium}=require('playwright'); const FILE=process.argv[2]; const K=+pro
       if(cur.started&&(restarted||(M.t-cur.kt>6))) break; if(M.freeze>0&&cur.goal) break; }
     C.n++; C.land[cur.landZ||'none']=(C.land[cur.landZ||'none']||0)+1; C.first[cur.first||'none']=(C.first[cur.first||'none']||0)+1; if(M.tstats[team].shots>s0) C.shot++; if(cur.headShot) C.headShot++; if(cur.goal) C.goal++; if(cur.headGoal) C.headGoal++; if(cur.saved) C.saved++; if(restarted==='corner') C.cornerAgain++;
     M.freeze=0; M.setPiece=null; }
-  C.passK=typeof PASS_K!=='undefined'?PASS_K:0; C.chNames=Object.keys(CH_NAME); return C; },[K,TYPE]);
+  C.passK=typeof PASS_KF==='function'?PASS_KF():(typeof PASS_K!=='undefined'?PASS_K:0); /* v222: 상수 → 함수(손잡이 pK) */ C.chNames=Object.keys(CH_NAME); return C; },[K,TYPE]);
  console.log(JSON.stringify(R)); console.log('errs',JSON.stringify(er.slice(0,2))); await b.close(); })();

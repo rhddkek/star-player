@@ -43,6 +43,14 @@ for t,n,cs,ids,cy in (('p0','bikeAB',132,[2,5,6,7,8,9,10,12],66),('p1','bikeAB',
         rub(fr[4][0],86,31,104,42); rub(fr[5][0],58,33,75,49); boot=fr[6][0].crop((50,36,63,48)); fr[5][0].paste(boot,(55,38),boot); rub(fr[6][0],44,53,56,67) # 공에 가려진 발은 다음 장의 신발로
     for f in fr: only(f[0]); noNum(f[0])
     add(t+'.bicycle.e',t,fr)
+# --- v220: 박수(남, 손 벌림·모음 네 장) · 등 두드리기(동, 팔 내밂 네 장) ---
+for t,n,cs,ids,cy in (('p0','clapA',128,[3,4,6,7],64),('p1','clapB',128,[3,4,6,8],64),('p2','clapC',124,[5,4,7,6],64),('p3','clapD',124,[3,4,6,8],62)): add(t+'.clap.s','q'+t[1],take(n,cs,9,ids,None,cy)) # 색 묶음을 따로 둠(예전 동작의 색이 바뀌지 않게)
+for t,n,cs,ids,cy in (('p0','patA',132,[3,6,3,2],66),('p1','patB',132,[3,6,7,6],66),('p2','patC',124,[2,7,2,7],64),('p3','patD',124,[2,5,2,5],62)): add(t+'.pat.e','q'+t[1],take(n,cs,9,ids,None,cy))
+# --- v220: 골대 뒤 사진기자(무릎 꿇고 찍기 8방향 · 서 있기 4방향) · 볼보이(4방향). 발은 중심에서 45칸 아래 ---
+def press(n,cs,i,cols):
+    im=Image.open(D+'../press/'+n+'.png').convert('RGBA').crop(((i%cols)*cs,(i//cols)*cs,(i%cols)*cs+cs,(i//cols)*cs+cs)); im=dust(im); return [[im,cs/2,im.getbbox()[3]-45]]
+for i,d in enumerate(('s','e','n','w','se','sw','ne','nw')): add('ph.kneel.'+d,'ph',press('kneel',108,i,4))
+for i,d in enumerate(('s','e','n','w')): add('ph.stand.'+d,'ph',press('stand',96,i,4)); add('bb.idle.'+d,'bb',press('stand',96,4+i,4))
 G={}
 for n,p,fr in F: G.setdefault(p,[]).extend(fr)
 for p,fr in G.items(): print(p,'장',len(fr),'색',quant(fr,56),end=' · ')
@@ -61,12 +69,5 @@ AT.save(D+'ult_atlas.png'); AT.save(D+'ult.webp','WEBP',lossless=True,quality=10
 IX={}
 for n,i,u,ox,oy in cells: IX.setdefault(n,[]).append([u['x'],u['y'],u['im'].width,u['im'].height,ox,oy])
 open(D+'ult_ix.js','w').write('const ULT_IX='+json.dumps(IX,separators=(',',':'))+';')
-# --- 컷인 그림: 용(양옆 회색 띠 자르기) · 오버헤드(주황 불꽃을 기술 색인 하늘색으로) ---
-c=Image.open(D+'cut_dragon.png').convert('RGB').crop((20,0,433,160)); c.save(D+'cut_dragon.webp','WEBP',quality=92,method=6)
-b=Image.open(D+'cut_bike_src.png').convert('RGB'); px=b.load()
-for y in range(b.height):
-    for x in range(b.width):
-        r,g,l=px[x,y]; h,s,v=colorsys.rgb_to_hsv(r/255,g/255,l/255)
-        if s>0.18 and (h<0.18 or h>0.95): h2=(0.53+(h if h<0.5 else h-1)*0.35)%1; r2,g2,l2=colorsys.hsv_to_rgb(h2,min(1,s*0.95),v); px[x,y]=(int(r2*255),int(g2*255),int(l2*255))
-b.save(D+'cut_bike.webp','WEBP',quality=92,method=6); b.save(D+'cut_bike.png')
-print('칸',len(cells),'그림',len(U),'크기',AT.size,'webp',os.path.getsize(D+'ult.webp')//1024,'KB · 용',os.path.getsize(D+'cut_dragon.webp')//1024,'KB · 오버헤드',os.path.getsize(D+'cut_bike.webp')//1024,'KB')
+# 컷인 그림은 v220부터 tools/cut/ 의 792x336 열세 장을 씀(용·오버헤드 두 장을 여기서 만들던 것은 뺌)
+print('칸',len(cells),'그림',len(U),'크기',AT.size,'webp',os.path.getsize(D+'ult.webp')//1024,'KB')

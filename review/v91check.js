@@ -15,7 +15,7 @@ const {chromium}=require('playwright'); const FILE=process.argv[2]||'/home/claud
   const step=n=>{ for(let i=0;i<n;i++){ t+=33.3; lastT=t-33.3; loop(t); if(M.htWait>0) M.htWait=0; if(M.paused){ M.paused=false; el('m-overlay').hidden=true; } if(M.replay) endReplay(); } };
   step(30); const u=M.user;
   for(let k=0;k<K;k++){ M.freeze=0; M.setPiece=null; cur=null; const side=k%2?1:-1; const ux=W/2+side*rnd(20,27), uy=rnd(12,26);
-    u.x=ux; u.y=uy; u.vx=u.vy=0; oSO(u,{clean:true}); u.protT=3; M.ball.z=0;
+    u.x=ux; u.y=uy; u.vx=u.vy=0; { const b=M.ball; b.x=u.x; b.y=u.y-0.5; b.vx=b.vy=b.vz=0; if(M.net) M.net.ball=0; } /* v220: 앞 회차가 골로 끝나면 공이 골망에 남아, 내 선수에게 붙기 전 첫 걸음에 또 골로 잡혀 남은 회차를 모두 건너뛰던 것(n이 2~30으로 들쭉날쭉 — v219 판에서도 같음) */ oSO(u,{clean:true}); u.protT=3; M.ball.z=0;
     const th=M.players.filter(q=>q.team===1&&q.role!=='GK'); const d=th.sort((a,bq)=>dist(a,u)-dist(bq,u))[0]; d.x=u.x-side*GAP*0.7; d.y=u.y-GAP*0.7; d.vx=d.vy=0;
     step(15); if(M.ball.owner!==u){ continue; } d.x=u.x-side*GAP*0.7; d.y=u.y-GAP*0.7;
     cur={started:true}; const s0=M.tstats[0].shots; userCross(u,0,0,0.9,null); const t0=M.t;

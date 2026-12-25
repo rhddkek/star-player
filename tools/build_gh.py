@@ -23,6 +23,7 @@ def cat_of(line):
     if 'SPRITE_DATA' in line or '/*CEL152*/' in line: return 'spr'
     if 'UI2_LOOK' in line or 'UI2_IMG' in line: return 'ui'
     if 'SFX_DATA' in line or 'BGM_SRC' in line or 'CM_DATA' in line: return 'snd'
+    if 'CUT2_SRC' in line: return 'cut' # v220: 필살기 컷인 그림 열세 장(792x336)
     if 'VFX_DATA' in line or 'CUT_ART' in line: return 'fx'
     if 'SIDE_SRC' in line: return 'side' # v217: 터치라인 사람들·우비 관중
     if 'ULT2_SRC' in line: return 'ult' # v218: 새 환호 동작·오버헤드 킥·필살기 소품과 컷인 두 장
@@ -51,7 +52,7 @@ out.append(src[pos:]); body=''.join(out)
 # 묶음 파일 (종류별, 이름에 내용 해시) — 바뀐 묶음만 다시 받음
 shutil.rmtree(AD,ignore_errors=True); os.makedirs(AD)
 tags=[]; sizes={}
-for c in ['misc','ui','spr','fx','snd','fan','side','ult']:
+for c in ['misc','ui','spr','fx','snd','fan','side','ult','cut']:
     if c not in B: continue
     js='(window.__D=window.__D||{});'+''.join('__D["%s"]="%s";\n'%(k,v) for k,v in sorted(B[c].items()))
     fn='%s-%s.js'%(c,hashlib.sha1(js.encode()).hexdigest()[:10]); open(os.path.join(AD,fn),'w').write(js)

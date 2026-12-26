@@ -4394,7 +4394,7 @@ function toast(msg,fromQ){ const t=document.getElementById('toast'); if(!t) retu
       { const rm=land&&resOn&&!modal?document.querySelector('#screen-result .res-main'):null; if(rm&&rm.offsetParent){ const gapOf=c=>{ const cr=c.getBoundingClientRect(); const lb=[...c.children].filter(k=>k.offsetParent&&k!==t).reduce((a,k)=>{ const r=k.getBoundingClientRect(); return r.height>0?Math.max(a,r.bottom):a; },cr.top); return {cr,lb,gap:cr.bottom-lb-6}; }; let G=gapOf(rm); if(G.gap<34){ const sib=[...(rm.parentElement?rm.parentElement.children:[])].filter(k=>k!==rm&&k.classList.contains('card')&&k.offsetParent&&k.getBoundingClientRect().width>=160).map(gapOf).sort((a,b)=>b.gap-a.gap)[0]; if(sib&&sib.gap>=34) G=sib; } /* v174: 가운데 카드에 빈칸이 없으면 옆 카드(성장·보상) 빈칸 — 경험치 숫자를 덮던 것 */ if(G.gap>=34){ const cr=G.cr; resT=true; ty=G.lb+G.gap/2+2; tx=cr.left+cr.width/2; tmw=cr.width-14; } }
         if(tx==null&&xq){ const lr=document.querySelector('#screen-result .res-lvrow'); const lq=lr&&lr.offsetParent?lr.getBoundingClientRect():null; if(lq&&lq.bottom-xq.bottom>=16){ resT=true; ty=(xq.bottom+lq.bottom)/2+1; tx=lq.left+lq.width/2; tmw=Math.min(lq.width-24,520); } } } /* v171c: 가운데 카드에 빈칸이 없으면 경험치 막대 아래(숫자를 덮지 않게) */ /* v171: 결과 화면 알림이 경험치 숫자를 덮던 것 → 가운데 카드 아래 빈칸 */
       if(resT){ t.style.setProperty('top',Math.round(ty)+'px','important'); if(tx!=null) t.style.setProperty('left',Math.round(tx)+'px','important'); else t.style.removeProperty('left'); if(tmw) t.style.setProperty('max-width',Math.round(tmw)+'px','important'); else t.style.removeProperty('max-width'); } else { t.style.removeProperty('top'); t.style.removeProperty('left'); t.style.removeProperty('max-width'); } t.classList.toggle('tres',resT); t.classList.toggle('tres2',resT&&tx!=null); /* v169: 결과 화면 알림은 점수 대신 경험치 줄 위에 */
-    let headT=false; t.classList.remove('thead','thead2','thead3'); if(land&&hubOn&&!modal&&!resT){ try{ const tt=document.getElementById('hub-title'), hr=document.querySelector('#screen-hub .hh-r'), hd=document.querySelector('#screen-hub .hub-head'); const a=tt&&tt.offsetParent?tt.getBoundingClientRect():null, b2=hr?hr.getBoundingClientRect():null, h2=hd?hd.getBoundingClientRect():null; if(a&&b2&&h2&&h2.height>20){ headT=true; const gap=b2.left-a.right; if(gap>=150){ t.classList.add('thead'); if(String(msg).length>Math.floor((gap-30)/12.5)) t.classList.add('thead3'); /* v184: 긴 알림도 머리줄 빈칸 안에서 두 줄로 — 가운데 위에 겹쳐 시즌·돈 칸을 가리던 것 */ t.style.setProperty('left',Math.round((a.right+b2.left)/2)+'px','important'); t.style.setProperty('top',Math.round(h2.top+h2.height/2)+'px','important'); t.style.setProperty('max-width',Math.round(gap-14)+'px','important'); } else { const col=document.getElementById('hub-col'), cr=col&&col.getBoundingClientRect(); t.classList.add('thead','thead2'); t.style.setProperty('left',Math.round(cr&&cr.width?cr.left+cr.width/2:innerWidth/2)+'px','important'); t.style.setProperty('top',Math.round(h2.top+h2.height/2)+'px','important'); /* v181: 긴 알림도 머리줄 위에 겹쳐 — 머리줄 바로 아래 '다음 경기'·'지금 할 일' 카드 제목을 덮던 것 */ t.style.setProperty('max-width',Math.round(Math.min(560,(cr&&cr.width||innerWidth)-40))+'px','important'); } } }catch(e){} } /* v177b: 홈 알림은 늘 위쪽 — 머리줄 빈칸이 좁거나 글이 길면 머리줄 바로 아래 가운데 (시즌 11처럼 오른쪽 칩이 길어지면 아래쪽에 떠 버튼·Lv 줄을 덮고 화면 밖으로 잘리던 것) */ /* v177: 가로 홈 알림은 머리줄 가운데 빈칸에 — 아래쪽 빈 자리를 찾다 '5경기 진행' 버튼·Lv 줄·카드 글자를 덮던 것 */
+    let headT=false; t.classList.remove('thead','thead2','thead3'); if(land&&hubOn&&!modal&&!resT){ try{ const tt0=document.getElementById('hub-title'), tt=tt0&&tt0.offsetParent?tt0:document.getElementById('hub-name2') /* v223: 홈은 제목 대신 시즌 글자 오른쪽부터 */, hr=document.querySelector('#screen-hub .hh-r'), hd=document.querySelector('#screen-hub .hub-head'); const a=tt&&tt.offsetParent?tt.getBoundingClientRect():null, b2=hr?hr.getBoundingClientRect():null, h2=hd?hd.getBoundingClientRect():null; if(a&&b2&&h2&&h2.height>20){ headT=true; const gap=b2.left-a.right; if(gap>=150){ t.classList.add('thead'); if(String(msg).length>Math.floor((gap-30)/12.5)) t.classList.add('thead3'); /* v184: 긴 알림도 머리줄 빈칸 안에서 두 줄로 — 가운데 위에 겹쳐 시즌·돈 칸을 가리던 것 */ t.style.setProperty('left',Math.round((a.right+b2.left)/2)+'px','important'); t.style.setProperty('top',Math.round(h2.top+h2.height/2)+'px','important'); t.style.setProperty('max-width',Math.round(gap-14)+'px','important'); } else { const col=document.getElementById('hub-col'), cr=col&&col.getBoundingClientRect(); t.classList.add('thead','thead2'); t.style.setProperty('left',Math.round(cr&&cr.width?cr.left+cr.width/2:innerWidth/2)+'px','important'); t.style.setProperty('top',Math.round(h2.top+h2.height/2)+'px','important'); /* v181: 긴 알림도 머리줄 위에 겹쳐 — 머리줄 바로 아래 '다음 경기'·'지금 할 일' 카드 제목을 덮던 것 */ t.style.setProperty('max-width',Math.round(Math.min(560,(cr&&cr.width||innerWidth)-40))+'px','important'); } } }catch(e){} } /* v177b: 홈 알림은 늘 위쪽 — 머리줄 빈칸이 좁거나 글이 길면 머리줄 바로 아래 가운데 (시즌 11처럼 오른쪽 칩이 길어지면 아래쪽에 떠 버튼·Lv 줄을 덮고 화면 밖으로 잘리던 것) */ /* v177: 가로 홈 알림은 머리줄 가운데 빈칸에 — 아래쪽 빈 자리를 찾다 '5경기 진행' 버튼·Lv 줄·카드 글자를 덮던 것 */
     const lowT=land&&(hubOn||resOn)&&!modal&&!resT&&!headT; /* v132: 가로 화면에선 아래쪽 — 위쪽 탭을 가리지 않음 */ t.classList.toggle('tbot',lowT); t.classList.toggle('tland',land&&!!modal); t.classList.toggle('top',!!modal);
     let bt=''; if(!modal&&hub&&!hub.hidden&&tb){ const r=tb.getBoundingClientRect(); if(r.height>0&&r.top>innerHeight*0.6&&r.width>innerWidth*0.5) bt=Math.round(innerHeight-r.top+10)+'px'; }
     if(headT) t.style.setProperty('bottom','auto','important'); else if(bt) t.style.setProperty('bottom',bt,'important'); else t.style.removeProperty('bottom');
@@ -4999,7 +4999,7 @@ function seasonSumHTML(){ const my=(S.history||[]).filter(m=>m.season===S.season
   return `<div class="ssum"><div><small>출전</small><b class="num">${my.length}</b><i>선발 ${st}</i></div><div><small>골 · 도움 (전 대회)</small><b class="num">${g} · ${as}</b><i>${gsTxt(goalSplit(my))}골</i></div><div><small>평균 평점</small><b class="num">${avg}</b><i>${rt.length}경기 기준</i></div><div><small>팀 순위</small><b class="num">${rk?rk+'위':'-'}</b><i>${dd?esc(divName(dd.id)):''}</i></div><div><small>OVR</small><b class="num">${o}</b><i>${o0!=null?`이번 시즌 ${o-o0>=0?'+':''}${o-o0}`:''}</i></div><div><small>시즌 목표</small><b class="num">${ok}/${G.length||0}</b><i>${G.length&&ok===G.length?'모두 달성':'달성'}</i></div></div>`; }
 function sgDone(g){ const v=sgVal(g); if(g.k==='rank') return v>0&&v<=g.n; return v>=g.n; }
 function sgPct(g){ const v=sgVal(g); if(g.k==='rank'){ const nT=standings(divOf(S.clubId).id).length; return v?clamp((nT-v+1)/(nT-g.n+1),0,1):0; } if(g.k==='avg') return v?clamp((v-5.5)/(g.n-5.5),0,1):0; return clamp(v/g.n,0,1); }
-function sgFmt(g){ const v=sgVal(g); if(g.k==='rank') return v?`지금 ${v}위`:'개막 전'; if(g.k==='avg') return v?v.toFixed(2)+' / '+(+g.n).toFixed(2):'- / '+(+g.n).toFixed(2); return `${v} / ${g.n}`; } /* v177b: 평점 목표는 소수 둘째 자리로 통일 (6.68 / 6.7 · 6.95/7 · - / 7.0이 섞이던 것) */
+function sgFmt(g){ const v=sgVal(g); if(g.k==='rank') return v?`지금 ${v}위`:'개막 전'; if(g.k==='avg') return v?v.toFixed(2)+'/'+(+g.n).toFixed(2):'-/'+(+g.n).toFixed(2); return `${v}/${g.n}`; } /* v177b: 평점 목표는 소수 둘째 자리로 통일 (6.68 / 6.7 · 6.95/7 · - / 7.0이 섞이던 것) */
 function sgVow(v){ const G=sgEnsure(); if(!G||G.vow) return; G.vow=v; if(v==='bold') G.goals.forEach(g=>{ if(g.team) return; if(g.k==='avg') g.n=+(g.n+0.2).toFixed(1); else g.n=Math.round(g.n*1.25); }); pushNews(v==='bold'?'🔥':'🙂','시즌 각오',v==='bold'?'인터뷰에서 큰 목표를 말했음. 이루면 보상 1.5배':'조용히 목표를 받아들였음'); save(); }
 function sgSettle(notes){ const G=S.sg; if(!G||G.season!==S.season||G.club!==S.clubId) return null; const p=S.player; let ok=0;
   const res=G.goals.map(g=>{ const d=sgDone(g); if(d) ok++; return {t:g.t,n:g.n,k:g.k,v:sgVal(g),done:d,team:!!g.team}; });
@@ -5216,7 +5216,7 @@ function renderHub(){
   const nav=navOf()||tab;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===nav));
   document.querySelectorAll('.tabpanel').forEach(t=>t.hidden=true);
-  el('tab-'+tab).hidden=false; el('hub-title').textContent=TITLE_OF[curKey()]||'';
+  el('tab-'+tab).hidden=false; el('hub-title').textContent=TITLE_OF[curKey()]||''; { const hm9=curKey()==='home'; el('screen-hub').toggleAttribute('data-home',hm9); if(hm9) el('hub-name2').innerHTML=luc('calendar',15)+`<span>시즌 ${S.season} · ${Math.min(S.round,seasonLen(d.id))}라운드</span>`; } /* v223: '커리어 홈'은 왼쪽 탭 '홈'과 같은 말 */
   el('hub-col').classList.add('wide'); if(renderHub._lastTab!==curKey()){ const w=document.querySelector('#screen-hub .wrap'); if(w) w.scrollTop=0; if(renderHub._lastTab==='skill') renderSkill.open=null; renderHub._lastTab=curKey(); }
   const w0=document.querySelector('#screen-hub .wrap'), keepY=w0&&renderHub._lastTab===curKey()?w0.scrollTop:0; /* v93: 같은 화면을 다시 그릴 때 스크롤 위치 유지 */
   ({home:renderHome,player:renderPlayer,skill:renderSkill,shop:renderShop,league:renderLeague,transfer:renderTransfer,career:renderCareer})[tab]();
@@ -5342,9 +5342,9 @@ function renderHome(){
   const cond=Math.round(p.cond); const cw=condWord(cond); const md=moodLine();
   // ① 내 선수
   { const need=xpNeed(p.level), xp=Math.max(0,Math.round(p.xp||0));
-    grid.append(h(`<div class="card h2me"><div class="h2img"><img src="${uimg('hero')}" alt="">${accStrip()}</div><div class="h2b"><b class="h2nm">${esc(p.name)} · ${p.pos}${S.captain?' <span class="tagp c">Ⓒ</span>':''}</b>
+    grid.append(h(`<div class="card h2me"><div class="h2img"><img src="${uimg('hero')}" alt="">${accStrip()}</div><div class="h2b"><b class="h2nm"><span>${esc(p.name)}</span><i class="pos">${p.pos}</i>${S.captain?' <span class="tagp c">Ⓒ</span>':''}</b>
       <div class="h2st"><div class="ovrT"><small>OVR</small><b class="num">${ovr()}</b></div><div class="condB"><div class="row between"><span>${luc('heart',18)} 컨디션</span><b class="num">${cond}</b></div><div class="bar"><i class="${cond<40?'low':''}" style="width:${cond}%"></i></div>${p.injury>0?`<span class="pill bad">부상 ${p.injury}경기</span>`:''}</div></div>
-      <div class="h2xp"><span class="lv">Lv.${p.level}</span><div><small class="num">XP ${xp.toLocaleString()} / ${need.toLocaleString()}</small><div class="bar"><i style="width:${clamp(xp/need*100,0,100)}%"></i></div></div></div></div></div>`)); }
+      <div class="h2xp"><span class="lv">Lv.${p.level}</span><div><small class="num">XP ${xp.toLocaleString()}/${need.toLocaleString()}</small><div class="bar"><i style="width:${clamp(xp/need*100,0,100)}%"></i></div></div></div></div></div>`)); }
   const mode=((S.player.career.apps||0)<1&&S.season===1&&!S.prologue&&!renderHome.mode)?'chance':(renderHome.mode||S.lastMode||'chance'); /* v169: 첫 3경기는 찬스 모드 */
   if(ev){
     const home=ev.home, opp=ev.opp, isL=ev.type==='league'; const oppRank=isL?st.findIndex(x=>x.c===opp.id)+1:0;
@@ -5354,17 +5354,17 @@ function renderHome(){
     const trustTxt=S.trust==null?'':gu?'출전 보장 계약':outNow?`명단 제외 · 선발 기준 ${TT.up} (−${Math.max(0,TT.up-S.trust)})`:benchNow?`벤치 · 선발 기준 ${TT.up} (−${Math.max(0,TT.up-S.trust)})${TT.up>TRUST_UP?' · 경쟁↑':''}`:`선발 · 유지 기준 ${TT.down}`;
     const du=ev.type!=='nat'?((DUTIES[p.pos]||DUTIES.FW)[tacticOf(ev.me).id]||DUTIES.FW.counter):null; const ov=du?objView(mode==='chance'?fitObjsFor(dutyObjs(du),chanceN(isBenched()?60:0)):dutyObjs(du)):[]; /* v160: 찬스 모드는 경기에서 실제로 받는 목표 그대로 (예전엔 홈 '좋은 침투 3회' → 경기 '유효 슈팅 1회') */
     const chips=[]; { const bg=bigMatch(ev); if(bg) bg.tags.forEach(t=>chips.push(`<span class="pill acc">${esc((bg.last&&t!=='친정팀전'?'최종전 · ':'')+t)}</span>`)); } if(S.rival&&S.rival.club===opp.id&&!chips.some(c=>/라이벌전/.test(c))) chips.push(`<span class="pill info">라이벌전</span>`); if(S.echo&&S.echo.left>0) chips.push(`<span class="pill ${S.echo.neg?'bad':'good'}">${S.echo.neg?'감독 냉랭':'팬 응원'}</span>`); if(S.startLock>0) chips.push('<span class="pill acc">선발 약속</span>'); if(S.scout&&S.scout.visit&&CLUBS[S.scout.visit]&&ev.type!=='nat') chips.push(`<span class="pill info">👀 ${esc(CLUBS[S.scout.visit].short||CLUBS[S.scout.visit].name)} 스카우트</span>`); if(adaptPen()) chips.push(`<span class="pill bad">적응 중 · 능력치 −${adaptPen()} · ${S.adaptL.left}경기 남음</span>`); if(winOpen()) chips.push(`<span class="pill info">${S.win.k==='summer'?'여름':'겨울'} 이적시장 · ${winLeft()}R 남음</span>`);
-    const MODES=[['chance','찬스',benchNow?'60′ 투입 · 보상 100%':(S.seenChanceTip?'보상 100%':'찬스만 직접 · 보상 100%')],['play','풀경기',benchNow?'60′부터 · 보상 100%':'90분 · 보상 100%'],['auto','자동','보상 45%']].concat(isL?[['batch','5경기','보상 45% · 컵·라이벌전 앞 정지']]:[]);
+    const MODES=[['chance','찬스','찬스 장면만 직접 뜁니다'],['play','풀경기',benchNow?'60′부터 직접 뜁니다':'경기 내내 직접 뜁니다'],['auto','자동','결과만 바로 봅니다']].concat(isL?[['batch','5경기','컵·라이벌전 앞에서 멈춤']]:[]); /* v223: 방식 설명 한 줄 */
     const md2=MODES.find(x=>x[0]===mode)||(mode==='batch'?MODES.find(x=>x[0]==='auto'):null)||MODES[0]; /* v185: '5경기'를 쓰던 사람이 대표 경기(5경기 칸 없음)를 만나면 '자동'으로 — 예고 없이 '찬스' 실경기로 들어가던 것 */
     const tl=(S.trustLog||[]).slice(0,2);
     const card=h(`<div class="card nm2${(S.player.career.apps||0)<1&&S.season===1&&ev.type!=='pro'&&!S.prologue?' newbie':''}">
       <div class="nm2-h u2"><span>${luc('landmark',20)} 다음 경기</span>${(()=>{ const bg=bigMatch(ev); const sc=S.scout&&S.scout.visit&&CLUBS[S.scout.visit]&&ev.type!=='nat'&&!injNow&&!outNow?`<b class="hm-scout">${luc('eye',16)} ${esc(CLUBS[S.scout.visit].short||CLUBS[S.scout.visit].name)} 스카우트 참관</b>`:''; const st=storyNow(); const sq=!bg&&st&&stQual(st,ev)?`<b class="nm2-big sty" title="직접 뛰면 시즌 이야기 임무에 셈">📖 임무 경기 ${Math.min(stVal(st),st.n)}/${st.n}</b>`:''; /* v173 */ return (bg?`<b class="nm2-big">${esc((bg.last?'최종전 · ':'')+bg.tags[0])}${bg.tags.length>1?' 외':''}</b>`:'')+sq+sc; })()}</div>
-      ${(()=>{ const nm=c=>esc(c.nat?c.name:(tShort(c))); const meT=`<div class="tm mine">${crestSVG(ev.me,60)}<b>${nm(ev.me)}</b></div>`, opT=`<div class="tm" data-club="${esc(opp.id)}">${crestSVG(opp,60)}<b>${nm(opp)}</b></div>`; return `<div class="nm2-vs">${home?meT:opT}<div class="vs">VS<i>${esc(ev.label)} · ${home?'홈':'원정'}</i></div>${home?opT:meT}</div>`; })()}
-      ${injNow?`<div class="ribbon u2 out">${luc('ban',18)} 결장</div><div class="inj-why">부상 회복 중</div>`:ev.type!=='nat'?`<div class="ribbon u2 ${benchNow||outNow?'bench':''} ${outNow?'out':''} ${benchNow&&!outNow?'big':''}">${outNow?'명단 제외':benchNow?`${luc('repeat',18)} 60′ 교체 투입`:'선발'}</div>${outNow?`<div class="inj-why out-why">${esc(String(sel&&sel.why||'감독 신뢰 부족').replace(/ ?\(명단 제외\)|로 명단 제외/,''))}${extraDone()?'':' · 추가 훈련으로 신뢰 +2'}</div>`:''}${rusty()?`<div class="inj-why rust-why">경기 감각 ↓ · 훈련 −25% · 대표팀 제외${winOpen()?' · 임대 제안 확인':''}</div>`:''}${S.trust!=null&&!gu?`<div class="tstrip hm-st ${benchNow?'':'on'}"><div class="row between"><small>감독 신뢰 <b>${S.trust}</b>${tl.length?` · <span class="tl">${tl.map(x=>`${x.d>0?'+':''}${x.d} ${esc(x.why)}`).join(' · ')}</span>`:''}</small><small>${trustTxt}</small></div><div class="tbar"><i style="width:${S.trust}%"></i><u style="left:${TT.up}%"></u></div></div>`:gu?`<div class="tstrip hm-st on"><div class="row between"><small>🛡 선발 보장 <b>${GUAR_N-(S.guarN==null?GUAR_N:S.guarN)}/${GUAR_N}</b>경기</small><small>감독 신뢰 <b>${S.trust==null?'-':S.trust}</b> · 끝나면 신뢰로 경쟁</small></div><div class="tbar"><i style="width:${S.trust||0}%"></i><u style="left:${TT.up}%"></u></div></div>`:''}`:`<div class="ribbon">${startTxt}</div>`}
+      ${(()=>{ const nm=c=>esc(c.nat?c.name:(tShort(c))); const meT=`<div class="tm mine">${crestSVG(ev.me,60)}<b>${nm(ev.me)}</b></div>`, opT=`<div class="tm" data-club="${esc(opp.id)}">${crestSVG(opp,60)}<b>${nm(opp)}</b></div>`; return `<div class="nm2-vs">${home?meT:opT}<div class="vs">VS<i>${esc(String(ev.label).replace(/(\d+)라운드/,'$1R'))}<br>${home?'홈':'원정'}</i></div>${home?opT:meT}</div>`; })()}
+      ${injNow?`<div class="pr st out"><span class="k">${luc('shirt',18)} 출전</span><b class="v">결장</b><div class="inj-why">부상 회복 중</div></div>`:ev.type!=='nat'?`<div class="pr st ${outNow?'out':benchNow?'bench':'ok'}"><span class="k">${luc('shirt',18)} 출전</span><b class="v">${outNow?'명단 제외':benchNow?'60′ 교체 투입':'선발'}</b>${outNow?`<div class="inj-why out-why">${esc(String(sel&&sel.why||'감독 신뢰 부족').replace(/ ?\(명단 제외\)|로 명단 제외/,''))}${extraDone()?'':' · 추가 훈련으로 신뢰 +2'}</div>`:''}${rusty()?`<div class="inj-why rust-why">경기 감각 ↓ · 훈련 −25% · 대표팀 제외${winOpen()?' · 임대 제안 확인':''}</div>`:''}</div>${S.trust!=null&&!gu?`<div class="tstrip hm-st ${benchNow?'':'on'}"><div class="row between"><small>감독 신뢰 <b>${S.trust}</b>${tl.length?` · <span class="tl">${tl.map(x=>`${x.d>0?'+':''}${x.d} ${esc(x.why)}`).join(' · ')}</span>`:''}</small><small>${trustTxt}</small></div><div class="tbar"><i style="width:${S.trust}%"></i><u style="left:${TT.up}%"></u></div></div>`:gu?`<div class="tstrip hm-st on"><div class="row between"><small>🛡 선발 보장 <b>${GUAR_N-(S.guarN==null?GUAR_N:S.guarN)}/${GUAR_N}</b>경기</small><small>감독 신뢰 <b>${S.trust==null?'-':S.trust}</b> · 끝나면 신뢰로 경쟁</small></div><div class="tbar"><i style="width:${S.trust||0}%"></i><u style="left:${TT.up}%"></u></div></div>`:''}`:`<div class="pr st"><span class="k">${luc('shirt',18)} 출전</span><b class="v">${startTxt}</b></div>`}
       ${du&&!injNow&&!outNow?`<details class="hm-goal"><summary><span>${luc('target',20)} 목표</span><b>${esc(ov[0].t)}</b>${ov[0].merged?`<small>· ${ov[0].merged.n}회 보너스</small>`:ov[1]?`<small>☆ ${esc(ov[1].t)}</small>`:''}<i>역할 ▾</i></summary><div class="prep-d"><b>${du.t}</b> · ${du.d}</div></details>`:''}
-      ${ev.type!=='nat'&&!(p.injury>0)?(()=>{ const ws=weekState(); return `<button class="hm-row hm-wk ${S.weekAct?'done':''}" data-row="week"><span class="l">${luc('calendar',18)} ${S.weekAct?'이번 주':'주간 훈련'}</span><span class="v ${ws[1]}">${S.weekAct?ws[0]+' 완료 ✓':ws[0]+' ›'}</span><span class="c"></span></button>`; })():''}${ev.type==='league'?potmRow():''}
-      ${outNow&&p.injury<=0&&ev.type!=='nat'?`<button class="hm-row hm-wk ${extraDone()?'done':''}" data-row="extra" type="button"><span class="l">${luc('dumbbell',18)} 추가 훈련</span><span class="v">${extraDone()?'완료 ✓':S.trust!=null?'신뢰 +2 · 선택 ›':'선택 ›'}</span><span class="c"></span></button>`:''}${p.injury>0||outNow?`<div class="out2"><button class="btn primary block big" id="btn-auto">${p.injury>1?`${p.injury}경기 넘기기 ▶▶`:'결과 보기 ›'}</button>${p.injury>0?`<button class="btn block big" id="btn-rehab">${luc('bandage',18)} 재활 선택</button>`:isL?`<button class="btn block big" id="btn-auto5">5경기 넘기기 ▶▶</button>`:''}</div>`:
-        `<button class="btn primary block big go-btn" id="btn-go">${md2[0]==='auto'?'결과 보기 ▶▶':md2[0]==='batch'?'5경기 진행 ▶▶':'경기 시작 ▶'}</button><div class="hm-mode"><div class="segs mode4" id="sel-mode">${MODES.map(([k,t])=>`<button class="${k===md2[0]?'on':''}" data-mode="${k}">${t}<i class="md-r ${k==='auto'||k==='batch'?'lo':''}">성장 ${k==='auto'||k==='batch'?'45':'100'}%</i></button>`).join('')}</div><small class="mode-d">${md2[2]}</small></div>`}
+      ${ev.type!=='nat'&&!(p.injury>0)?(()=>{ const ws=weekState(); return `<button class="hm-row hm-wk ${S.weekAct?'done':''}" data-row="week"><span class="l">${luc('calendar',18)} 훈련</span><span class="v ${ws[1]}">${S.weekAct?ws[0]+' 완료 ✓':ws[0]}</span><span class="c"></span></button>`; })():''}${ev.type==='league'?potmRow():''}
+      ${outNow&&p.injury<=0&&ev.type!=='nat'?`<button class="hm-row hm-wk ${extraDone()?'done':''}" data-row="extra" type="button"><span class="l">${luc('dumbbell',18)} 추가 훈련</span><span class="v">${extraDone()?'완료 ✓':S.trust!=null?'신뢰 +2 · 선택':'선택'}</span><span class="c"></span></button>`:''}${p.injury>0||outNow?`<div class="out2"><button class="btn primary block big" id="btn-auto">${p.injury>1?`${p.injury}경기 넘기기 ▶▶`:'결과 보기 ›'}</button>${p.injury>0?`<button class="btn block big" id="btn-rehab">${luc('bandage',18)} 재활 선택</button>`:isL?`<button class="btn block big" id="btn-auto5">5경기 넘기기 ▶▶</button>`:''}</div>`:
+        `<button class="btn primary block big go-btn" id="btn-go">${md2[0]==='auto'?'결과 보기 ▶▶':md2[0]==='batch'?'5경기 진행 ▶▶':'경기 시작 ▶'}</button><div class="hm-mode"><div class="segs mode4" id="sel-mode">${MODES.map(([k,t])=>`<button class="${k===md2[0]?'on':''}" data-mode="${k}">${t}<i class="md-r ${k==='auto'||k==='batch'?'lo':''}">${k==='auto'||k==='batch'?'45':'100'}%</i></button>`).join('')}</div><small class="mode-d">${md2[2]} · <b class="${md2[0]==='auto'||md2[0]==='batch'?'lo':''}">보상 ${md2[0]==='auto'||md2[0]==='batch'?'45':'100'}%</b></small></div>`}
     </div>`);
     grid.append(card);
     card.querySelector('#sel-mode')?.addEventListener('click',e=>{ const b=e.target.closest('button[data-mode]'); if(!b) return; renderHome.mode=b.dataset.mode; renderHub(); });
@@ -5387,14 +5387,14 @@ function renderHome(){
     wc.querySelector('.wk-one').onclick=()=>weekSheet(); side.append(wc); }
   { const G=sgEnsure(); if(G){ const done=G.goals.filter(sgDone).length;
     try{ const C=S.chal; const cd=C&&C.id&&!C.done&&C.season===S.season&&CHALLENGES.find(x=>x.id===C.id); if(cd){ const hs=(S.history||[]).filter(m=>m.season===S.season&&m.type==='league'&&!m.injured); let pr=''; if(C.id==='bench') pr=`선발 ${hs.filter(m=>!m.bench).length}/16경기`; else if(C.id==='invin') pr=C.fail?'실패':`무패 ${hs.length}경기`; else if(C.id==='comeback'){ const rt=hs.filter(m=>m.rating>0); pr=`평점 ${rt.length?(rt.reduce((a,m)=>a+m.rating,0)/rt.length).toFixed(2):'-'} · ${rt.length}/12경기`; } else if(C.id==='golden'){ const me=scorerTable(divOf(S.clubId).id,'g').find(r=>r.me); pr=`${me?me.g:0}골`; } else { const st=standings(divOf(S.clubId).id); pr=`현재 ${st.findIndex(x=>x.c===S.clubId)+1}위`; } const cc=h(`<div class="card u2c chal2" data-pin><div class="ch2-t"><i>${cd.ic}</i><b>${cd.t}</b></div><div class="ch2-p ${C.fail?'f':''}">${pr}</div><small>목표 · ${CHAL_SHORT[C.id]||cd.goal}</small></div>`); (typeof side!=='undefined'&&side?side:box).append(cc); } }catch(e){}
-    const gc=h(`<div class="card sgoal u2c" ${innerWidth>=720&&LAND_MQ.matches?'data-pin':''}><div class="u2h">${luc('flag',20)} 시즌 목표<span class="form5 sm sg-f">${formChips().replace(/>승</g,'>W<').replace(/>무</g,'>D<').replace(/>패</g,'>L<')}</span></div><div class="sh" hidden><b>시즌 목표</b><small>${G.vow==='bold'?'🔥 큰소리 · 보상 1.5배':G.vow?'🙂 차분하게':'감독이 정한 목표'} · ${done}/${G.goals.length}</small></div>
+    const gc=h(`<div class="card sgoal u2c" ${innerWidth>=720&&LAND_MQ.matches?'data-pin':''}><div class="u2h">${luc('flag',20)} 시즌 목표<span class="form5 sm sg-f">${formChips().replace(/>승</g,'>W<').replace(/>무</g,'>D<').replace(/>패</g,'>L<').replace(/>-</g,'><')}</span></div><div class="sh" hidden><b>시즌 목표</b><small>${G.vow==='bold'?'🔥 큰소리 · 보상 1.5배':G.vow?'🙂 차분하게':'감독이 정한 목표'} · ${done}/${G.goals.length}</small></div>
       ${G.goals.map(g=>{ const dn=sgDone(g); return `<div class="sg ${dn?'done':''}"><div class="row between"><span>${g.team?'🏟':g.k==='avg'?'⭐':'⚽'} ${esc(g.k==='g'?'득점':g.k==='avg'?'평점':g.k==='ga'?'공격 포인트':g.k==='apps'?'출전':g.t)}</span><b>${dn?'✅ ':''}${sgFmt(g)}</b></div><div class="bar m"><i style="width:${Math.round(sgPct(g)*100)}%"></i></div></div>`; }).join('')}
-      ${(()=>{ let s2=''; { const st=storyNow(); if(st){ const v=stVal(st); s2+=`<div class="sg sg-x sty ${st.done?'done':''}" data-sty="1"><div class="row between"><span>📖 ${esc(st.t)}</span><b class="num">${st.done?'✅ ':''}${Math.min(v,st.n)}/${st.n}</b></div><div class="bar m"><i style="width:${Math.round(Math.min(1,v/st.n)*100)}%"></i></div><small>${esc(st.lab)}${st.done?' · 완수':` · 완수하면 포인트 +${st.pt}`}</small></div>`; } } /* v172 */ const Q=raceInfo(); if(Q&&Q.show) s2+=`<div class="sg sg-x"><div class="row between"><span>🏁 ${Q.lab} 레이스</span><b>${Q.first?(Q.gap===0?'공동 1위':'1위'):Q.rank+'위'}</b></div><small>${esc(Q.first?(Q.gap===0?`${josa(Q.oname,'과','와')} 동률`:`2위 ${josa(Q.oname,'과','와')} ${-Q.gap}${Q.u} 차`):`1위 ${josa(Q.oname,'과','와')} ${Q.gap}${Q.u} 차`)}</small></div>`; { try{ const C9=cmNext(); if(C9&&(S.player.career.apps||0)>0) s2+=`<div class="sg sg-x cmg"><div class="row between"><span>🎖 커리어 목표 · ${esc(C9.t)}</span><b class="num">${Math.min(C9.v,C9.n)}/${C9.n}</b></div><div class="bar m"><i style="width:${Math.round(Math.min(1,C9.v/C9.n)*100)}%"></i></div><small>달성하면 능력치 포인트 +${C9.pt} · 명성 +${C9.rep}</small></div>`; }catch(e){} } /* v169 */
-      { try{ if(!S.prologue&&(S.player.career.apps||0)>0){ const k=legMain(); const r=legRank(k); s2+=`<div class="sg sg-x lgd" data-lgk="${k}"><div class="row between"><span>${luc('crown',16)||'👑'} ${esc(r.t)}</span><b>${r.ranked?r.rank+'위':'순위 밖'}</b></div><small>${esc(r.ranked?(r.next?`${r.next.name}까지 ${r.gap}${r.u}`:'역대 1위'):`${LEG_LISTS[k].L.length}위까지 ${r.last.v-r.v+1}${r.u}`)}</small></div>`;
-      const d0=divOf(S.clubId); if(d0&&(S.pstats&&S.pstats.me&&S.round>=6)){ seasonCeremony(d0.id); const C=seasonCeremony._cands||[]; const mi=C.findIndex(x=>x.me); if(mi>=0&&mi<10) s2+=`<div class="sg sg-x poy" data-poy="1"><div class="row between"><span>${luc('award',16)||'🏅'} 올해의 선수 레이스</span><b>${mi+1}위</b></div><small>${mi===0?`2위 ${esc(C[1]?C[1].name:'')}와 ${(C[0].sc-(C[1]?C[1].sc:0)).toFixed(1)}점 차`:`1위 ${esc(C[0].name)}와 ${(C[0].sc-C[mi].sc).toFixed(1)}점 차`}</small></div>`; } } }catch(e){}
-    const BR=buyRec(), BG=BR?null:bigGoal(); /* v177b: 살 수 있는 것은 '지금 할 일'로 옮김 */ if(BG) s2+=`<div class="sg sg-x bgl" data-bgk="${BG.k}"><div class="row between"><span>💰 ${esc(BG.t)}</span><b>${fmtMoney(Math.min(S.player.money,BG.pr))} / ${fmtMoney(BG.pr)}</b></div><div class="bar m"><i style="width:${Math.min(100,Math.round(S.player.money/BG.pr*100))}%"></i></div></div>`; } const R=radarInfo(); if(R) s2+=`<div class="sg sg-x rd"><div class="row between"><span>🔭 ${esc(tShort(R.c))}${R.visit?' <i class="vz">참관 예정</i>':''}</span><b>${R.ready?'제안 준비':R.v+'/70'}</b></div><div class="bar m"><i style="width:${Math.min(100,Math.round(R.v/70*100))}%"></i></div><small>${esc(radarTxt(R).replace(/^다음 경기 스카우트 참관 · /,''))}</small></div>`; return s2; })()}
+      ${(()=>{ let s2=''; { const st=storyNow(); if(st){ const v=stVal(st); s2+=`<div class="sg sg-x sty ${st.done?'done':''}" data-sty="1"><div class="row between"><span>📖 ${esc(st.t)}</span><b class="num">${st.done?'✅ ':''}${Math.min(v,st.n)}/${st.n}</b></div><div class="bar m"><i style="width:${Math.round(Math.min(1,v/st.n)*100)}%"></i></div><small>${esc(st.lab)}${st.done?' · 완수':` · 완수하면 포인트 +${st.pt}`}</small></div>`; } } /* v172 */ const Q=raceInfo(); if(Q&&Q.show) s2+=`<div class="sg sg-x nb"><div class="row between"><span>🏁 ${Q.lab} 레이스</span><b>${Q.first?(Q.gap===0?'공동 1위':'1위'):Q.rank+'위'}</b></div><small>${esc(Q.first?(Q.gap===0?`${josa(Q.oname,'과','와')} 동률`:`2위 ${josa(Q.oname,'과','와')} ${-Q.gap}${Q.u} 차`):`1위 ${josa(Q.oname,'과','와')} ${Q.gap}${Q.u} 차`)}</small></div>`; { try{ const C9=cmNext(); if(C9&&(S.player.career.apps||0)>0) s2+=`<div class="sg sg-x cmg"><div class="row between"><span>🎖 <u class="sg-pre">커리어 목표 · </u>${esc(C9.t)}</span><b class="num">${Math.min(C9.v,C9.n)}/${C9.n}</b></div><div class="bar m"><i style="width:${Math.round(Math.min(1,C9.v/C9.n)*100)}%"></i></div><small>달성하면 능력치 포인트 +${C9.pt} · 명성 +${C9.rep}</small></div>`; }catch(e){} } /* v169 */
+      { try{ if(!S.prologue&&(S.player.career.apps||0)>0){ const k=legMain(); const r=legRank(k); s2+=`<div class="sg sg-x lgd nb${r.ranked?'':' ur'}" data-lgk="${k}"><div class="row between"><span>${luc('crown',16)||'👑'} ${esc(r.t)}</span><b>${r.ranked?r.rank+'위':`<span class="sg-v1">순위 밖</span><span class="sg-v2">${esc(`${LEG_LISTS[k].L.length}위까지 ${r.last.v-r.v+1}${r.u}`)}</span>`}</b></div><small>${esc(r.ranked?(r.next?`${r.next.name}까지 ${r.gap}${r.u}`:'역대 1위'):`${LEG_LISTS[k].L.length}위까지 ${r.last.v-r.v+1}${r.u}`)}</small></div>`;
+      const d0=divOf(S.clubId); if(d0&&(S.pstats&&S.pstats.me&&S.round>=6)){ seasonCeremony(d0.id); const C=seasonCeremony._cands||[]; const mi=C.findIndex(x=>x.me); if(mi>=0&&mi<10) s2+=`<div class="sg sg-x poy nb" data-poy="1"><div class="row between"><span>${luc('award',16)||'🏅'} 올해의 선수 레이스</span><b>${mi+1}위</b></div><small>${mi===0?`2위 ${esc(C[1]?C[1].name:'')}와 ${(C[0].sc-(C[1]?C[1].sc:0)).toFixed(1)}점 차`:`1위 ${esc(C[0].name)}와 ${(C[0].sc-C[mi].sc).toFixed(1)}점 차`}</small></div>`; } } }catch(e){}
+    const BR=buyRec(), BG=BR?null:bigGoal(); /* v177b: 살 수 있는 것은 '지금 할 일'로 옮김 */ if(BG) s2+=`<div class="sg sg-x bgl wide" data-bgk="${BG.k}"><div class="row between"><span>💰 ${esc(BG.t)}</span><b>${fmtMoney(Math.min(S.player.money,BG.pr))}/${fmtMoney(BG.pr)}</b></div><div class="bar m"><i style="width:${Math.min(100,Math.round(S.player.money/BG.pr*100))}%"></i></div></div>`; } const R=radarInfo(); if(R) s2+=`<div class="sg sg-x rd${R.visit?' vis':''}"><div class="row between"><span>${luc('eye',16)||'🔭'} ${esc(tShort(R.c))} 관심${R.visit?' <i class="vz">참관 예정</i>':''}</span><b>${R.ready?'제안 준비':R.v+'/70'}</b></div><div class="bar m"><i style="width:${Math.min(100,Math.round(R.v/70*100))}%"></i></div><small>${esc(radarTxt(R).replace(/^다음 경기 스카우트 참관 · /,''))}</small></div>`; return s2; })()}
       ${G.vow||S.round>3?'':`<div class="vow"><small>시즌 각오</small><div class="row" style="gap:6px"><button class="btn sm" data-vow="humble">🙂 차근차근</button><button class="btn sm" data-vow="bold">🔥 도전<small>목표 +25% · 보상 1.5배</small></button></div></div>`}</div>`);
-    gc.addEventListener('click',e=>{ if(e.target.closest('[data-sty]')){ svModal(true); return; } if(e.target.closest('[data-lgk]')){ legModal(e.target.closest('[data-lgk]').dataset.lgk); return; } if(e.target.closest('[data-poy]')){ poyModal(); return; } const bg=e.target.closest('[data-bgk]'); if(bg){ goKey('shop:life'); if(bg.dataset.bgk==='hc') setTimeout(()=>{ try{ hcModal(); }catch(_){} },60); return; } const b=e.target.closest('[data-vow]'); if(!b) return; sgVow(b.dataset.vow); toast(b.dataset.vow==='bold'?'목표가 올라갔음. 해내면 보상 1.5배':'목표 그대로 · 차분하게 진행'); renderHub(); }); side.append(gc); } }
+    gc.addEventListener('click',e=>{ if(e.target.closest('[data-sty]')){ svModal(true); return; } if(e.target.closest('[data-lgk]')){ legModal(e.target.closest('[data-lgk]').dataset.lgk); return; } if(e.target.closest('[data-poy]')){ poyModal(); return; } const bg=e.target.closest('[data-bgk]'); if(bg){ goKey('shop:life'); if(bg.dataset.bgk==='hc') setTimeout(()=>{ try{ hcModal(); }catch(_){} },60); return; } { const sx=e.target.closest('.sg'), sm=sx&&sx.querySelector(':scope>small'); if(sm&&LAND_MQ.matches&&sm.textContent.trim()){ toast(sm.textContent.trim()); return; } } /* v223 */ const b=e.target.closest('[data-vow]'); if(!b) return; sgVow(b.dataset.vow); toast(b.dataset.vow==='bold'?'목표가 올라갔음. 해내면 보상 1.5배':'목표 그대로 · 차분하게 진행'); renderHub(); }); side.append(gc); if(LAND_MQ.matches&&gc.hasAttribute('data-pin')){ const fitG=()=>{ try{ if(!gc.isConnected||!gc.offsetParent||!gc.closest('.fl-col')) return; /* 가로 맞춤 배치가 끝난 뒤에만 */ const lim=Math.min(gc.getBoundingClientRect().bottom,innerHeight)-3; const over=()=>[...gc.querySelectorAll('.sg,.vow')].some(e=>e.offsetParent&&e.getBoundingClientRect().bottom>lim); for(const q of ['.lgd.ur','.poy','.bgl','.lgd','.rd','.cmg','.sg-x']){ if(!over()) break; const L=[...gc.querySelectorAll('.sg'+q)].filter(e=>e.offsetParent); while(L.length&&over()) L.pop().style.setProperty('display','none','important'); } }catch(e){} }; requestAnimationFrame(fitG); setTimeout(fitG,140); } /* v223 */ } }
   { const rc=h(`<div class="card u2c h2rec"><div class="u2h">${luc('chart-column',20)} 최근 경기</div><div class="form5 big">${formChips().replace(/>승</g,'>W<').replace(/>무</g,'>D<').replace(/>패</g,'>L<')}</div></div>`); void rc; /* v118: 최근 경기는 시즌 목표 머리줄로 */
     const lv=[4,8].concat(SKILLS.map(k=>k.lvl||0)).filter(l=>l>p.level).sort((a,b)=>a-b)[0]; void lv; }
   const extra=h(`<div class="home-extra" hidden></div>`); box.append(extra); extra.append(h(`<div class="mood">${md[0]} ${esc(md[1])}</div>`)); [...box.querySelectorAll(':scope>.card.slim, :scope>.card:not(.h2me)')].forEach(c=>{ if(c.parentElement===box) extra.append(c); }); { const fw0=side.querySelector(':scope>.card:not(.sgoal):not(.h2rec):not(.chal2):not(.rcv2):not(.nact)'); if(fw0&&!fw0.classList.contains('h2ul')) extra.append(fw0); }
@@ -12123,8 +12123,200 @@ function fitNow(){ if(fitBusy) return; fitBusy=true; try{ const p=document.query
 (function(){ const _rh=renderHub; let pend=null; const tryRe=()=>{ if(!pend) return; if(document.querySelector('.hub-modal')){ setTimeout(tryRe,250); return; } const f=pend; pend=null; try{ f(); }catch(e){} };
   renderHub=function(){ const mm=document.querySelector('.hub-modal.more-m'); const re=mm&&mm._re; if(re){ mm.remove(); } const r=_rh.apply(this,arguments); if(re){ pend=re; setTimeout(tryRe,0); } return r; }; })();
 </script>
+<style>
+/* v223: 메인 화면 정리 — 글자 5단계 · 굵기 2가지(600·800) · 경기 카드 줄을 한 모양으로 · 경기 방식 설명 한 줄 · 시즌 목표 한 줄씩 · 왼쪽 탭 꽉 채움
+   가로 폰은 .fl-row가 0.8배로 줄어 보이므로 --u=1.25px(화면에 12·13.5·15·17·20px), 그 밖은 1.1px(13.2·14.9·16.5·18.7·22px) */
+#screen-hub{--u:1.1px;--ink3:#16213a;--mut3:#566176;--line3:#e6dcc6}
+body.land-fit #screen-hub{--u:1.25px}
+
+/* ── 머리줄: 홈에서는 '커리어 홈' 대신 시즌·라운드를 글자로만 ── */
+html body #screen-hub#screen-hub[data-home] #hub-title{display:none!important}
+html body #screen-hub#screen-hub[data-home] .hh-r .hh-ss{display:none!important}
+html body #screen-hub#screen-hub[data-home] #hub-name2{display:inline-flex!important;align-items:center;gap:6px;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#c9d5ea!important;font-size:13.5px!important;font-weight:600!important;line-height:1.3!important}
+html body #screen-hub#screen-hub[data-home] #hub-name2::before{display:none!important}
+html body #screen-hub#screen-hub #hub-name2 svg{width:15px;height:15px;flex:none;opacity:.85}
+html body #screen-hub#screen-hub .hh-r .hh-ss{border:0!important;background:none!important;box-shadow:none!important;padding:0 4px 0 0!important;color:#c9d5ea!important;font-size:13.5px!important;font-weight:600!important}
+html body #screen-hub#screen-hub .hh-r .hh-ss::before{display:none!important}
+html body #screen-hub#screen-hub .hub-head .money .v{font-size:17px!important}
+@media (max-width:640px){
+  html body #screen-hub#screen-hub .hub-head .hh-l{gap:0!important}
+  html body #screen-hub#screen-hub #hub-title{line-height:1.2!important}
+  html body #screen-hub#screen-hub #hub-name2{font-size:13.2px!important;line-height:1.25!important}
+  html body #screen-hub#screen-hub[data-home] #hub-name2{font-size:16.5px!important;font-weight:800!important;color:#fff!important}
+  html body #screen-hub#screen-hub .hub-head .money .v{font-size:18.7px!important}
+  html body #screen-hub#screen-hub .tabs button{font-size:13.2px!important}
+}
+
+/* ── 왼쪽 탭(가로): 다섯 칸을 늘려 위아래를 꽉 채움 ── */
+@media (orientation:landscape) and (max-height:520px){
+  html body #screen-hub#screen-hub .tabs{justify-content:stretch!important;gap:6px!important}
+  html body #screen-hub#screen-hub .tabs button{flex:1 1 0!important;gap:4px!important;font-size:12px!important;font-weight:600!important;justify-content:center!important}
+  html body #screen-hub#screen-hub .tabs button.on{font-weight:800!important}
+  html body #screen-hub#screen-hub .tabs .ti svg{width:22px!important;height:22px!important}
+  html body #screen-hub#screen-hub .tabs button .dot{top:calc(50% - 25px)!important;right:calc(50% - 19px)!important}
+}
+
+/* ── 카드 제목 ── */
+html body #screen-hub #tab-home .nm2 .nm2-h span,html body #screen-hub #tab-home .u2h{font-size:calc(15*var(--u))!important;font-weight:800!important}
+
+/* ── 내 선수 ── */
+html body #screen-hub #tab-home .h2me .h2nm{display:flex!important;align-items:center;gap:calc(6*var(--u));font-size:calc(17*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .h2nm{white-space:nowrap}
+html body #screen-hub #tab-home .h2me .h2nm>span:first-child{flex:none;white-space:nowrap}
+html body #screen-hub #tab-home .h2me .h2nm .pos{flex:none;font-style:normal;font-size:calc(12*var(--u));font-weight:800;color:#0c3b2e;background:#c9f3e2;border-radius:calc(5*var(--u));padding:0 calc(6*var(--u));line-height:calc(18*var(--u))}
+html body #screen-hub #tab-home .h2me .ovrT small{font-size:calc(12*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .condB span{font-size:calc(13.5*var(--u))!important;font-weight:600!important}
+html body #screen-hub #tab-home .h2me .condB b{font-size:calc(15*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .h2xp .lv{font-size:calc(13.5*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .h2xp small{font-family:inherit!important;font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important}
+body.land-fit #screen-hub #tab-home .h2me .ovrT b{font-size:calc(17*var(--u))!important}
+
+/* ── 다음 경기: 대진 ── */
+html body #screen-hub #tab-home .nm2 .nm2-vs .vs{font-size:calc(20*var(--u))!important;font-weight:800!important;color:#3b4660!important}
+html body #screen-hub #tab-home .nm2 .nm2-vs .vs i{background:none!important;padding:0!important;font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important;line-height:1.35!important;margin-top:calc(2*var(--u))!important}
+html body #screen-hub #tab-home .nm2 .nm2-vs .tm b{font-size:calc(15*var(--u))!important;font-weight:800!important;line-height:1.2!important}
+body.land-fit #screen-hub #tab-home .nm2 .nm2-h{padding-block:calc(4*var(--u))!important;margin-bottom:calc(2*var(--u))!important;min-height:0!important}
+body.land-fit #screen-hub #tab-home .nm2 .nm2-vs{padding:calc(2*var(--u)) 0 calc(3*var(--u))!important;margin:0!important;min-height:0!important;align-items:center!important}
+body.land-fit #screen-hub #tab-home .nm2 .nm2-vs .emb{width:calc(42*var(--u))!important;height:calc(42*var(--u))!important}
+body.land-fit #screen-hub #tab-home .nm2 .nm2-vs .tm b{margin-top:calc(1*var(--u))!important}
+
+/* ── 다음 경기: 출전 · 목표 · 훈련을 같은 모양의 줄로 (전에는 알약 · 테두리 줄 · 채운 줄) ── */
+html body #screen-hub #tab-home .nm2 .pr,html body #screen-hub #tab-home .nm2 .hm-goal,html body #screen-hub #tab-home .nm2 .hm-row:not(.potm){box-sizing:border-box;width:100%;margin:0!important;padding:0 calc(2*var(--u))!important;background:none!important;border:0!important;border-top:calc(1*var(--u)) solid var(--line3)!important;border-radius:0!important;box-shadow:0 calc(1*var(--u)) 0 var(--line3)!important;color:var(--ink3)!important;font-family:inherit;text-align:left;position:relative;flex:none}
+html body #screen-hub #tab-home .nm2 .pr.st{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:calc(10*var(--u));min-height:calc(36*var(--u))}
+html body #screen-hub #tab-home .nm2 .hm-goal summary{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center;gap:calc(10*var(--u))!important;min-height:calc(36*var(--u));padding:0!important;white-space:nowrap;pointer-events:none}
+html body #screen-hub #tab-home .nm2 .hm-row:not(.potm){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:calc(10*var(--u));min-height:calc(36*var(--u));cursor:pointer;-webkit-appearance:none;appearance:none}
+body.land-fit #screen-hub #tab-home .nm2 .pr.st,body.land-fit #screen-hub #tab-home .nm2 .hm-goal summary,body.land-fit #screen-hub #tab-home .nm2 .hm-row:not(.potm){min-height:calc(30*var(--u))!important}
+html body #screen-hub #tab-home .nm2 .hm-row .l::after,html body #screen-hub #tab-home .nm2 .hm-row .l::before,html body #screen-hub #tab-home .nm2 .hm-row .v::before{content:none!important;display:none!important}
+html body #screen-hub #tab-home .nm2 .pr .k,html body #screen-hub #tab-home .nm2 .hm-goal summary span,html body #screen-hub #tab-home .nm2 .hm-row .l{display:inline-flex!important;align-items:center;gap:calc(6*var(--u))!important;font-size:calc(13.5*var(--u))!important;font-weight:600!important;color:var(--mut3)!important;padding:0!important;border:0!important;white-space:nowrap}
+html body #screen-hub #tab-home .nm2 .pr .k svg,html body #screen-hub #tab-home .nm2 .hm-goal summary span svg,html body #screen-hub #tab-home .nm2 .hm-row .l svg{width:calc(16*var(--u))!important;height:calc(16*var(--u))!important;flex:none;color:#7a8499!important}
+html body #screen-hub #tab-home .nm2 .pr .v,html body #screen-hub #tab-home .nm2 .hm-goal summary b,html body #screen-hub #tab-home .nm2 .hm-row .v{font-size:calc(15*var(--u))!important;font-weight:800!important;color:var(--ink3)!important;text-align:right!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0!important;background:none!important}
+html body #screen-hub #tab-home .nm2 .pr.st.ok .v,html body #screen-hub #tab-home .nm2 .hm-row.done .v{color:#0e7c62!important}
+html body #screen-hub #tab-home .nm2 .pr.st.out .v{color:#b3261e!important}
+html body #screen-hub #tab-home .nm2 .hm-row .c{display:block!important;width:calc(7*var(--u));height:calc(7*var(--u));border:solid #8a93a6;border-width:0 calc(2*var(--u)) calc(2*var(--u)) 0;transform:rotate(-45deg);margin:0 calc(3*var(--u)) 0 0;padding:0;background:none}
+html body #screen-hub #tab-home .nm2 .inj-why{grid-column:1/-1;margin:calc(-3*var(--u)) 0 0!important;padding:0 0 calc(5*var(--u))!important;background:none!important;border:0!important;border-radius:0!important;font-size:calc(12*var(--u))!important;font-weight:600!important;line-height:1.3!important;color:var(--mut3)!important;text-align:right!important;white-space:normal}
+html body #screen-hub #tab-home .nm2 .pr.st.out .inj-why{color:#8f3a34!important}
+html body #screen-hub #tab-home .card.nm2.fit2 .pr.st .inj-why{line-height:1.2!important;padding-bottom:calc(3*var(--u))!important}
+
+/* ── 다음 경기: 경기 방식 — 네 칸 모두 보상 비율, 고른 방식은 한 줄 설명 ── */
+html body #screen-hub #tab-home .nm2 .hm-mode{margin:auto 0 0!important;padding:calc(6*var(--u)) 0 0!important;flex:0 0 auto!important;height:auto!important;min-height:0!important}
+html body #screen-hub #tab-home .nm2 #sel-mode button{font-size:calc(15*var(--u))!important;font-weight:800!important;min-height:calc(44*var(--u))!important}
+html body #screen-hub #tab-home .nm2 #sel-mode button .md-r{display:block!important;font-family:var(--font-num),"Barlow Condensed",sans-serif;font-size:calc(13.5*var(--u))!important;font-weight:600!important;letter-spacing:.2px;opacity:1!important;margin-top:calc(1*var(--u))}
+html body #screen-hub #tab-home .nm2 #sel-mode button.on .md-r{font-weight:800!important}
+html body #screen-hub #tab-home .nm2 #sel-mode button:not(.on) .md-r{color:#566176!important}
+html body #screen-hub #tab-home .nm2 #sel-mode button:not(.on) .md-r.lo{color:#8a5200!important}
+html body #screen-hub #tab-home .nm2 .mode-d{display:block!important;font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important;margin:calc(3*var(--u)) 0 0!important;line-height:1.3!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #screen-hub #tab-home .nm2 .mode-d b{font-weight:800;color:#0e7c62}
+html body #screen-hub #tab-home .nm2 .mode-d b.lo{color:#8a5200}
+html body #screen-hub #tab-home .card.nm2.fit0 .mode-d{display:none!important}
+html body #screen-hub #tab-home .nm2 .go-btn{font-size:calc(20*var(--u))!important;font-weight:800!important;margin-top:calc(5*var(--u))!important}
+body.land-fit #screen-hub #tab-home .nm2 .go-btn{position:static!important;bottom:auto!important;min-height:calc(44*var(--u))!important;height:calc(44*var(--u))!important;padding-block:0!important}
+body.land-fit #screen-hub #tab-home .card.nm2{padding-bottom:calc(8*var(--u))!important}
+html body #screen-hub #tab-home .nm2 .out2{margin-top:auto!important;padding-top:calc(6*var(--u))!important}
+
+/* ── 지금 할 일 ── */
+html body #screen-hub #tab-home .nact .u2h small{font-size:calc(12*var(--u))!important;font-weight:600!important;color:#c9d5ea!important}
+html body #screen-hub #tab-home .nact .na-b b{font-size:calc(15*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .nact .na-b small{font-size:calc(13.5*var(--u))!important;font-weight:600!important;color:var(--mut3)!important}
+html body #screen-hub #tab-home .nact .na-go{min-height:44px!important;font-size:calc(15*var(--u))!important;font-weight:800!important}
+body.land-fit #screen-hub #tab-home .nact .na-go{min-height:calc(36*var(--u))!important}
+
+/* ── 시즌 목표: 한 줄에 이름 · 막대 · 값 ── */
+html body #screen-hub #tab-home .sgoal .sg{display:grid!important;grid-template-columns:minmax(0,1fr) calc(84*var(--u)) calc(64*var(--u));align-items:center;column-gap:calc(8*var(--u));row-gap:0;min-height:calc(34*var(--u));padding:calc(2*var(--u)) 0!important;cursor:default}
+html body #screen-hub #tab-home .sgoal .sg:not(.sg-x):nth-of-type(n+5){display:none!important}
+body.land-fit #screen-hub #tab-home .sgoal .sg{min-height:calc(30*var(--u));padding:0!important}
+html body #screen-hub #tab-home .sgoal .sg+.sg{border-top:calc(1*var(--u)) solid var(--line3)!important}
+html body #screen-hub #tab-home .sgoal .sg .row{display:contents!important}
+html body #screen-hub #tab-home .sgoal .sg .row>span{order:1;grid-column:1;display:inline-flex;align-items:center;gap:calc(5*var(--u));min-width:0;font-size:calc(13.5*var(--u))!important;font-weight:600!important;color:var(--ink3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #screen-hub #tab-home .sgoal .sg .row>span svg{width:calc(15*var(--u));height:calc(15*var(--u));flex:none;color:#7a8499}
+html body #screen-hub #tab-home .sgoal .sg .bar{order:2;grid-column:2;margin:0!important;height:calc(6*var(--u))!important}
+html body #screen-hub #tab-home .sgoal .sg .row>b{order:3;grid-column:3;font-size:calc(15*var(--u))!important;font-weight:800!important;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #screen-hub #tab-home .sgoal .sg.nb .row>b,html body #screen-hub #tab-home .sgoal .sg.wide .row>b{grid-column:2/4}
+html body #screen-hub #tab-home .sgoal .sg.wide .bar{order:4;grid-column:1/-1;margin:0 0 calc(5*var(--u))!important}
+html body #screen-hub #tab-home .sgoal .sg>small{order:5;grid-column:1/-1;display:block;margin:calc(-2*var(--u)) 0 calc(4*var(--u));font-size:calc(12*var(--u))!important;font-weight:600;color:var(--mut3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.land-fit #screen-hub #tab-home .sgoal .sg>small{display:none!important}
+html body #screen-hub #tab-home .sgoal .sg .sg-v2{display:none}
+body.land-fit #screen-hub #tab-home .sgoal .sg .sg-v1{display:none!important}
+html body #screen-hub #tab-home .sgoal .sg .sg-pre{display:none!important}
+html body #screen-hub #tab-home .sgoal .sg .row>b .sg-v1{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
+body.land-fit #screen-hub #tab-home .sgoal .sg .sg-v2{display:inline!important;font-family:var(--font-body,inherit)!important;font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important}
+html body #screen-hub #tab-home .sgoal .sg.vis .row>span{grid-column:1/3}
+html body #screen-hub #tab-home .sgoal .sg.vis .bar{display:none!important}
+html body #screen-hub #tab-home .sgoal .sg .vz{font-size:calc(12*var(--u))!important;font-weight:800!important;line-height:1.5}
+html body #screen-hub #tab-home .sgoal .sg .sg-pre{text-decoration:none}
+html body #screen-hub #tab-home .sgoal .sg .vz{flex:none}
+html body #screen-hub #tab-home .sgoal .sg-f span{font-size:calc(12*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .sgoal .sg-f span.N{font-size:0!important;background:none!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #5a6c92!important}
+html body #screen-hub #tab-home .sgoal .vow small{font-size:calc(12*var(--u))!important}
+html body #screen-hub #tab-home .sgoal .vow .btn{font-size:calc(13.5*var(--u))!important;font-weight:800!important}
+
+/* ── 세로 폰: 선수 카드를 한 줄 띠로 줄여 '지금 할 일'을 첫 화면 안으로 ── */
+@media (max-width:640px) and (orientation:portrait){
+  html body #screen-hub#screen-hub .hub-head{padding-block:9px!important}
+  html body #screen-hub #tab-home .card.h2me{display:grid!important;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px!important;min-height:0!important}
+  html body #screen-hub #tab-home .h2me .h2img{width:64px!important;height:64px!important;min-height:0!important;flex:none!important;border-radius:12px!important}
+  html body #screen-hub #tab-home .h2me .h2img img{object-position:50% 12%!important}
+  html body #screen-hub #tab-home .h2me .h2b{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"nm ovr" "cond xp";column-gap:16px;row-gap:8px;align-items:center;padding:0!important;min-width:0}
+  html body #screen-hub #tab-home .h2me .h2nm{grid-area:nm;margin:0!important;min-width:0}
+  html body #screen-hub #tab-home .h2me .h2st{display:contents!important}
+  html body #screen-hub #tab-home .h2me .ovrT{grid-area:ovr;justify-self:end;margin:0!important;display:inline-flex!important;flex-direction:row!important;align-items:baseline;gap:5px;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;padding:2px 10px 1px!important;border-radius:8px!important}
+  html body #screen-hub #tab-home .h2me .ovrT small{line-height:1.2!important}
+  html body #screen-hub #tab-home .h2me .ovrT b{font-size:calc(17*var(--u))!important;line-height:1.2!important}
+  html body #screen-hub #tab-home .h2me .condB{grid-area:cond;min-width:0;margin:0!important;padding:0!important}
+  html body #screen-hub #tab-home .h2me .condB .row{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;align-items:center!important;height:20px;margin:0!important;min-height:0!important;line-height:1.2}
+  html body #screen-hub #tab-home .h2me .condB span{gap:4px!important;white-space:nowrap}
+  html body #screen-hub #tab-home .h2me .condB span svg{width:13px;height:13px;align-self:center}
+  html body #screen-hub #tab-home .h2me .condB b{font-size:calc(13.5*var(--u))!important;line-height:1.2}
+  html body #screen-hub #tab-home .h2me .condB .bar,html body #screen-hub #tab-home .h2me .h2xp .bar{height:6px!important;margin-top:4px!important}
+  html body #screen-hub #tab-home .h2me .condB .pill{grid-column:1/-1}
+  html body #screen-hub #tab-home .h2me .h2xp{grid-area:xp;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:20px auto;align-items:center;border:0!important;padding:0!important;margin:0!important;min-width:0}
+  html body #screen-hub #tab-home .h2me .h2xp>div{display:contents!important}
+  html body #screen-hub #tab-home .h2me .h2xp .lv{background:none!important;padding:0!important;font-weight:600!important;color:#16213a!important;box-shadow:none!important;border:0!important;line-height:1.2}
+  html body #screen-hub #tab-home .h2me .h2xp small{text-align:right;white-space:nowrap;font-size:calc(13.5*var(--u))!important;font-weight:800!important;color:#16213a!important;font-family:var(--font-num),"Barlow Condensed",sans-serif!important;line-height:1.2}
+  html body #screen-hub #tab-home .h2me .h2xp .bar{grid-column:1/-1}
+  html body #screen-hub #tab-home .nm2 .go-btn{min-height:52px!important;margin-top:6px!important}
+  html body #screen-hub #tab-home .h2me .h2img .acc-strip{left:2px!important;bottom:2px!important;padding:1px 3px!important;gap:2px!important;border-radius:6px!important}
+  html body #screen-hub #tab-home .h2me .h2img .acc-strip img{width:15px!important;height:15px!important}
+}
+
+/* ── 덧붙임: 옛 규칙과 부딪히는 곳 · 특수 상태(첫 경기 · 명단 제외 · 부상) ── */
+html body #screen-hub #tab-home .nm2 #sel-mode{height:auto!important;margin:0!important}
+html body #screen-hub #tab-home .card.nm2.newbie > .hm-wk,html body #screen-hub #tab-home .card.nm2.newbie > .hm-mode{display:none!important}
+html body #screen-hub #tab-home .card.nm2.newbie::after{font-size:calc(12*var(--u))!important;font-weight:600;color:var(--mut3)!important}
+body.land-fit #screen-hub #hub-col #tab-home .card.nm2.newbie > #btn-go{font-size:calc(20*var(--u))!important}
+html body #screen-hub #tab-home .nm2 .nm2-h b{font-size:calc(12*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .nm2 .out2 .btn{font-size:calc(15*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .h2nm .tagp{font-size:calc(12*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .h2me .condB .pill{font-size:calc(12*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .rcv2 .rcv-n{font-size:calc(20*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .rcv2 .rcv-l span{font-size:calc(13.5*var(--u))!important;font-weight:600!important}
+html body #screen-hub #tab-home .rcv2 .rcv-l small{font-size:calc(12*var(--u))!important;font-weight:600!important}
+html body #screen-hub #tab-home .sgoal .sg .row>b svg{width:calc(13*var(--u))!important;height:calc(13*var(--u))!important;vertical-align:-1px}
+html body #screen-hub #tab-home .nm2 .nm2-h{flex-wrap:nowrap!important;gap:calc(6*var(--u))!important}
+html body #screen-hub #tab-home .nm2 .nm2-h>span{flex:none;white-space:nowrap}
+html body #screen-hub #tab-home .nm2 .nm2-h>b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.land-fit #screen-hub #tab-home .sgoal .vow{margin-top:calc(5*var(--u))!important;padding:calc(5*var(--u)) calc(7*var(--u))!important}
+body.land-fit #screen-hub #tab-home .sgoal .vow .btn[data-vow="humble"]{flex:0 0 auto!important;padding-inline:calc(12*var(--u))!important}
+body.land-fit #screen-hub #tab-home .sgoal .vow .btn[data-vow="bold"]{flex:1 1 auto!important}
+body.land-fit #screen-hub #tab-home .sgoal .vow .btn small{white-space:nowrap;opacity:1!important;line-height:1.2!important}
+html body #screen-hub #tab-home .nm2 .nm2-h>b.nm2-big{flex:none}
+html body #screen-hub #tab-home .sgoal .sg.done .bar{display:none!important}
+html body #screen-hub #tab-home .sgoal .sg.done .row>b{grid-column:2/4}
+@media (orientation:landscape) and (max-height:520px){ html body #screen-hub#screen-hub .tabs button.on{border:1px solid transparent!important} }
+@media (max-width:640px) and (orientation:portrait){ html body #screen-hub#screen-hub .hub-head{min-height:59px!important;box-sizing:border-box} }
+html body:not(.land-fit) #screen-hub #tab-home .sgoal .vow .btn{min-height:44px!important}
+
+/* ── 시즌이 끝났을 때 가운데 카드(시즌 결산) 글자도 같은 단계로 ── */
+html body #screen-hub #tab-home .card.nm2>h2{font-size:calc(17*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .nm2 .ssum small{font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important}
+html body #screen-hub #tab-home .nm2 .ssum b{font-size:calc(15*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .nm2 .ssum i{font-size:calc(12*var(--u))!important;font-weight:600!important;color:var(--mut3)!important}
+html body #screen-hub #tab-home .card.nm2>div>.row.between{font-size:calc(13.5*var(--u))!important;font-weight:600!important}
+html body #screen-hub #tab-home .card.nm2>div>.row.between b{font-size:calc(13.5*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .card.nm2>#btn-endseason,html body #screen-hub #tab-home .card.nm2>#go-tr{font-size:calc(20*var(--u))!important;font-weight:800!important}
+html body #screen-hub #tab-home .card.nm2>#btn-retire{font-size:calc(15*var(--u))!important;font-weight:800!important}
+</style>
 <script>/* v170: 홈 다음 경기 카드가 넘치면(벤치 + 경고 줄 등) 덜 중요한 줄부터 접어 진행 버튼이 늘 카드 안에 보이게 */
-(function(){ const _rh=renderHub; function fit(){ const c=document.querySelector('#screen-hub .card.nm2'); if(!c||!c.offsetParent) return; c.classList.remove('fit1','fit2','fit3','fit4','fit5'); const over=()=>{ if(c.scrollHeight>c.clientHeight+2) return true; const cb=c.getBoundingClientRect().bottom; if(cb>innerHeight-4) return true; const g=c.querySelector('#btn-go'); if(!g) return false; return g.getBoundingClientRect().bottom>Math.min(innerHeight-6,cb)+1; }; for(const k of ['fit1','fit2','fit3','fit4','fit5']){ if(!over()) break; c.classList.add(k); } }
+(function(){ const _rh=renderHub; function fit(){ const c=document.querySelector('#screen-hub .card.nm2'); if(!c||!c.offsetParent) return; c.classList.remove('fit0','fit1','fit2','fit3','fit4','fit5'); const over=()=>{ if(c.scrollHeight>c.clientHeight+2) return true; const cb=c.getBoundingClientRect().bottom; if(cb>innerHeight-4) return true; const g=c.querySelector('#btn-go'); if(!g) return false; return g.getBoundingClientRect().bottom>Math.min(innerHeight-6,cb)+1; }; for(const k of ['fit0','fit1','fit2','fit3','fit4','fit5']){ if(!over()) break; c.classList.add(k); } }
   renderHub=function(){ const r=_rh.apply(this,arguments); try{ fit(); requestAnimationFrame(fit); }catch(e){} return r; }; window.nm2Fit=fit; addEventListener('resize',()=>requestAnimationFrame(fit)); })();
 </script>
 <script>/* v168: 44px보다 작은 버튼만 누르는 영역을 44×44로 넓힘 (보이는 크기 유지). 경기 중엔 쉼 */

@@ -1,0 +1,33 @@
+/* 시안: 화면 전환 (스토브리그 v272의 방식 = View Transitions + 누름 다시 실행을 참고, 움직임 값은 이 게임에 맞게 따로) */
+html.vt-on #screen-hub .hub-head{view-transition-name:sp-hdr}
+html.vt-on #tabs{view-transition-name:sp-rail}
+html.vt-on #hub-col{view-transition-name:sp-main}
+html.vt-sub #hub-col .tabpanel:not([hidden]) .hub-seg{view-transition-name:sp-sub}
+html.vt-on::view-transition-old(root){display:none}
+html.vt-on::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-group(sp-hdr),html.vt-on::view-transition-group(sp-rail),html.vt-on::view-transition-group(sp-sub){z-index:3}
+html.vt-on::view-transition-old(sp-hdr),html.vt-on::view-transition-old(sp-rail),html.vt-on::view-transition-old(sp-sub){display:none}
+html.vt-on::view-transition-new(sp-hdr),html.vt-on::view-transition-new(sp-rail),html.vt-on::view-transition-new(sp-sub){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-old(sp-main),html.vt-on::view-transition-new(sp-main){mix-blend-mode:normal;height:100%;object-fit:none;object-position:top left}
+html.vt-on::view-transition-old(sp-main){animation:.1s cubic-bezier(.4,0,1,1) both var(--vo)}
+html.vt-on::view-transition-new(sp-main){animation:.22s cubic-bezier(.2,.8,.2,1) .07s both var(--vi)}
+html.vt-on::view-transition-group(*){animation-duration:.22s}
+html.vt-d{--vo:spOutU;--vi:spInU} html.vt-u{--vo:spOutD;--vi:spInD}
+html.vt-l{--vo:spOutL;--vi:spInL} html.vt-r{--vo:spOutR;--vi:spInR}
+html.vt-f{--vo:spOutF;--vi:spInF}
+@keyframes spOutU{to{opacity:0;transform:translateY(-14px)}} @keyframes spInU{from{opacity:0;transform:translateY(26px)}}
+@keyframes spOutD{to{opacity:0;transform:translateY(14px)}}  @keyframes spInD{from{opacity:0;transform:translateY(-26px)}}
+@keyframes spOutL{to{opacity:0;transform:translateX(-18px)}} @keyframes spInL{from{opacity:0;transform:translateX(34px)}}
+@keyframes spOutR{to{opacity:0;transform:translateX(18px)}}  @keyframes spInR{from{opacity:0;transform:translateX(-34px)}}
+@keyframes spOutF{to{opacity:0}} @keyframes spInF{from{opacity:0}}
+/* 창: 열릴 때 아래에서 올라옴(CSS만), 닫힐 때 내려감(전환) */
+html.vt-ok .hub-modal{animation:spBg .18s ease-out both}
+html.vt-ok .hub-modal>.card{animation:spUp .26s cubic-bezier(.2,.8,.2,1) both}
+html.vt-noin .hub-modal,html.vt-noin .hub-modal>.card{animation:none}
+@keyframes spBg{from{background-color:#0000}}
+@keyframes spUp{from{opacity:0;translate:0 28px}}
+html.vt-mc::view-transition-old(sp-mbg){animation:.16s ease-in both spOutF;mix-blend-mode:normal}
+html.vt-mc::view-transition-old(sp-card){animation:.16s cubic-bezier(.4,0,1,1) both spDn;mix-blend-mode:normal}
+html.vt-mc::view-transition-group(sp-card){z-index:5} html.vt-mc::view-transition-group(sp-mbg){z-index:4}
+@keyframes spDn{to{opacity:0;transform:translateY(22px)}}
+@media (prefers-reduced-motion:reduce){ html.vt-ok .hub-modal,html.vt-ok .hub-modal>.card{animation:none} }

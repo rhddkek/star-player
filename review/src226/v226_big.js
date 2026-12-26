@@ -1,0 +1,18 @@
+/* v226: 큰 경기 분위기(라이벌전 · 결승 · 우승이 걸린 경기 등 C.big, 경기장 2등급 이상)
+   ① 입장 때 본부석 카드섹션: 걸어 나오기 전에 1.7초 본부석을 비추고, 자리마다 색 카드가 한쪽 끝에서부터 차례로 올라옴(무늬는 그 구단 깃발 무늬) → 입장이 끝나면 차례로 내림
+   ② 걸어 나오는 동안 선수들 위로 구단 색 종이 꽃가루가 내림(바닥에 떨어진 것은 12초 — 킥오프 뒤 몇 초까지 잔디 위에 남음)
+   만들었다가 뺀 것
+   - 입장이 끝날 때 양쪽 골대 뒤에서 터뜨리는 꽃가루: 그때 화면은 경기장 전체를 비추고 있어 1~2px 점이라 안 보였음 → ②로 바꿈
+   - 서포터석 머플러 들기(입장~킥오프 뒤 · 홈 골 뒤): 경기 화면에는 관중석이 앞 두세 줄만, 그것도 점수판 · 미니맵 뒤에 걸려 든 것과 안 든 것의 차이가 안 보였음(가로 · 세로 모두). 본부석까지 넓혀도 같았음
+   이미 있던 것(연막 · 깃발 · 통천 · 내 선수 걸개 · 골 꽃가루)은 그대로 */
+function bigInit(){ const C=M.cr||crInit(); if(C.bg!==undefined) return C.bg; C.bg=null; if(!C.big||C.T<2||M.practice||S.prologue||(M.ev&&M.ev.pro)) return null; let ds=0; try{ const c=M.home?M.me:M.opp; let h=7; for(const k of String((c&&c.id)||'a')) h=(h*31+k.charCodeAt(0))>>>0; ds=(hash(h)*4)|0; }catch(e){} return C.bg={ds,t0:1e9,t1:1e9,hot:-1}; }
+/* 카드 색: 자리(경기장 세로 방향 m · 줄)로 정함 — 0 가로 띠 · 1 세로 띠 · 2 사선 · 3 마름모 */
+function bigCardCol(B,C,wy,r,NR){ const y=wy+40; let k; if(B.ds===0) k=r>=2&&r<NR-2?1:0; else if(B.ds===1) k=Math.floor(y/8)&1; else if(B.ds===2) k=((Math.floor((y+r*2.4)/8)%2)+2)%2; else { const m=((y%24)+24)%24; k=Math.abs(m-12)/12+Math.abs(r-(NR-1)/2)/(NR*0.5)<0.86?1:0; } return k?C.c2:C.c1; }
+/* 카드섹션: 본부석의 모든 자리(빈 자리 포함)에 카드 한 장씩 — 사람을 다 그린 뒤 그 위에 */
+function bigCards(g,L,J,C){ const B=C.bg, w=J.w; if(w<B.t0||w>B.t1+1.2) return; const SL=L.SL, [x0,x1,y0,y1]=J.R, side=L.d==='w', NR=L.NR||7; for(let i=0;i<SL.length;i+=4){ const x=SL[i], y=SL[i+1]; if(x<x0-20||x>x1+20||y<y0-4||y>y1+30) continue; const r=SL[i+2], wy=SL[i+3], h=((x*7+y*13)&63)/63, dl=(wy+34)/(H+68)*0.85+h*0.13, up=w-B.t0-dl, dn=w-B.t1-dl*0.8; if(up<=0||dn>=0.13) continue; const half=up<0.11||dn>0, wob=((w*3+h*41)|0)%23===0?1:0; let cx,cy,cw,ch; if(side){ cx=x-8; cw=16; if(half){ cy=y-19; ch=6; } else { cy=y-27+wob; ch=13; } } else { cx=x-6; cw=13; if(half){ cy=y-17; ch=7; } else { cy=y-27+wob; ch=16; } }
+    g.fillStyle=bigCardCol(B,C,wy,r,NR); g.fillRect(cx,cy,cw,ch); g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(cx,cy,cw,1); g.fillStyle='rgba(6,10,20,.3)'; g.fillRect(cx,cy+ch-1,cw,1); g.fillRect(cx+cw-1,cy,1,ch); } }
+/* 입장 장면에 카드섹션 구간을 앞에 붙임 */
+function bigWalk(w){ const B=bigInit(); if(!B||!fanStands()) return; const now=M.wt||0, LD=isLand(); w.pre=1.7; /* 1.3초로 두었더니 무늬가 다 서자마자(0.8초) 화면이 내려가기 시작(0.9초)해 선 채로 보이는 시간이 없었음 → 0.4초 늘림 */ w.T+=w.pre; w.z1=w.z; w.sx=LD?-5.2:-4.2; w.sz=LD?1.28:1.1; w.z=w.sz; B.t0=now-0.05; /* 화면에 보이는 가운데 구역에 물결이 0.35초쯤 닿아 0.8초쯤 지나감(관중 판이 1초 12장이라 계산보다 0.1초쯤 늦음) — 화면이 내려가기(1.2초) 전에 무늬가 다 선 채로 0.4초쯤 보임 */ B.t1=1e9; B.hot=now+w.T; bigRain(w); }
+function bigWalkEnd(w,quiet){ const C=M.cr, B=C&&C.bg; if(!B||!w||!w.pre) return; try{ const c9=document.getElementById('wo-cap'); if(c9){ c9._dn=false; c9.style.transform=''; c9.style.backgroundColor=''; c9.style.boxShadow=''; } }catch(e){} const now=M.wt||0; B.t1=now+(quiet?0:0.15); B.hot=now; /* 경기장 전체를 비추는 소개 장면에서는 관중 판 속도를 평소대로(1초 5장) */ if(quiet&&M.paper) M.paper=M.paper.filter(p=>!(p.wk&&p.d>0)); /* 눌러 넘기면 아직 안 내린 꽃가루는 뺌 */ }
+/* 걸어 나오는 길 위로 내리는 종이 꽃가루: 화면이 따라가는 자리(가운데 4.6m → 16m)에 맞춰 차례로 */
+function bigRain(w){ const C=M.cr, A=M.paper=M.paper||[], LD=isLand(); let n=[0,0,0,90,130,160][C.T+1]||90; if(liveLite()) n>>=1; const cols=[C.c1,lumOf(C.c2)<0.2?C.c1:C.c2,'#ffffff','#ffffff'], D=w.T-w.pre-1.0, hy=LD?17:23; for(let i=0;i<n;i++){ const k=i/n, d=w.pre*0.8+k*D, cx=4.6+w.v*Math.max(0,d+1.1-w.pre)*0.56; A.push({x:cx+rnd(-8,13),y:H/2+rnd(-hy,hy),z:rnd(3.5,9),vx:rnd(-1,1),vy:rnd(-1,1),vz:rnd(-1.5,0.5),c:cols[i%4],ph:rnd(0,6.3),fs:rnd(5,10),d,t:0,g:0,wk:1}); } if(A.length>260) A.splice(0,A.length-260); }

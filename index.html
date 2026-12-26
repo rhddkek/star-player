@@ -5133,7 +5133,7 @@ function moneySinks(){ const p=S.player, R=[]; /* v181: 남은 돈 쓸 곳 합�
   try{ let t=0; for(let i=(S.leg||0);i<LEG_PRJ.length;i++) t+=LEG_PRJ[i].pr; if(t>0) R.push({k:'leg',ic:'graduation-cap',n:'은퇴 뒤 계획',d:`${(S.leg||0)}/${LEG_PRJ.length} · 명예의 전당·시즌 명성`,t}); }catch(e){}
   return R; }
 function moneyCard(){ const p=S.player, R=moneySinks(); if(!R.length) return null; const tot=R.reduce((a,r)=>a+r.t,0);
-  const fe=m=>m>=10000?Math.round(m/10000).toLocaleString()+'억':fmtMoney(m); return h(`<div class="card mny-c"><div class="sec">돈 쓸 곳<span class="pill">남은 합계 ${fe(tot)}</span></div><div class="mny-l">${R.map(r=>`<div class="mny-r"><span class="mny-i">${luc(r.ic,18)}</span><span class="mny-t"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span><span class="mny-v num ${p.money>=r.t?'ok':''}">${fe(r.t)}</span></div>`).join('')}</div></div>`); }
+  const fe=m=>m>=10000?Math.round(m/10000).toLocaleString()+'억':fmtMoney(m); return h(`<div class="card mny-c"><div class="sec">돈 쓸 곳<span class="pill">남은 합계 ${fe(tot)}</span></div><div class="mny-l">${R.map(r=>`<div class="mny-r" data-mk="${r.k}"><span class="mny-i">${luc(r.ic,18)}</span><span class="mny-t"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span><span class="mny-v num ${p.money>=r.t?'ok':''}">${fe(r.t)}</span></div>`).join('')}</div></div>`); }
 /* v96 이달의 선수: 리그 5경기마다 평균 평점·공격 포인트로 선정 → 상금·명성·신뢰 */
 function potmState(){ if(!S.potm||S.potm.s!==S.season) S.potm={s:S.season,n:0,rt:0,ga:0,won:(S.potm&&S.potm.won)||0,ws:0}; return S.potm; }
 function potmRow(){ const P=potmState(); const avg=P.n?(P.rt/P.n):0; const ok=P.n>0&&avg>=7.0&&P.ga>=2; return `<div class="hm-row potm"><span class="l">이달의 선수</span><span class="v ${ok?'good':''}">${P.n}/5경기 · 평점 ${P.n?avg.toFixed(1):'-'} · 공격P ${P.ga}</span><span class="c">${P.ws?`🏅×${P.ws}`:'7.0·2P↑'}</span></div>`; }
@@ -5639,7 +5639,7 @@ function negotiate(i){ const o=S.offers[i]; if(!o) return; const c=CLUBS[o.clubI
   m.addEventListener('click',e=>{ if(e.target===m) shut(); }); document.body.append(m); draw(); }
 
 /* ---------- 리그: 배너 · 오른쪽 카드 ---------- */
-function renderLeague(){ renderLeague0(); const box=el('tab-league'); const kids=[...box.children]; box.innerHTML='';
+function renderLeague(){ renderLeague0(); try{ const on9=document.querySelector('#div-sel .lg-kind .on'); const cmp9=renderLeague.view==='cc'&&renderLeague.comp&&COMPS[renderLeague.comp]; if(on9) el('hub-title').textContent=(cmp9?COMPS[renderLeague.comp].n+' · ':'리그 ')+on9.textContent.trim(); }catch(e){} /* v224 */ const box=el('tab-league'); const kids=[...box.children]; box.innerHTML='';
   const myDiv=divOf(S.clubId).id; const cur=renderLeague.cur||myDiv;
   box.append(h(`<div class="hero lg-ban">${heroHTML('stadium',{x:0.78,y:1.08,sz:1.25,an:'celebrate',dir:'south',f:2,fy:0.35},384,110)}<div class="lgb-t">${pxi('trophy',30)}<b>${esc(renderLeague.view==='cc'&&renderLeague.comp&&COMPS[renderLeague.comp]?COMPS[renderLeague.comp].n:divName(S.divs[cur]?cur:myDiv))}</b></div><div class="lgb-me"><small>${esc(CLUBS[S.clubId].short)} · ${S.player.pos} ${S.number}</small><b>${esc(S.player.name)}</b></div></div>`));
   const lay=h(`<div class="lay l2r lg2"><div class="lg-main"></div><div class="side"></div></div>`); box.append(lay); const main=lay.firstElementChild, side=lay.lastElementChild;
@@ -5805,12 +5805,12 @@ function drawStadiumBanner(cv0,tier,c1){ const x=cv0.getContext('2d'), w=cv0.wid
   x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=2; x.beginPath(); x.ellipse(w/2,hh*0.86,w*0.17,hh*0.07,0,0,7); x.stroke(); x.beginPath(); x.moveTo(w/2,gy); x.lineTo(w/2,hh); x.stroke(); }
 function openSettings(){ const m=document.createElement('div'); m.className='hub-modal st-m';
   const draw=()=>{ const row=([id,t,on,lb])=>`<div class="st-r"><b>${t}</b>${lb?`<button class="st-chip" id="${id}" type="button">${lb}</button>`:`<button class="st-sw ${on?'on':''}" id="${id}" type="button" role="switch" aria-checked="${on?'true':'false'}" aria-label="${t}"><i></i></button>`}</div>`; /* v149: 켬/끔은 스위치 · 여러 값은 칩 — 노란 버튼 11개 줄 서 있던 것 */
-    m.innerHTML=`<div class="card st-c"><div class="st-h"><h2>설정</h2><button class="btn sm" id="st-x">닫기</button></div><div class="st-g"><div class="st-col"><h4>소리</h4>${[['st-mute','소리',!S.mute],['st-bgm','대기실 음악',!S.noBgm],['st-cm','해설',!S.noCaster],['st-chant','응원가',!S.noChant]].map(row).join('')}<h4>화면</h4>${[['st-shake','화면 흔들림',!S.noShake],['st-tilt','경기 시점',!S.noTilt,S.noTilt?'탑뷰':'원근']].map(row).join('')}</div><div class="st-col"><h4>경기</h4>${[['st-drib','드리블',S.dribMode==='touch',S.dribMode==='touch'?'터치':'붙임'],['st-tempo','경기 속도',S.tempo!=='real',S.tempo==='real'?'느리게':'빠르게'],['st-mlen','경기 길이',S.mlen!=='short',S.mlen==='short'?'짧게':'보통'],['st-gfx','화질',true,gfxLabel()],['st-stat','익명 통계',!S.noStats],['st-lu','경기 준비 화면',!S.skipLineup],['st-rp','골 리플레이',!S.noReplay],['st-run','추천 위치',runHintOn()],['st-act','조작 힌트',actHintOn(),hintModeLabel()]].map(row).join('')}</div></div><div class="list st-more">
+    m.innerHTML=`<div class="card st-c"><div class="st-h"><h2>설정</h2><button class="btn sm" id="st-x">닫기</button></div><div class="st-g"><div class="st-col"><h4>소리</h4>${[['st-mute','소리',!S.mute],['st-bgm','대기실 음악',!S.noBgm],['st-cm','해설',!S.noCaster],['st-chant','응원가',!S.noChant]].map(row).join('')}<h4>화면</h4>${[['st-shake','화면 흔들림',!S.noShake],['st-vt','화면 전환',!S.noVT],['st-tilt','경기 시점',!S.noTilt,S.noTilt?'탑뷰':'원근']].map(row).join('')}</div><div class="st-col"><h4>경기</h4>${[['st-drib','드리블',S.dribMode==='touch',S.dribMode==='touch'?'터치':'붙임'],['st-tempo','경기 속도',S.tempo!=='real',S.tempo==='real'?'느리게':'빠르게'],['st-mlen','경기 길이',S.mlen!=='short',S.mlen==='short'?'짧게':'보통'],['st-gfx','화질',true,gfxLabel()],['st-stat','익명 통계',!S.noStats],['st-lu','경기 준비 화면',!S.skipLineup],['st-rp','골 리플레이',!S.noReplay],['st-run','추천 위치',runHintOn()],['st-act','조작 힌트',actHintOn(),hintModeLabel()]].map(row).join('')}</div></div><div class="list st-more">
     ${window.__SP_PC||window.__SP_FRAMED?`<div class="row between"><b>화면</b><span class="row" style="gap:4px">${[['pc','PC'],['mp','모바일 세로'],['ml','모바일 가로']].map(([k,n])=>`<button class="btn sm st-vw ${spView()===k?'primary':''}" data-vw="${k}">${n}</button>`).join('')}</span></div>`:''}
     <div class="row between" style="margin-top:6px;padding-top:10px;border-top:1px solid var(--line)"><span><b>커리어 백업</b><small class="muted" style="display:block">${S.lastExport?`마지막 백업 · 시즌 ${S.lastExport.season} ${S.lastExport.round}R`:'아직 백업 안 함'}</small></span><span class="row" style="gap:6px"><button class="btn sm" id="st-exp">파일로 저장</button><button class="btn sm" id="st-code">코드 복사</button><button class="btn sm" id="st-imp">불러오기</button></span></div>
     ${isStandalone()?'':`<div class="row between" style="margin-top:6px;padding-top:10px;border-top:1px solid var(--line)"><span><b>홈 화면에 설치</b><small class="muted" style="display:block">${isIOS()?'설치 안 하면 7일 안 들어올 때 저장이 지워질 수 있음':'앱처럼 전체 화면 · 저장이 더 안전'}</small></span><button class="btn sm" id="st-inst">${INSTALL_EV?'설치':'방법 보기'}</button></div>`}
     <div class="row between" style="margin-top:6px;padding-top:10px;border-top:1px solid var(--line)"><span><b>커리어 초기화</b><small class="muted" style="display:block">현재 커리어 삭제 · 되돌릴 수 없음</small></span><button class="btn sm danger" id="st-reset">커리어 초기화</button></div></div></div>`;
-    m.querySelector('#st-x').onclick=()=>m.remove(); m.querySelector('#st-mute').onclick=()=>{ S.mute=!S.mute; save(); draw(); try{ bgmSync(); }catch(e){} }; m.querySelector('#st-cm').onclick=()=>{ S.noCaster=!S.noCaster; save(); draw(); }; m.querySelector('#st-bgm').onclick=()=>{ S.noBgm=!S.noBgm; save(); draw(); try{ audioInit(); bgmSync(); }catch(e){} }; m.querySelector('#st-chant').onclick=()=>{ S.noChant=!S.noChant; if(S.noChant) chantStop(); save(); draw(); }; m.querySelector('#st-shake').onclick=()=>{ S.noShake=!S.noShake; save(); draw(); }; m.querySelector('#st-tilt').onclick=()=>{ S.noTilt=!S.noTilt; save(); draw(); try{ resize(); }catch(e){} };
+    m.querySelector('#st-x').onclick=()=>m.remove(); m.querySelector('#st-mute').onclick=()=>{ S.mute=!S.mute; save(); draw(); try{ bgmSync(); }catch(e){} }; m.querySelector('#st-cm').onclick=()=>{ S.noCaster=!S.noCaster; save(); draw(); }; m.querySelector('#st-bgm').onclick=()=>{ S.noBgm=!S.noBgm; save(); draw(); try{ audioInit(); bgmSync(); }catch(e){} }; m.querySelector('#st-chant').onclick=()=>{ S.noChant=!S.noChant; if(S.noChant) chantStop(); save(); draw(); }; m.querySelector('#st-shake').onclick=()=>{ S.noShake=!S.noShake; save(); draw(); }; m.querySelector('#st-vt').onclick=()=>{ S.noVT=!S.noVT; save(); draw(); }; /* v224 */ m.querySelector('#st-tilt').onclick=()=>{ S.noTilt=!S.noTilt; save(); draw(); try{ resize(); }catch(e){} };
     m.querySelector('#st-run').onclick=()=>{ S.runHint=!runHintOn(); save(); draw(); }; m.querySelector('#st-drib').onclick=()=>{ S.dribMode=S.dribMode==='touch'?'glue':'touch'; save(); draw(); toast(S.dribMode==='touch'?'드리블: 터치 — 뛰면 공이 발에서 떨어졌다 붙음':'드리블: 붙임 (기존)'); };m.querySelector('#st-tempo').onclick=()=>{ S.tempo=S.tempo==='real'?'arcade':'real'; save(); draw(); }; { const ml=m.querySelector('#st-mlen'); if(ml) ml.onclick=()=>{ S.mlen=S.mlen==='short'?'std':'short'; save(); draw(); }; } m.querySelector('#st-act').onclick=()=>{ hintModeNext(); draw(); };
     m.querySelector('#st-exp').onclick=async()=>{ save(); if(await exportSave()){ S.lastExport={season:S.season,round:S.round,t:Date.now()}; save(); draw(); } }; m.querySelector('#st-code').onclick=()=>{ save(); copySaveCode().then(ok=>{ if(ok){ S.lastExport={season:S.season,round:S.round,t:Date.now()}; save(); draw(); } }); }; { const ib=m.querySelector('#st-inst'); if(ib) ib.onclick=()=>installHelp(); } m.querySelector('#st-imp').onclick=()=>importChoose(()=>{ m.remove(); S=null; initTitle(); show('screen-title'); }); m.querySelector('#st-rp').onclick=()=>{ S.noReplay=!S.noReplay; save(); draw(); }; m.querySelector('#st-stat').onclick=()=>{ S.noStats=!S.noStats; save(); draw(); }; m.querySelector('#st-gfx').onclick=()=>{ const L=[null,'hi','mid','low']; S.gfxQ=L[(L.indexOf(S.gfxQ||null)+1)%L.length]; if(!S.gfxQ) S.autoDpr=2; save(); draw(); try{ resize(); }catch(e){} }; m.querySelector('#st-lu').onclick=()=>{ S.skipLineup=!S.skipLineup; save(); draw(); };
     m.querySelector('#st-reset').onclick=()=>{ if(confirmReset){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} S=null; m.remove(); initTitle(); show('screen-title'); confirmReset=false; } else { confirmReset=true; toast('한 번 더 누르면 현재 커리어가 삭제됨'); setTimeout(()=>confirmReset=false,3000);} }; };
@@ -6091,7 +6091,10 @@ function renderLife(box){ const p=S.player; renderStaff(box);
   box.append(list);
   const cl=h(`<div class="card"><div class="sec">소모품<span class="pill">바로 사용 · 반복 구매</span></div><div class="list">${CONS.map(c=>{ const pr=c.price(), why=c.can(p); return `<div class="item"><div class="ic">${luc(c.lu,24)}</div><div class="tx"><b>${c.name}</b><small>${c.desc}</small></div>${why?`<span class="pill">${why}</span>`:`<button class="btn sm" data-cs="${c.id}" ${p.money>=pr?'':'disabled'}>${p.money>=pr?`사용<span class="bp"><i class="dt"> · </i>${fmtMoney(pr)}</span>`:`<span class="bp">${fmtMoney(pr)}</span><small class="lack">${fmtMoney(pr-p.money)} 부족</small>`}</button>`}</div>`; }).join('')}</div></div>`);
   cl.addEventListener('click',e=>{ const b=e.target.closest('button[data-cs]'); if(!b||b.disabled) return; const c=CONS.find(x=>x.id===b.dataset.cs); const pr=c.price(); if(p.money<pr||c.can(p)) return; p.money-=pr; const msg=c.use(p); toast(`${c.icon} ${c.name} · ${msg} · −${fmtMoney(pr)}`); save(); renderHub(); });
-  box.append(cl); }
+  box.append(cl);
+  { /* v224: 칸 배치 — 돈 쓸 곳이 있으면 왼쪽 목차로, 나머지는 오른쪽 한 칸에 */ const ks=[...box.children].filter(c=>!c.classList.contains('hub-seg')&&!c.hasAttribute('data-nofit')&&!c.classList.contains('fl-row')); const tg=(c,k)=>{ if(c){ c.dataset.sk=k; c.dataset.fl={staff:'스태프',acad:'축구교실',hc:'고향 구단',items:'생활',cons:'소모품'}[k]||''; if(!c.dataset.fl) delete c.dataset.fl; } };
+    tg(ks.find(c=>c.querySelector('.st-list')),'staff'); tg(ks.find(c=>c.classList.contains('mny-c')),'mny'); tg(ks.find(c=>c.classList.contains('acad')),'acad'); tg(ks.find(c=>c.classList.contains('hc-c')),'hc'); tg(list,'items'); tg(cl,'cons');
+    const mi=ks.findIndex(c=>c.dataset.sk==='mny'), rest=ks.map((c,i)=>i).filter(i=>i!==mi); FIT_SPEC['shop:life']=mi>=0?{g:[[mi],rest],w:[34,66]}:{g:[rest],w:[100]}; } }
 function claimGift(id){ const p=S.player, sk=SKILLS.find(x=>x.id===id); if(!sk||!giftSkills().includes(id)) return -2; p.skills.push(id); let slot=p.equip.findIndex((x,i)=>!x&&i<slotCount()); if(slot<0){ slot=0; } p.equip[slot]=id; S.introSk=id; S.introTry=true; renderSkill.sel=id; renderSkill.open=true; renderSkill.pick=null; renderSkill.br=null; save(); sfx('levelup'); return slot; } /* v88: 받으면 자동 장착(빈칸 없으면 1번) · 받은 스킬을 그대로 선택 */
 function giftSkills(){ const p=S.player; return S.introSk==='pending'?SKILLS.filter(s=>s.lvl<=2&&!p.skills.includes(s.id)&&!s.ult).slice(0,3).map(s=>s.id):[]; }
 function renderSkill(){
@@ -6344,9 +6347,11 @@ function renderLeague0(){
     sel.querySelector('#div-table').innerHTML=tabsHtml+`<p style="margin:0 0 6px;font-size:.85rem">${F2.t2}</p>`+(pst&&pst.results.length?pst.results.map(r=>`<div class="row between" style="font-size:.88rem"><span>${PO_NAMES[r.type]}</span><span>${esc(CLUBS[r.a].name)} <b class="num">${r.ga}-${r.gb}</b> ${esc(CLUBS[r.b].name)}${r.pk?' (PK)':''} → <b style="color:var(--accent)">${esc(CLUBS[r.w].short)}</b></span></div>`).join('')+`<p class="muted" style="font-size:.85rem;margin:8px 0 0">승격: ${pst.up.map(c=>esc(CLUBS[c].name)).join(', ')} · 강등: ${pst.down.map(c=>esc(CLUBS[c].name)).join(', ')}</p>`:'<p class="muted">플레이오프는 리그가 끝난 뒤 열림.</p>');
     return; }
   if(view==='cup'){ const c=S.cup&&S.cup[cId]; const nm=COUNTRIES.find(x=>x.id===cId).name+' '+CUP_NAMES[cId];
-    sel.querySelector('#div-table').innerHTML=tabsHtml+(c?`<p class="muted" style="margin:0 0 6px;font-size:.85rem">${nm} · ${c.champion?'우승: <b style="color:var(--accent)">'+esc(CLUBS[c.champion].name)+'</b>':'진행 중: '+c.stages[c.stage]} · ${hasD2(cId)?'1·2부':'1부'} 전 구단 참가, 하위 팀부터 1라운드</p>
-      ${c.stages.map((nm,st)=>({nm,st})).reverse().map(({nm,st})=>{ const rs=c.results.filter(r=>r.stage===st); if(!rs.length) return ''; return `<h3 style="margin-top:8px">${nm}</h3>`+rs.slice(0,st===0?8:16).map(r=>`<div class="row between ${r.a===S.clubId||r.b===S.clubId?'':'muted'}" style="font-size:.88rem"><span>${esc(CLUBS[r.a].short)} ${esc(CLUBS[r.a].name)}</span><b class="num" style="color:var(--fg)">${r.ga} - ${r.gb}${r.pk?' <small>(PK)</small>':''}</b><span>${esc(CLUBS[r.b].name)}</span></div>`).join(''); }).join('')}
-      ${c.stage<c.stages.length&&c.pairs.length?`<h3 style="margin-top:8px">다음 ${c.stages[c.stage]} 대진</h3>`+c.pairs.filter(pr=>c.pairs.length<=8||pr.includes(S.clubId)).map(([a,b])=>`<div class="row between" style="font-size:.88rem"><span>${esc(CLUBS[a].name)}</span><span class="muted">vs</span><span>${esc(CLUBS[b].name)}</span></div>`).join(''):''}`:'<p class="muted">컵 정보 없음</p>');
+    const tm9=(id,cls)=>{ const k=CLUBS[id]; return `<span class="cp-t ${cls}">${embHTML(k,18)}<b>${esc(tShort(k))}</b></span>`; }, mine9=(a,b)=>a===S.clubId||b===S.clubId;
+    sel.querySelector('#div-table').innerHTML=tabsHtml+(c?`<div class="cp2"><div class="cp-h"><b>${nm}</b><span class="pill ${c.champion?'good':''}">${c.champion?'우승 · '+esc(tShort(CLUBS[c.champion])):'진행 중 · '+c.stages[c.stage]}</span></div>
+      ${c.stage<c.stages.length&&c.pairs.length?(()=>{ const ps=c.pairs.filter(pr=>c.pairs.length<=8||pr.includes(S.clubId)).sort((x,y)=>(mine9(y[0],y[1])?1:0)-(mine9(x[0],x[1])?1:0)); return `<div class="cp-s"><h3>다음 ${c.stages[c.stage]}${ps.length<c.pairs.length?` <small>외 ${c.pairs.length-ps.length}경기</small>`:''}</h3><div class="cp-g">${ps.map(([a,b])=>`<div class="cp-r${mine9(a,b)?' me':''}">${tm9(a,'l w')}<i class="cp-v">vs</i>${tm9(b,'r w')}</div>`).join('')}</div></div>`; })():''}
+      ${c.stages.map((nm,st)=>({nm,st})).reverse().map(({nm,st})=>{ const all=c.results.filter(r=>r.stage===st); if(!all.length) return ''; const rs=all.slice().sort((x,y)=>(mine9(y.a,y.b)?1:0)-(mine9(x.a,x.b)?1:0)).slice(0,st===0?8:16); return `<div class="cp-s"><h3>${nm}${rs.length<all.length?` <small>외 ${all.length-rs.length}경기</small>`:''}</h3><div class="cp-g">${rs.map(r=>{ const w=r.w!=null?r.w:(r.ga>r.gb?r.a:r.gb>r.ga?r.b:null); return `<div class="cp-r${mine9(r.a,r.b)?' me':''}">${tm9(r.a,'l'+(w===r.a?' w':''))}<b class="cp-sc num">${r.ga} - ${r.gb}${r.pk?'<small>PK</small>':''}</b>${tm9(r.b,'r'+(w===r.b?' w':''))}</div>`; }).join('')}</div></div>`; }).join('')}
+      <small class="cp-n">${hasD2(cId)?'1·2부':'1부'} 전 구단 참가 · 하위 팀부터 1라운드</small></div>`:'<p class="muted">컵 정보 없음</p>');
     return; }
   if(view==='hist'){ const H=((S.leagueHist||{})[cur]||[]).slice().reverse(); const pp=x=>x?`<span style="${x.me?'color:var(--accent);font-weight:600':''}">${esc(x.n)}</span>${x.v!=null?` <small class="muted">${x.v}</small>`:''}`:'-';
     sel.querySelector('#div-table').innerHTML=`<p class="muted" style="margin:0 0 6px;font-size:.8rem">${esc(divName(cur))} 시즌별 우승팀과 개인상 · 시즌이 끝날 때마다 쌓임</p>`+((()=>{ if(seasonDone(S.season)) return true; const st=standings(cur), ld=st[0], ts=scorerTable(cur,'g')[0]; H.unshift({now:1,s:S.season,ch:ld&&ld.c,top:ts&&ts.g?{n:ts.name,v:ts.g+'골',me:ts.me}:null,poy:null}); return true; })()&&H.length?`<div class="tbl"><table><tr><th>시즌</th><th class="n">우승</th><th class="n">득점왕</th><th class="n">올해의 선수</th></tr>${H.map(x=>`<tr class="${x.ch===S.clubId?'me':''} ${x.now?'now':''}"><td>${x.s}${x.now?' <small>진행</small>':''}</td><td class="n" style="white-space:nowrap">${x.ch&&CLUBS[x.ch]?`${embHTML(CLUBS[x.ch],16,'margin-right:3px')}${esc(CLUBS[x.ch].short)}${x.now?' <small class="muted">선두</small>':''}`:'-'}</td><td class="n">${pp(x.top)}</td><td class="n">${x.now?'<small class="muted">시즌 종료 후</small>':pp(x.poy)}</td></tr>`).join('')}</table></div>`:'<div class="card" style="margin:0"><p class="muted" style="margin:0">아직 끝난 시즌이 없음. 이번 시즌이 끝나면 첫 기록이 남음.</p></div>');
@@ -10884,6 +10889,7 @@ function fitApply(box,key){ if(!box) return; const on=LAND_MQ.matches; document.
     const cols=[...row.children]; const used=new Set(); sp.g.forEach((g,i)=>g.forEach(j=>{ if(items[j]){ cols[i].append(items[j]); used.add(j); } })); items.forEach((it,j)=>{ if(!used.has(j)) cols[cols.length-1].append(it); }); }
   else { const cols=[...row.children]; items.forEach(it=>cols[cols.length-1].append(it)); }
   [...row.children].forEach(c=>{ if(!c.children.length) c.remove(); });
+  if(window.__tsWalk) __tsWalk(row); /* v224: 글자 단계를 먼저 맞춘 뒤 넘침을 잼 */
   [...row.children].forEach((c,i)=>fitTabs(c,key+'#'+i));
   [...row.children].forEach(fitFill);
   const go=box.querySelector(':scope>.res-go'); if(go&&box.lastElementChild!==go) box.append(go); if(/^transfer/.test(key)) ofxFit(box.querySelector('.ofx-w')); }
@@ -12102,7 +12108,7 @@ function fitFill(col){ col.querySelectorAll('.fl-fill').forEach(x=>x.classList.r
   let t=big; for(let d=0;d<3;d++){ const kids=[...t.children]; if(!kids.length) break; const k=kids.sort((a,b)=>b.offsetHeight-a.offsetHeight)[0]; if(k.offsetHeight<big.offsetHeight*0.45) break; t=k; if(k.matches('.list,.tbl,table,.skl,ul,#div-table,.jour-r,.wk3')||k.children.length>3) break; } if(t.matches('.wk3')) t=big; /* v92: 주간 카드 3장은 줄여 넣지 않고 카드 전체를 넘김 */ if(t!==big){ t.classList.add('fl-scroll'); for(let m=t.parentElement;m&&m!==big;m=m.parentElement) m.classList.add('fl-mid');
     if(big.scrollHeight>big.clientHeight+4||(t.clientHeight<120&&t.scrollHeight>t.clientHeight+4)){ t.classList.remove('fl-scroll'); big.querySelectorAll('.fl-mid').forEach(x=>x.classList.remove('fl-mid')); } } } // 안쪽 목록만 넘기기가 안 맞는 칸(접는 카드, 다른 내용이 많은 칸)은 칸 전체를 넘김 // fl-fill과 fl-scroll 사이 칸도 세로 flex로 이어야 표 안 스크롤이 생김
 function minFont(root){ try{ if(!LAND_MQ.matches||!root) return; const MIN=11; const zc=new Map(); const zoomOf=e=>{ let z=1,p=e; while(p&&p!==document.body){ let v=zc.get(p); if(v==null){ v=parseFloat(getComputedStyle(p).zoom)||1; zc.set(p,v); } z*=v; p=p.parentElement; } return z; };
-  root.querySelectorAll('*').forEach(e=>{ if(e.closest('canvas,svg,.stars,.lg-me,.st-pip')) return; let own=false; for(const n of e.childNodes){ if(n.nodeType===3&&n.textContent.trim()){ own=true; break; } } if(!own||!e.offsetParent) return; const fs=parseFloat(getComputedStyle(e).fontSize); const z=zoomOf(e); if(fs*z<MIN-0.05) e.style.setProperty('font-size',(MIN/z).toFixed(2)+'px','important'); }); }catch(e){} }
+  root.querySelectorAll('*').forEach(e=>{ if(e._tz!==undefined) return; /* v224 */ if(e.closest('canvas,svg,.stars,.lg-me,.st-pip')) return; let own=false; for(const n of e.childNodes){ if(n.nodeType===3&&n.textContent.trim()){ own=true; break; } } if(!own||!e.offsetParent) return; const fs=parseFloat(getComputedStyle(e).fontSize); const z=zoomOf(e); if(fs*z<MIN-0.05) e.style.setProperty('font-size',(MIN/z).toFixed(2)+'px','important'); }); }catch(e){} }
 (function(){ let t=0; const run=()=>{ t=0; try{ const sm=el('screen-match'); if(sm&&!sm.hidden){ const ov=el('m-overlay'); if(ov&&!ov.hidden) minFont(ov); return; } minFont(document.body); }catch(e){} }; const kick=()=>{ if(!LAND_MQ.matches) return; if(!t) t=setTimeout(run,70); }; const start=()=>{ try{ new MutationObserver(kick).observe(document.body,{childList:true,subtree:true}); document.addEventListener('click',kick,true); LAND_MQ.addEventListener&&LAND_MQ.addEventListener('change',kick); kick(); }catch(e){} }; if(document.body) setTimeout(start,0); else document.addEventListener('DOMContentLoaded',start); })();
 function minFontSoon(root){ requestAnimationFrame(()=>minFont(root||document.querySelector('.hub-modal:last-of-type')||[...document.querySelectorAll('.overlay:not([hidden])')].pop()||[...document.querySelectorAll('.screen:not([hidden])')].pop())); }
 function fitTabs(col,id){ const old=col.querySelector(':scope>.fl-tabs'); if(old) old.remove(); [...col.children].forEach(k=>k.classList.remove('fl-off'));
@@ -12314,6 +12320,9 @@ html body #screen-hub #tab-home .card.nm2>div>.row.between{font-size:calc(13.5*v
 html body #screen-hub #tab-home .card.nm2>div>.row.between b{font-size:calc(13.5*var(--u))!important;font-weight:800!important}
 html body #screen-hub #tab-home .card.nm2>#btn-endseason,html body #screen-hub #tab-home .card.nm2>#go-tr{font-size:calc(20*var(--u))!important;font-weight:800!important}
 html body #screen-hub #tab-home .card.nm2>#btn-retire{font-size:calc(15*var(--u))!important;font-weight:800!important}
+/* v223.1: 막대 없는 줄(레이스 · 세계 기록 · 올해의 선수)은 이름 칸을 넓게 — '올해의 선수 레이스'가 말줄임되던 것 */
+html body #screen-hub #tab-home .sgoal .sg.nb{grid-template-columns:minmax(0,1fr) auto!important}
+html body #screen-hub #tab-home .sgoal .sg.nb .row>b{grid-column:2!important}
 </style>
 <script>/* v170: 홈 다음 경기 카드가 넘치면(벤치 + 경고 줄 등) 덜 중요한 줄부터 접어 진행 버튼이 늘 카드 안에 보이게 */
 (function(){ const _rh=renderHub; function fit(){ const c=document.querySelector('#screen-hub .card.nm2'); if(!c||!c.offsetParent) return; c.classList.remove('fit0','fit1','fit2','fit3','fit4','fit5'); const over=()=>{ if(c.scrollHeight>c.clientHeight+2) return true; const cb=c.getBoundingClientRect().bottom; if(cb>innerHeight-4) return true; const g=c.querySelector('#btn-go'); if(!g) return false; return g.getBoundingClientRect().bottom>Math.min(innerHeight-6,cb)+1; }; for(const k of ['fit0','fit1','fit2','fit3','fit4','fit5']){ if(!over()) break; c.classList.add(k); } }
@@ -12328,9 +12337,9 @@ html body #screen-hub #tab-home .card.nm2>#btn-retire{font-size:calc(15*var(--u)
 </script>
 <script>/* v116: 구단 이름·버튼 글자가 칸에 맞게 (잘림·두 줄·겹침 정리) */
 (function(){
-  const SEL=['.nm2-vs .tm b','.res-sc .t b','#sc-h span','#sc-a span','.lu-ban .t b','.ht-sc b','.ofx-c.hd b','.trm-w b','.h2nm','.c61-s .tx b','.tt-p b','.ssum i','#hub-title','#hub-name2','.mv-club b','.trm-i .nm b','.sk>span>b','.g2b b','.lgn-bt .btn','#btn-go','#res-detail','#res-next','#res-grow','.ab-b .btn','.c61-n','.ah-n','.cer-nom .tx b','.op-h b','.lu-nm h3','.ft-team','.fx-t b','.kv3 b','.st-c em b','.g2row .g2nm','.sc-it b','.bt-i .nm b','.na-b b','#item-list .item .tx b'].join(',');
+  const SEL=['.nm2-vs .tm b','.res-sc .t b','#sc-h span','#sc-a span','.lu-ban .t b','.ht-sc b','.ofx-c.hd b','.trm-w b','.h2nm','.c61-s .tx b','.tt-p b','.ssum i','#hub-title','#hub-name2','.mv-club b','.trm-i .nm b','.sk>span>b','.g2b b','.lgn-bt .btn','#btn-go','#res-detail','#res-next','#res-grow','.ab-b .btn','.c61-n','.ah-n','.cer-nom .tx b','.op-h b','.lu-nm h3','.ft-team','.fx-t b','.kv3 b','.st-c em b','.g2row .g2nm','.sc-it b','.bt-i .nm b','.na-b b','#item-list .item .tx b'].join(','); window.__fitSEL=SEL;
   const MIN=11;
-  function fitOne(e){ if(!e.isConnected||!e.offsetParent) return; const key=e.textContent+'|'+(e.parentElement?e.parentElement.clientWidth:0)+'|'+innerWidth; if(e._fk===key) return; e._fk=key;
+  function fitOne(e){ if(window.__tsIn&&window.__tsIn(e)) return; /* v224: 경기 밖 화면은 단계 맞춤이 맡음 */ if(!e.isConnected||!e.offsetParent) return; const key=e.textContent+'|'+(e.parentElement?e.parentElement.clientWidth:0)+'|'+innerWidth; if(e._fk===key) return; e._fk=key;
     e.style.removeProperty('font-size'); let fs=parseFloat(getComputedStyle(e).fontSize)||14; let n=0;
     const over=()=>{ e.classList.add('nohit'); const o=e.scrollWidth>e.clientWidth||(e.matches('.btn,button')&&e.getClientRects().length&&e.offsetHeight>parseFloat(getComputedStyle(e).lineHeight||fs*1.3)*1.6+12); e.classList.remove('nohit'); return o; };
     while(over()&&fs>MIN&&n++<30){ fs-=0.5; e.style.setProperty('font-size',fs+'px','important'); } }
@@ -12347,6 +12356,282 @@ html body #screen-hub #tab-home .card.nm2>#btn-retire{font-size:calc(15*var(--u)
   if(document.body) setTimeout(start,0); else document.addEventListener('DOMContentLoaded',start);
   window.hudFit=hudFit; window.fitNamesNow=run;
 })();
+</script>
+<style>
+/* v224: 경기 밖 화면 정리 — 글자 단계(스크립트) · 탭과 창 틀 통일 · 누름 44px · 스태프·생활/리그 컵 재배치 · 화면 전환
+   --u : 글자 단위(가로 폰은 화면에 1px, 그 밖은 1.1px) · --px : 화면에 보이는 1px(확대 배율을 되돌린 값) */
+:root{--px:1px}
+.hub-modal,.wk-sheet,#screen-result{--u:1.1px}
+body.land-fit .fl-row{--px:1.25px}
+body.land-fit #screen-result{--u:1.25px}
+body.land-fit .hub-modal>.card{--px:1.2195px;--u:1.2195px}
+body.land-fit .hub-modal>.card:has([data-pm]){--px:1.2821px;--u:1.2821px}
+body.land-fit .wk-sheet>div{--px:1.25px;--u:1.25px}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){ body.land-fit .fl-row{--px:1.3514px} }
+
+/* 순위표 구단 옆 별 등급(★2): 8.5px → 가장 작은 단계 */
+html body #screen-hub .stars.mini{font-size:calc(12*var(--u))!important;line-height:1!important}
+
+/* ── 셋째 단계 탭: 화면을 바꾸는 탭은 한 모양(베이지 틀 + 남색 선택, 높이 44px). v149가 모양은 맞췄지만 장비·꾸미기는 27px, 창 안 탭은 제각각이었음 ── */
+html body .hub-modal.hub-modal :is(.pc-t,.seg){display:flex!important;background:#e7dec8!important;border:0!important;border-radius:12px!important;padding:3px!important;gap:3px!important;box-shadow:none!important}
+html body .hub-modal.hub-modal :is(.pc-t,.seg)>button{flex:1 1 0!important;min-width:0!important;padding:4px 8px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#4a5568!important;font-weight:800!important;box-shadow:none!important;white-space:nowrap;line-height:1.2!important;margin:0!important}
+html body .hub-modal.hub-modal :is(.pc-t,.seg)>button.on{background:#1a2a4b!important;color:#fff!important}
+html body #screen-hub #hub-col :is(.fl-tabs,.trm-tabs,.rec-seg,.lg-kind,.gslots,.cos2-t,.ftabs)>button,html body .hub-modal.hub-modal :is(.pc-t,.seg,.segs)>button,html body #screen-result#screen-result .fl-tabs>button{min-height:calc(44*var(--px))!important;font-weight:800!important}
+html body .hub-modal.hub-modal .pc-t{flex:0 1 auto!important}html body .hub-modal.hub-modal .pc-t>button{flex:0 0 auto!important;min-width:calc(60*var(--px))!important;padding-inline:calc(12*var(--px))!important}
+html body #screen-hub #hub-col .gslots .gslot{flex-direction:row!important;justify-content:center!important;align-items:center!important;padding:4px 6px!important}
+
+/* ── 고르는 칩(걸러 보기 · 선택): 한 모양(높이 32px, 위아래 6px 띄워 누름 44px) ── */
+html body #screen-hub #hub-col .lg-pf{gap:calc(6*var(--px))!important;margin:0!important;padding:calc(7*var(--px)) 0!important;flex-wrap:nowrap!important}
+html body #screen-hub #hub-col .lg-pf>.btn{flex:1 1 0!important;min-width:0!important;min-height:calc(32*var(--px))!important;padding:0 calc(4*var(--px))!important;border-radius:8px!important;white-space:nowrap}
+
+/* ── 창 틀: 머리줄(제목 왼쪽 · 닫기 오른쪽) 한 모양 ── */
+html body .hub-modal .mh.mh{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:calc(10*var(--px))!important;min-height:calc(44*var(--px))!important;margin:0 0 calc(6*var(--px))!important;padding:0!important;flex-wrap:nowrap!important}
+html body .hub-modal .mh.mh>.mt{font-family:var(--font-display)!important;font-size:calc(17*var(--u))!important;font-weight:400!important;color:#16213a!important;letter-spacing:0!important;margin:0!important;line-height:1.2!important;text-transform:none!important;background:none!important;border:0!important;padding:0!important}
+html body .hub-modal.hub-modal .mh.mh>.mx:is(#_,.mx):is(#_,.mx){flex:none!important;min-width:calc(64*var(--px))!important;min-height:calc(44*var(--px))!important;height:auto!important;max-height:none!important;width:auto!important;padding:0 calc(14*var(--px))!important;font-size:calc(13.5*var(--u))!important;font-weight:800!important;border-radius:10px!important;margin:0!important;line-height:1.2!important}
+html body .hub-modal:is(.co-m,.more-m,.leg-m,.st-m,.pc-m)>.card,html body .hub-modal>.card.cprof{padding:calc(10*var(--px)) calc(14*var(--px)) calc(12*var(--px))!important;border-radius:16px!important}
+
+/* ── 설정: 줄 높이 44px(스위치·칩 누름 영역이 서로 안 겹치게) ── */
+html body .hub-modal.st-m .st-r{min-height:calc(46*var(--px))!important}
+html body .hub-modal.st-m .st-col h4{margin:calc(8*var(--px)) 0 2px!important}
+
+/* ── 리그 컵: 대진 칸 ── */
+#screen-hub .cp2{display:flex;flex-direction:column;gap:calc(8*var(--px))}
+#screen-hub .cp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#screen-hub .cp-h>b{font-size:calc(15*var(--u));font-weight:800;color:#16213a}
+#screen-hub .cp-s>h3{font-size:calc(15*var(--u))!important;color:#0f8a63;margin:0 0 calc(4*var(--px))!important;line-height:1.3}
+#screen-hub .cp-s>h3 small{font-family:var(--font-body);font-size:calc(12*var(--u));font-weight:600;color:#566176;margin-left:4px}
+#screen-hub .cp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4*var(--px)) calc(8*var(--px))}
+#screen-hub .cp-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(6*var(--px));min-height:calc(34*var(--px));padding:0 calc(8*var(--px));border:1px solid #e6dcc6;border-radius:10px;background:#fbf7ec}
+#screen-hub .cp-r.me{background:#d8f6ea;border-color:#74e6c0}
+#screen-hub .cp-t{display:flex;align-items:center;gap:calc(5*var(--px));min-width:0;font-size:calc(13.5*var(--u));font-weight:600;color:#566176}
+#screen-hub .cp-t.r{flex-direction:row-reverse}
+#screen-hub .cp-t>:first-child{flex:none}
+#screen-hub .cp-t b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-hub .cp-t.w{color:#16213a;font-weight:800}
+#screen-hub .cp-sc{font-size:calc(15*var(--u));font-weight:800;color:#16213a;white-space:nowrap;text-align:center}
+#screen-hub .cp-sc small{font-family:var(--font-body);font-size:calc(12*var(--u));color:#566176;margin-left:3px;font-weight:600}
+#screen-hub .cp-v{font-style:normal;font-size:calc(12*var(--u));color:#566176;font-weight:600}
+#screen-hub .cp-n{color:#566176;font-size:calc(12*var(--u))}
+@media (max-width:640px) and (orientation:portrait){ #screen-hub .cp-g{grid-template-columns:minmax(0,1fr)} }
+
+/* ── 스태프·생활: 왼쪽 '돈 쓸 곳'이 목차(누르면 오른쪽 칸이 그 항목으로) ── */
+#screen-hub .mny-r[data-mk]:not([data-mk="leg"]){cursor:pointer;min-height:calc(44*var(--px));position:relative;padding-right:calc(16*var(--px))!important}
+#screen-hub .mny-r[data-mk]:not([data-mk="leg"])::after{content:'';position:absolute;right:calc(4*var(--px));top:50%;width:calc(6*var(--px));height:calc(6*var(--px));border-right:2px solid #8a94a6;border-top:2px solid #8a94a6;transform:translateY(-50%) rotate(45deg)}
+#screen-hub .mny-r.on{background:#d8f6ea!important;box-shadow:inset 0 0 0 1.5px #74e6c0;border-radius:10px}
+
+/* ── 누름 44px ── */
+html body #screen-hub #hub-col .cos2-t>button{min-width:calc(44*var(--px))!important;overflow:visible!important;text-overflow:clip!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) .wk-btns{gap:calc(10*var(--px)) calc(6*var(--px))!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) .wk-btns .btn{min-height:calc(36*var(--px))!important}
+/* 접는 줄(다른 활동 · 효과·제약): 보이는 높이는 그대로 두고 누름 영역만 44px (높이를 키우면 주간 준비 카드 세 장이 눌림) */
+html body.land-fit :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary{position:relative}
+html body.land-fit :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary::before{content:'';position:absolute;left:0;right:0;top:calc(-11.5*var(--px));bottom:calc(-12.5*var(--px))}
+html body.land-fit .wk-sheet .card.wk2{padding-bottom:calc(18*var(--px))!important}
+html body:not(.land-fit) :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary{padding-block:12px!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) #wk-ok{min-height:calc(44*var(--px))!important}
+html body .hub-modal.hub-modal .hm-rows .hm-row{min-height:calc(46*var(--px))!important}
+html body #screen-hub .st3 .st3b{min-height:calc(44*var(--px))!important}
+html body #m-overlay .lu3 :is(#lu-opp,.lu-bt .btn){min-height:44px!important}
+/* 장비 비교 칸의 구매 버튼: 보이는 높이는 그대로(칸이 꽉 차 있음), 아래 여백을 2px 늘려 누름 영역 44px이 안 잘리게 · 그만큼 사이 간격을 줄임 */
+html body.land-fit #screen-hub #hub-col .g2-r{padding-bottom:calc(8*var(--px))!important;gap:3px!important}
+/* 리그 기록 표: 선수 줄(누르면 선수 카드) 28 → 36px. 44px로 하면 가로 화면에 세 줄뿐이라 여기까지 */
+html body #screen-hub #hub-col #div-table tr[data-pid]>td{height:calc(36*var(--px))!important}
+html body #screen-hub#screen-hub .hub-seg>button{min-height:44px!important}
+html body:not(.land-fit) #screen-hub #hub-col #div-table tr[data-pid]>td{height:46px!important}
+/* 설정 창: 가로 화면에서 높이를 화면 끝까지(0.82배 확대를 되돌린 값) — 줄이 커진 만큼 덜 밀게 */
+body.land-fit .hub-modal.st-m>.card.st-c{max-height:calc((100dvh - 12px)/.82)!important}
+
+/* ── 화면 전환(스크립트 v224_vt) ── */
+html.vt-on #screen-hub .hub-head{view-transition-name:sp-hdr}
+html.vt-on #tabs{view-transition-name:sp-rail}
+html.vt-on #hub-col{view-transition-name:sp-main}
+html.vt-sub #hub-col .tabpanel:not([hidden]) .hub-seg{view-transition-name:sp-sub}
+html.vt-on::view-transition-old(root){display:none}
+html.vt-on::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-group(sp-hdr),html.vt-on::view-transition-group(sp-rail),html.vt-on::view-transition-group(sp-sub){z-index:3}
+html.vt-on::view-transition-old(sp-hdr),html.vt-on::view-transition-old(sp-rail),html.vt-on::view-transition-old(sp-sub){display:none}
+html.vt-on::view-transition-new(sp-hdr),html.vt-on::view-transition-new(sp-rail),html.vt-on::view-transition-new(sp-sub){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-old(sp-main),html.vt-on::view-transition-new(sp-main){mix-blend-mode:normal;height:100%;object-fit:none;object-position:top left}
+html.vt-on::view-transition-old(sp-main){animation:.09s cubic-bezier(.4,0,1,1) both var(--vo)}
+html.vt-on::view-transition-new(sp-main){animation:.19s cubic-bezier(.2,.8,.2,1) .05s both var(--vi)}
+html.vt-on::view-transition-group(*){animation-duration:.2s}
+html.vt-d{--vo:spOutU;--vi:spInU} html.vt-u{--vo:spOutD;--vi:spInD}
+html.vt-l{--vo:spOutL;--vi:spInL} html.vt-r{--vo:spOutR;--vi:spInR}
+html.vt-f{--vo:spOutF;--vi:spInF}
+@keyframes spOutU{to{opacity:0;transform:translateY(-14px)}} @keyframes spInU{from{opacity:0;transform:translateY(26px)}}
+@keyframes spOutD{to{opacity:0;transform:translateY(14px)}}  @keyframes spInD{from{opacity:0;transform:translateY(-26px)}}
+@keyframes spOutL{to{opacity:0;transform:translateX(-18px)}} @keyframes spInL{from{opacity:0;transform:translateX(34px)}}
+@keyframes spOutR{to{opacity:0;transform:translateX(18px)}}  @keyframes spInR{from{opacity:0;transform:translateX(-34px)}}
+@keyframes spOutF{to{opacity:0}} @keyframes spInF{from{opacity:0}}
+/* 창: 열릴 때 아래에서 올라옴(CSS만), 닫힐 때 내려감(전환) */
+html.vt-ok .hub-modal.vt-in{animation:spBg .18s ease-out both}
+html.vt-ok .hub-modal.vt-in>*{animation:spUp .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spBg{from{background-color:#0000}}
+@keyframes spUp{from{opacity:0;translate:0 28px}}
+html.vt-mc::view-transition-old(sp-mbg){animation:.15s ease-in both spOutF;mix-blend-mode:normal}
+html.vt-mc::view-transition-old(sp-card){animation:.15s cubic-bezier(.4,0,1,1) both spDn;mix-blend-mode:normal}
+html.vt-mc::view-transition-group(sp-card){z-index:5} html.vt-mc::view-transition-group(sp-mbg){z-index:4}
+@keyframes spDn{to{opacity:0;transform:translateY(22px)}}
+@media (prefers-reduced-motion:reduce){ html.vt-ok .hub-modal.vt-in,html.vt-ok .hub-modal.vt-in>*{animation:none} }
+
+/* ── 스카우트: 잘리던 글자 두 줄까지 (경쟁자 이름은 누르는 글자인데 '…'에 가려 있었음) ── */
+html body #screen-hub #tab-career .sc-it small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important}
+html body #screen-hub #tab-career .kv3 small:has(.plink){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;word-break:keep-all}
+/* ── 꾸미기(세로): 분류 9개를 두 줄로 (한 줄이면 44px씩 못 들어가 화면 밖으로 밀림) ── */
+@media (max-width:640px) and (orientation:portrait){ html body #screen-hub #hub-col .cos2-t{flex-wrap:wrap!important} html body #screen-hub #hub-col .cos2-t>button{flex:1 1 18%!important} }
+
+/* ── 5경기 요약 창: 경기 칩('2골 · 10호')이 12px에서 잘리지 않게 칸 폭을 내용에 맞춤 ── */
+html body .hub-modal .ab-c .ab-r{grid-template-columns:30px 30px 50px minmax(0,1fr) minmax(74px,max-content)!important}
+
+/* ── 리그·대회 고르기 창: 1부·2부 버튼 폭 44px, 리그 이름 줄은 두 줄까지 ── */
+html body .hub-modal.lgp-m .lgp-d button{min-width:calc(44*var(--px))!important;min-height:calc(36*var(--px))!important;padding-inline:4px!important}
+html body .hub-modal.lgp-m .lgp-n small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;word-break:keep-all}
+/* ── 계약 창(가로): 글자가 12px로 커진 만큼 줄 간격을 조여 전과 같은 높이로 (서명 버튼 위 내용이 가려지지 않게) ── */
+html body.land-fit .hub-modal.neg-m .neg3 .nr,html body.land-fit .hub-modal.neg-m .neg3 .nr>*{line-height:18.5px!important}
+html body.land-fit .hub-modal.neg-m .neg-r>small{line-height:1.19!important}
+html body.land-fit .hub-modal.neg-m .neg-kv{padding-block:3px!important;gap:1px 12px!important}
+
+/* ── 주간 준비(가로 화면의 탭): 활동 카드 안쪽 위아래 여백을 줄여 12px 칩이 카드 아래로 잘리지 않게 ── */
+html body.land-fit #screen-hub #tab-player .wk-o.big .wk-l{padding-block:2px!important}
+</style>
+<script>
+/* v224: 창 머리줄 표시 — 닫기 버튼(.mx) · 그 줄(.mh) · 제목(.mt)에 표시를 달아 한 모양으로 그림 */
+(function(){
+  /* 경기 중(경기 화면이 보이고 덮개·창이 없을 때)에는 v224의 감시가 아무 일도 하지 않게 하는 표시. 경기 화면 글자는 프레임마다 바뀌므로 그때마다 문서를 뒤지지 않음 */
+  const Q=window.__v224q={q:false};
+  const upd=()=>{ const sm=document.getElementById('screen-match'), ov=document.getElementById('m-overlay'); const was=Q.q; Q.q=!!(sm&&!sm.hidden&&(!ov||ov.hidden)&&!document.body.querySelector(':scope>.hub-modal')); if(was&&!Q.q&&window.typeSnapNow){ try{ window.typeSnapNow(); }catch(e){} } /* 쉬는 동안 만들어진 화면(결과 등)을 한 번 훑음 */ };
+  const X=/^(닫기|✕|×)$/;
+  function mark(m){ try{ if(!m.isConnected) return; const c=m.querySelector('.card'); if(!c) return;
+      const x=[...c.querySelectorAll('button')].find(b=>X.test(b.textContent.trim())&&!b.classList.contains('block')); if(!x||x.classList.contains('mx')) return;
+      const hd=x.parentElement; if(!hd||hd===c||hd.children.length>4) return; x.classList.add('mx'); hd.classList.add('mh');
+      const t=[...hd.children].find(k=>k!==x&&/^(H2|H3|H4|B|SPAN)$/.test(k.tagName)&&!k.querySelector('button')&&k.textContent.trim()); if(t) t.classList.add('mt'); }catch(e){} }
+  /* 스태프·생활: '돈 쓸 곳' 줄을 누르면 오른쪽 칸이 그 항목으로(세로 화면은 그 카드로 스크롤) · 지금 보이는 항목 표시 */
+  function lifeSync(){ try{ const rows=document.querySelectorAll('#tab-shop .mny-r[data-mk]'); if(!rows.length) return; const vis=[...document.querySelectorAll('#tab-shop [data-sk]')].find(c=>{ const col=c.closest('.fl-col'); return c.dataset.sk!=='mny'&&col&&col.querySelector(':scope>.fl-tabs')&&!c.classList.contains('fl-off'); }); rows.forEach(r=>r.classList.toggle('on',!!vis&&r.dataset.mk===vis.dataset.sk)); }catch(e){} }
+  let lq=0; const lifeSoon=()=>{ if(!lq) lq=requestAnimationFrame(()=>{ lq=0; lifeSync(); }); };
+  document.addEventListener('click',e=>{ const t=e.target; if(t.closest&&t.closest('#tab-shop')) setTimeout(lifeSync,0); },true); /* 칸 안 탭은 누름을 위로 안 올려 보내므로 내려가는 길에서 잡음 */
+  document.addEventListener('click',e=>{ const t=e.target; if(!t.closest||!t.closest('#tab-shop')) return; const r=t.closest('.mny-r[data-mk]'); if(r){ const card=document.querySelector('#tab-shop [data-sk="'+r.dataset.mk+'"]'); if(card){ const col=card.closest('.fl-col'), bar=col&&col.querySelector(':scope>.fl-tabs'); if(bar){ const kids=[...col.children].filter(x=>x!==bar&&!x.classList.contains('hero')&&!x.hasAttribute('data-pin')); const i=kids.indexOf(card); if(i>=0&&bar.children[i]) bar.children[i].click(); } else if(card.scrollIntoView) card.scrollIntoView({block:'start',behavior:'smooth'}); } } setTimeout(lifeSync,0); });
+  function onMut(ms){ if(Q.q) return; /* 경기 중엔 쉼 */ const set=new Set(); for(const r of ms){ const t=r.target.nodeType===1?r.target:r.target.parentElement; if(t&&t.closest&&t.closest('#tab-shop')) lifeSoon(); const hm=t&&t.closest&&t.closest('.hub-modal'); if(hm) set.add(hm); for(const n of r.addedNodes){ if(n.nodeType===1&&n.classList.contains('hub-modal')) set.add(n); } } set.forEach(mark); }
+  const start=()=>{ try{ const mq=new MutationObserver(upd); ['screen-match','m-overlay'].forEach(id=>{ const e=document.getElementById(id); if(e) mq.observe(e,{attributes:true,attributeFilter:['hidden']}); }); mq.observe(document.body,{childList:true}); upd(); }catch(e){}
+    new MutationObserver(onMut).observe(document.body,{childList:true,subtree:true}); document.querySelectorAll('.hub-modal').forEach(mark); };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
+})();
+
+/* v224: 경기 밖 화면(대기 화면의 다른 탭 · 창 · 결과 · 경기 준비 · 시상 · 프롤로그 · 첫 화면)의 글자를 메인 화면과 같은 단계로 맞춤.
+   - 크기: 화면에 보이는 크기(확대 배율 반영)를 가장 가까운 단계로. 가로 폰 12·13.5·15·17·20·24·30px, 그 밖은 1.1배. 그보다 큰 글자는 그대로.
+   - 굵기: 600 / 800 두 가지(본문 글꼴과 숫자 글꼴만. 한 굵기뿐인 제목 글꼴은 400으로).
+   - 칸에 안 들어가는 이름·버튼(v116 목록)은 0.5px씩이 아니라 한 단계씩 줄임. 12px 아래로는 안 내려감.
+   - 메인 화면(#tab-home)은 v223 CSS가 이미 맞춰 둬서 제외. 경기 화면은 범위 밖(경기 준비 창만 포함).
+   - 가로 화면은 칸 배치(fitApply)가 넘침을 재기 전에 먼저 맞춤(__tsWalk). 읽기를 모아서 하고 쓰기를 모아서 함(스타일 재계산을 요소마다 일으키지 않게). */
+(function(){
+  const SCOPE='#screen-hub,#screen-result,#screen-cer,#screen-pro,#screen-title,.hub-modal,.wk-sheet,#m-overlay';
+  const SKIP='svg,canvas,.dotn,.stars,.lg-me,.st-pip,#tab-home,[data-nots]';
+  const STRONG='b,strong,h1,h2,h3,h4,button,th,.btn';
+  const BASE=[12,13.5,15,17,20,24,30]; let steps=BASE, mode='', top=32;
+  const curMode=()=>document.body.classList.contains('land-fit')?'L':'P';
+  const setMode=()=>{ const m=curMode(); if(m===mode) return false; mode=m; steps=m==='L'?BASE:BASE.map(v=>Math.round(v*110)/100); top=steps[steps.length-1]+(m==='L'?2:2.2); return true; };
+  const rootOf=e=>{ const r=e.closest(SCOPE); if(!r) return null; if(r.id==='m-overlay'&&!r.querySelector('.lu3')) return null; return r; };
+  const inScope=e=>!!(e&&e.closest&&rootOf(e)&&!e.closest(SKIP));
+  window.__tsIn=inScope;
+  const hasText=e=>{ const t=e.tagName; if(t==='SELECT'||t==='INPUT'||t==='TEXTAREA') return true; for(let n=e.firstChild;n;n=n.nextSibling){ if(n.nodeType===3&&n.nodeValue.trim()) return true; } return false; };
+  let zc=new Map();
+  const cz=e=>{ if(!e||e===document.documentElement) return 1; let v=zc.get(e); if(v===undefined){ v=(parseFloat(getComputedStyle(e).zoom)||1)*cz(e.parentElement); zc.set(e,v); } return v; };
+  const near=f=>{ let b=steps[0]; for(const s of steps){ if(Math.abs(s-f)<Math.abs(b-f)) b=s; } return b; };
+  const pin=(e,prop,val)=>{ if(!e._ts0) e._ts0={}; if(!(prop in e._ts0)) e._ts0[prop]=[e.style.getPropertyValue(prop),e.style.getPropertyPriority(prop)]; e.style.setProperty(prop,val,'important'); };
+  const unpin=e=>{ const o=e._ts0; if(o){ for(const k in o){ if(o[k][0]) e.style.setProperty(k,o[k][0],o[k][1]); else e.style.removeProperty(k); } e._ts0=null; } e._tk=null; e._tz=undefined; };
+  /* 읽기: 이 요소에 무엇을 쓸지 계산 */
+  function calc(e){ const cs=getComputedStyle(e), pz=cz(e.parentElement), z=pz*(parseFloat(cs.zoom)||1), f=parseFloat(cs.fontSize)*z; let fs=null, fw=null;
+    if(f&&f<=top){ const t=f<steps[0]?steps[0]:near(f); if(Math.abs(t-f)>0.2) fs=(t/z).toFixed(2)+'px'; }
+    const fam=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim(), w=+cs.fontWeight||400;
+    if(fam==='StarSans'||fam==='Barlow Condensed'||fam.startsWith('Pretendard')){ let w2=w<=600?600:800; if(w>600&&w<800&&fam!=='Barlow Condensed'&&!e.closest(STRONG)) w2=600; if(w2!==w) fw=String(w2); }
+    else if(fam==='Jua'&&w!==400) fw='400'; /* 한 굵기뿐인 제목 글꼴을 억지로 굵게 그리던 곳 */
+    return {e,pz,fs,fw}; }
+  const apply=r=>{ if(r.fs) pin(r.e,'font-size',r.fs); if(r.fw) pin(r.e,'font-weight',r.fw); r.e._tz=r.pz; r.e._tm=mode; };
+  const snapOne=e=>apply(calc(e));
+  /* 칸에 맞추기 (v116 목록) — 한 단계씩 */
+  const over=e=>{ e.classList.add('nohit'); const cs=getComputedStyle(e); const fs=parseFloat(cs.fontSize)||14; const o=e.scrollWidth>e.clientWidth+0.5||(e.matches('.btn,button')&&e.getClientRects().length&&e.offsetHeight>parseFloat(cs.lineHeight||fs*1.3)*1.6+12); e.classList.remove('nohit'); return o; };
+  const pend=new Set(); const FIT=()=>window.__fitSEL||'';
+  function down(e){ const z=cz(e); let f=parseFloat(getComputedStyle(e).fontSize)*z; let i=steps.findIndex(s=>Math.abs(s-f)<0.3);
+      if(i<0&&f>steps[steps.length-1]){ let n=0; while(n++<60&&f>steps[steps.length-1]+0.5&&over(e)){ f-=1; pin(e,'font-size',(f/z).toFixed(2)+'px'); } if(over(e)) i=steps.length; }
+      { let n=0; while(i>0&&n++<8&&over(e)){ i--; pin(e,'font-size',(steps[i]/z).toFixed(2)+'px'); } } }
+  function fitOne(e,light){ if(!e.isConnected) return; if(!e.offsetParent){ pend.add(e); return; } pend.delete(e);
+    const key=e.textContent+'|'+(e.parentElement?e.parentElement.clientWidth:0)+'|'+innerWidth+'|'+mode; if(e._tk===key){ if(light&&over(e)) down(e); return; }
+    if(e._ts0&&e._ts0['font-size']){ const o=e._ts0['font-size']; if(o[0]) e.style.setProperty('font-size',o[0],o[1]); else e.style.removeProperty('font-size'); delete e._ts0['font-size']; }
+    snapOne(e); if(over(e)) down(e);
+    e._tk=key; }
+  /* root 아래(자신 포함)의 글자 있는 요소를 맞춤. re=true면 전에 맞춘 것도 풀고 다시. fit=false면 칸 맞춤은 미룸 */
+  function walk(root,re,fit){ const st=window.__tsStat; if(!st) return walk0(root,re,fit); const t0=performance.now(); try{ return walk0(root,re,fit); } finally{ st.ms+=performance.now()-t0; st.n++; } }
+  function walk0(root,re,fit){ if(root.nodeType!==1||!root.isConnected) return; if(!rootOf(root)||root.closest(SKIP)){ if(root.querySelector) root.querySelectorAll(SCOPE).forEach(r=>{ if(r!==root) walk0(r,re,fit); }); return; }
+    const sel=FIT(); const tw=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.matches(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const todo=[], fits=[]; let e=root;
+    while(e){ if(re&&(e._ts0||e._tz!==undefined)) unpin(e);
+      if(hasText(e)){ const isFit=sel&&e.matches(sel); if(isFit) fits.push(e); if(!(e._tz!==undefined&&e._tm===mode&&e._tz===cz(e.parentElement))) todo.push(e); }
+      e=tw.nextNode(); }
+    if(window.__tsStat){ window.__tsStat.el+=todo.length; window.__tsStat.fit+=fits.length; }
+    if(todo.length){ const res=todo.map(calc); const dep=[]; /* 읽기 한 번에 */
+      for(const r of res){ apply(r); if((r.fs||r.fw)&&r.e.firstElementChild) dep.push(r.e); } /* 쓰기 한 번에 */
+      for(const p of dep){ const ks=p.querySelectorAll('*'); for(const k of ks){ if(k._tz!==undefined&&hasText(k)&&!k.closest(SKIP)) snapOne(k); } } /* 부모 크기를 따라가는 글자만 다시 확인 */ }
+    if(fit!==false){ for(const f of fits) fitOne(f); } else if(fits.length) later(); }
+  let mo=null, mo2=null; const seen=new WeakSet();
+  const watch=r=>{ if(seen.has(r)) return; seen.add(r); try{ mo2.observe(r,{attributes:true,attributeFilter:['class'],attributeOldValue:true,subtree:true}); }catch(e){} };
+  function full(re){ try{ zc=new Map(); document.querySelectorAll(SCOPE).forEach(r=>{ watch(r); walk(r,re); }); }catch(e){} later(); }
+  const tok=s=>(s||'').split(/\s+/).filter(t=>t&&t!=='hit44'&&t!=='nohit'&&t.slice(0,3)!=='vt-'&&t.slice(0,3)!=='fl-').sort().join(' '); /* 누름 영역 · 화면 전환 · 칸 배치(fl-*)용 표시는 글자 크기와 무관 → 다시 재지 않음 */
+  function onMut(ms){ if(window.__v224q&&window.__v224q.q) return; /* 경기 중(덮개·창 없음)에는 쉼 — 표시는 v224_ui가 관리 */
+    const todo=new Set(), redo=new Set();
+    for(const m of ms){ const t=m.target; if(m.type==='attributes'){ if(t.nodeType!==1||typeof t.className!=='string'||tok(m.oldValue)===tok(t.className)) continue; if(inScope(t)||(t.matches&&t.matches(SCOPE))) redo.add(t); continue; }
+      for(const n of m.addedNodes){ if(n.nodeType===1){ if(n.matches(SCOPE)) watch(n); todo.add(n); } else if(n.nodeType===3&&n.nodeValue.trim()&&t.nodeType===1) todo.add(t); } }
+    if(!todo.size&&!redo.size&&!pend.size) return;
+    try{ zc=new Map(); if(setMode()){ full(true); return; }
+      redo.forEach(e=>{ if(e.isConnected) walk(e,true); });
+      todo.forEach(e=>{ if(!e.isConnected) return; for(let p=e.parentElement;p;p=p.parentElement){ if(todo.has(p)||redo.has(p)) return; } walk(e,false); });
+      if(pend.size) [...pend].forEach(e=>{ if(!e.isConnected) pend.delete(e); else if(e.offsetParent) fitOne(e); });
+    }catch(e){} if(todo.size||redo.size) later(); }
+  function refit(reset){ try{ zc=new Map(); if(setMode()){ full(true); return; } const sel=FIT(); if(sel) document.querySelectorAll(sel).forEach(e=>{ if(inScope(e)){ if(reset==='all') e._tk=null; fitOne(e,!!reset); } }); }catch(e){} }
+  let lt=0; function later(){ clearTimeout(lt); lt=setTimeout(()=>refit(true),450); } /* 다른 맞춤(칸 접기 등)이 끝난 뒤 한 번 더 */
+  function start(){ setMode(); mo=new MutationObserver(onMut); mo2=new MutationObserver(onMut); mo.observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(()=>{ if(setMode()) full(true); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+    addEventListener('resize',()=>{ clearTimeout(refit._t); refit._t=setTimeout(()=>refit('all'),60); }); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>refit('all'));
+    full(false); }
+  window.typeSnapNow=()=>full(false); window.typeSnapReset=()=>full(true);
+  window.__tsWalk=r=>{ try{ if(!mo) return; zc=new Map(); setMode(); walk(r,false,false); }catch(e){} }; /* 가로 칸 배치(fitApply)가 넘침을 재기 전에 먼저 맞춤 */
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
+})();
+
+/* v224: 화면 전환 — 왼쪽(세로는 아래) 메뉴와 하위 탭은 내용만 짧게 밀리며 바뀌고, 창은 아래에서 올라오고 내려감.
+   방식은 누름을 가로채 document.startViewTransition 안에서 같은 누름을 다시 실행(화면을 바꾸는 기존 코드는 그대로 돎).
+   꺼짐: 설정 '화면 전환' 끔 · 움직임 줄이기 · 경기 화면 · 진행 표시 중 · 자동 시험(navigator.webdriver, window.__vtTest로 켬) · 지원 안 하는 브라우저 */
+(function(){ const H=document.documentElement; const RM=window.matchMedia('(prefers-reduced-motion:reduce)');
+  const can=()=>{ try{ if(!document.startViewTransition||RM.matches) return false; if(navigator.webdriver&&!window.__vtTest) return false; if(typeof S!=='undefined'&&S&&S.noVT) return false; return true; }catch(e){ return false; } };
+  const sync=()=>H.classList.toggle('vt-ok',can()); sync(); document.addEventListener('pointerdown',sync,true); if(RM.addEventListener) RM.addEventListener('change',sync);
+  let busy=false, replay=false;
+  /* 새 창은 아래에서 올라옴. 같은 종류의 창을 지우고 다시 만드는 경우(창 안 탭)는 제외 */
+  const mw=()=>{ new MutationObserver(ms=>{ if(!H.classList.contains('vt-ok')) return; const sm=document.getElementById('screen-match'); if(sm&&!sm.hidden) return; const rem=[], add=[]; for(const r of ms){ r.removedNodes.forEach(n=>{ if(n.nodeType===1&&n.classList.contains('hub-modal')) rem.push(n.className.replace(/\s*vt-in/,'').trim()); }); r.addedNodes.forEach(n=>{ if(n.nodeType===1&&n.classList.contains('hub-modal')) add.push(n); }); }
+      add.forEach(n=>{ if(rem.includes(n.className.trim())) return; n.classList.add('vt-in'); setTimeout(()=>n.classList.remove('vt-in'),360); }); }).observe(document.body,{childList:true}); };
+  if(document.body) mw(); else document.addEventListener('DOMContentLoaded',mw);
+  const sib=b=>[...b.parentElement.children].filter(x=>x.tagName==='BUTTON'&&x.offsetParent);
+  const dir=b=>{ const L=sib(b), on=L.find(x=>x.classList.contains('on')); return on?L.indexOf(b)-L.indexOf(on):1; };
+  const XB=/^(닫기|✕|×)$/;
+  function plan(t){ if(!can()||!t.closest) return null; const hub=document.getElementById('screen-hub'); if(!hub||hub.hidden||document.querySelector('.busy.on')) return null; const sm=document.getElementById('screen-match'); if(sm&&!sm.hidden) return null;
+    const b=t.closest('button'), m=t.closest('.hub-modal');
+    if(m){ if(t===m||(b&&!b.disabled&&(b.classList.contains('mx')||XB.test(b.textContent.trim())))) return {c:['vt-mc'],m}; return null; }
+    if(!b||!b.parentElement||b.disabled) return null;
+    if(b.matches('#tabs button[data-tab]')){ if(b.classList.contains('on')) return null; const d=dir(b), land=innerWidth>innerHeight; return {c:[land?(d>0?'vt-d':'vt-u'):(d>0?'vt-l':'vt-r')]}; }
+    if(b.parentElement.matches('.hub-seg')){ if(b.classList.contains('on')) return null; return {c:[dir(b)>0?'vt-l':'vt-r','vt-sub']}; }
+    if(b.parentElement.matches('#screen-hub :is(.fl-tabs,.segs,.seg,.ftabs,.gslots,.cos2-t)')){ if(b.classList.contains('on')) return null; return {c:['vt-f','vt-sub']}; }
+    return null; }
+  let cur=null, pend=null;
+  const fire=t=>{ replay=true; try{ t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); }catch(e){} finally{ replay=false; } };
+  function run(t,p){ busy=true; H.classList.add('vt-on',...p.c);
+    const nm=v=>{ if(!p.m) return; p.m.style.viewTransitionName=v?'sp-mbg':''; const c=p.m.querySelector('.card'); if(c) c.style.viewTransitionName=v?'sp-card':''; }; nm(true);
+    let vt=null, fin=false; const done=()=>{ if(fin) return; fin=true; H.classList.remove('vt-on',...p.c); busy=false; cur=null; if(p.m&&p.m.isConnected) nm(false);
+      const pq=pend; pend=null; if(pq){ let q=null; try{ q=document.elementFromPoint(pq.x,pq.y); }catch(e5){} if(q&&q.closest&&q.closest('#tabs')){ const p2=plan(q); if(p2) run(q,p2); else fire(q); } } /* 전환 중에는 누름이 화면 전체로 잡혀 대상이 사라짐 → 자리를 기억했다가, 늘 같은 자리에 있는 메뉴 버튼이면 이어서 실행(내용 쪽 누름은 바뀐 화면의 다른 버튼을 누를 수 있어 버림) */ };
+    const go=()=>{ fire(t); if(p.m&&p.m.isConnected){ nm(false); try{ if(vt) vt.skipTransition(); }catch(e3){} } /* 창이 안 닫혔으면 전환 없이 */ };
+    try{ vt=document.startViewTransition(go); }catch(err){ try{ go(); }catch(e2){} done(); return; }
+    cur=vt; window.__vt=vt; try{ vt.ready.catch(()=>{}); vt.updateCallbackDone.catch(()=>{}); }catch(e6){} vt.finished.then(done,done); setTimeout(done,900); /* 전환이 끝나지 않는 일이 있어도 누름이 막힌 채 남지 않게 */ }
+  document.addEventListener('click',e=>{ if(replay||e.defaultPrevented) return; /* 밀다가 뗀 자리의 누름처럼 앞에서 이미 막은 것은 건드리지 않음 */
+    if(busy){ if(e.isTrusted){ e.preventDefault(); e.stopImmediatePropagation(); pend={x:e.clientX,y:e.clientY}; try{ if(cur) cur.skipTransition(); }catch(e4){} } return; }
+    if(!e.isTrusted) return; const p=plan(e.target); if(!p) return; e.preventDefault(); e.stopImmediatePropagation(); run(e.target,p); },true);
+})();
+
 </script>
 <script>/* v171: 홈 화면이 한가할 때 다음 경기 경기장(관중석·잔디)을 미리 그려 둠 — '경기 시작'을 누른 순간 멈추던 것 */
 (function(){ const _rh=renderHub;

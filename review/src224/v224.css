@@ -1,0 +1,135 @@
+/* v224: 경기 밖 화면 정리 — 글자 단계(스크립트) · 탭과 창 틀 통일 · 누름 44px · 스태프·생활/리그 컵 재배치 · 화면 전환
+   --u : 글자 단위(가로 폰은 화면에 1px, 그 밖은 1.1px) · --px : 화면에 보이는 1px(확대 배율을 되돌린 값) */
+:root{--px:1px}
+.hub-modal,.wk-sheet,#screen-result{--u:1.1px}
+body.land-fit .fl-row{--px:1.25px}
+body.land-fit #screen-result{--u:1.25px}
+body.land-fit .hub-modal>.card{--px:1.2195px;--u:1.2195px}
+body.land-fit .hub-modal>.card:has([data-pm]){--px:1.2821px;--u:1.2821px}
+body.land-fit .wk-sheet>div{--px:1.25px;--u:1.25px}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){ body.land-fit .fl-row{--px:1.3514px} }
+
+/* 순위표 구단 옆 별 등급(★2): 8.5px → 가장 작은 단계 */
+html body #screen-hub .stars.mini{font-size:calc(12*var(--u))!important;line-height:1!important}
+
+/* ── 셋째 단계 탭: 화면을 바꾸는 탭은 한 모양(베이지 틀 + 남색 선택, 높이 44px). v149가 모양은 맞췄지만 장비·꾸미기는 27px, 창 안 탭은 제각각이었음 ── */
+html body .hub-modal.hub-modal :is(.pc-t,.seg){display:flex!important;background:#e7dec8!important;border:0!important;border-radius:12px!important;padding:3px!important;gap:3px!important;box-shadow:none!important}
+html body .hub-modal.hub-modal :is(.pc-t,.seg)>button{flex:1 1 0!important;min-width:0!important;padding:4px 8px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#4a5568!important;font-weight:800!important;box-shadow:none!important;white-space:nowrap;line-height:1.2!important;margin:0!important}
+html body .hub-modal.hub-modal :is(.pc-t,.seg)>button.on{background:#1a2a4b!important;color:#fff!important}
+html body #screen-hub #hub-col :is(.fl-tabs,.trm-tabs,.rec-seg,.lg-kind,.gslots,.cos2-t,.ftabs)>button,html body .hub-modal.hub-modal :is(.pc-t,.seg,.segs)>button,html body #screen-result#screen-result .fl-tabs>button{min-height:calc(44*var(--px))!important;font-weight:800!important}
+html body .hub-modal.hub-modal .pc-t{flex:0 1 auto!important}html body .hub-modal.hub-modal .pc-t>button{flex:0 0 auto!important;min-width:calc(60*var(--px))!important;padding-inline:calc(12*var(--px))!important}
+html body #screen-hub #hub-col .gslots .gslot{flex-direction:row!important;justify-content:center!important;align-items:center!important;padding:4px 6px!important}
+
+/* ── 고르는 칩(걸러 보기 · 선택): 한 모양(높이 32px, 위아래 6px 띄워 누름 44px) ── */
+html body #screen-hub #hub-col .lg-pf{gap:calc(6*var(--px))!important;margin:0!important;padding:calc(7*var(--px)) 0!important;flex-wrap:nowrap!important}
+html body #screen-hub #hub-col .lg-pf>.btn{flex:1 1 0!important;min-width:0!important;min-height:calc(32*var(--px))!important;padding:0 calc(4*var(--px))!important;border-radius:8px!important;white-space:nowrap}
+
+/* ── 창 틀: 머리줄(제목 왼쪽 · 닫기 오른쪽) 한 모양 ── */
+html body .hub-modal .mh.mh{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:calc(10*var(--px))!important;min-height:calc(44*var(--px))!important;margin:0 0 calc(6*var(--px))!important;padding:0!important;flex-wrap:nowrap!important}
+html body .hub-modal .mh.mh>.mt{font-family:var(--font-display)!important;font-size:calc(17*var(--u))!important;font-weight:400!important;color:#16213a!important;letter-spacing:0!important;margin:0!important;line-height:1.2!important;text-transform:none!important;background:none!important;border:0!important;padding:0!important}
+html body .hub-modal.hub-modal .mh.mh>.mx:is(#_,.mx):is(#_,.mx){flex:none!important;min-width:calc(64*var(--px))!important;min-height:calc(44*var(--px))!important;height:auto!important;max-height:none!important;width:auto!important;padding:0 calc(14*var(--px))!important;font-size:calc(13.5*var(--u))!important;font-weight:800!important;border-radius:10px!important;margin:0!important;line-height:1.2!important}
+html body .hub-modal:is(.co-m,.more-m,.leg-m,.st-m,.pc-m)>.card,html body .hub-modal>.card.cprof{padding:calc(10*var(--px)) calc(14*var(--px)) calc(12*var(--px))!important;border-radius:16px!important}
+
+/* ── 설정: 줄 높이 44px(스위치·칩 누름 영역이 서로 안 겹치게) ── */
+html body .hub-modal.st-m .st-r{min-height:calc(46*var(--px))!important}
+html body .hub-modal.st-m .st-col h4{margin:calc(8*var(--px)) 0 2px!important}
+
+/* ── 리그 컵: 대진 칸 ── */
+#screen-hub .cp2{display:flex;flex-direction:column;gap:calc(8*var(--px))}
+#screen-hub .cp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#screen-hub .cp-h>b{font-size:calc(15*var(--u));font-weight:800;color:#16213a}
+#screen-hub .cp-s>h3{font-size:calc(15*var(--u))!important;color:#0f8a63;margin:0 0 calc(4*var(--px))!important;line-height:1.3}
+#screen-hub .cp-s>h3 small{font-family:var(--font-body);font-size:calc(12*var(--u));font-weight:600;color:#566176;margin-left:4px}
+#screen-hub .cp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4*var(--px)) calc(8*var(--px))}
+#screen-hub .cp-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(6*var(--px));min-height:calc(34*var(--px));padding:0 calc(8*var(--px));border:1px solid #e6dcc6;border-radius:10px;background:#fbf7ec}
+#screen-hub .cp-r.me{background:#d8f6ea;border-color:#74e6c0}
+#screen-hub .cp-t{display:flex;align-items:center;gap:calc(5*var(--px));min-width:0;font-size:calc(13.5*var(--u));font-weight:600;color:#566176}
+#screen-hub .cp-t.r{flex-direction:row-reverse}
+#screen-hub .cp-t>:first-child{flex:none}
+#screen-hub .cp-t b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-hub .cp-t.w{color:#16213a;font-weight:800}
+#screen-hub .cp-sc{font-size:calc(15*var(--u));font-weight:800;color:#16213a;white-space:nowrap;text-align:center}
+#screen-hub .cp-sc small{font-family:var(--font-body);font-size:calc(12*var(--u));color:#566176;margin-left:3px;font-weight:600}
+#screen-hub .cp-v{font-style:normal;font-size:calc(12*var(--u));color:#566176;font-weight:600}
+#screen-hub .cp-n{color:#566176;font-size:calc(12*var(--u))}
+@media (max-width:640px) and (orientation:portrait){ #screen-hub .cp-g{grid-template-columns:minmax(0,1fr)} }
+
+/* ── 스태프·생활: 왼쪽 '돈 쓸 곳'이 목차(누르면 오른쪽 칸이 그 항목으로) ── */
+#screen-hub .mny-r[data-mk]:not([data-mk="leg"]){cursor:pointer;min-height:calc(44*var(--px));position:relative;padding-right:calc(16*var(--px))!important}
+#screen-hub .mny-r[data-mk]:not([data-mk="leg"])::after{content:'';position:absolute;right:calc(4*var(--px));top:50%;width:calc(6*var(--px));height:calc(6*var(--px));border-right:2px solid #8a94a6;border-top:2px solid #8a94a6;transform:translateY(-50%) rotate(45deg)}
+#screen-hub .mny-r.on{background:#d8f6ea!important;box-shadow:inset 0 0 0 1.5px #74e6c0;border-radius:10px}
+
+/* ── 누름 44px ── */
+html body #screen-hub #hub-col .cos2-t>button{min-width:calc(44*var(--px))!important;overflow:visible!important;text-overflow:clip!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) .wk-btns{gap:calc(10*var(--px)) calc(6*var(--px))!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) .wk-btns .btn{min-height:calc(36*var(--px))!important}
+/* 접는 줄(다른 활동 · 효과·제약): 보이는 높이는 그대로 두고 누름 영역만 44px (높이를 키우면 주간 준비 카드 세 장이 눌림) */
+html body.land-fit :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary{position:relative}
+html body.land-fit :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary::before{content:'';position:absolute;left:0;right:0;top:calc(-11.5*var(--px));bottom:calc(-12.5*var(--px))}
+html body.land-fit .wk-sheet .card.wk2{padding-bottom:calc(18*var(--px))!important}
+html body:not(.land-fit) :is(#screen-hub,.hub-modal,.wk-sheet) :is(.wk-more,.sk-more)>summary{padding-block:12px!important}
+html body :is(#screen-hub,.hub-modal,.wk-sheet) #wk-ok{min-height:calc(44*var(--px))!important}
+html body .hub-modal.hub-modal .hm-rows .hm-row{min-height:calc(46*var(--px))!important}
+html body #screen-hub .st3 .st3b{min-height:calc(44*var(--px))!important}
+html body #m-overlay .lu3 :is(#lu-opp,.lu-bt .btn){min-height:44px!important}
+/* 장비 비교 칸의 구매 버튼: 보이는 높이는 그대로(칸이 꽉 차 있음), 아래 여백을 2px 늘려 누름 영역 44px이 안 잘리게 · 그만큼 사이 간격을 줄임 */
+html body.land-fit #screen-hub #hub-col .g2-r{padding-bottom:calc(8*var(--px))!important;gap:3px!important}
+/* 리그 기록 표: 선수 줄(누르면 선수 카드) 28 → 36px. 44px로 하면 가로 화면에 세 줄뿐이라 여기까지 */
+html body #screen-hub #hub-col #div-table tr[data-pid]>td{height:calc(36*var(--px))!important}
+html body #screen-hub#screen-hub .hub-seg>button{min-height:44px!important}
+html body:not(.land-fit) #screen-hub #hub-col #div-table tr[data-pid]>td{height:46px!important}
+/* 설정 창: 가로 화면에서 높이를 화면 끝까지(0.82배 확대를 되돌린 값) — 줄이 커진 만큼 덜 밀게 */
+body.land-fit .hub-modal.st-m>.card.st-c{max-height:calc((100dvh - 12px)/.82)!important}
+
+/* ── 화면 전환(스크립트 v224_vt) ── */
+html.vt-on #screen-hub .hub-head{view-transition-name:sp-hdr}
+html.vt-on #tabs{view-transition-name:sp-rail}
+html.vt-on #hub-col{view-transition-name:sp-main}
+html.vt-sub #hub-col .tabpanel:not([hidden]) .hub-seg{view-transition-name:sp-sub}
+html.vt-on::view-transition-old(root){display:none}
+html.vt-on::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-group(sp-hdr),html.vt-on::view-transition-group(sp-rail),html.vt-on::view-transition-group(sp-sub){z-index:3}
+html.vt-on::view-transition-old(sp-hdr),html.vt-on::view-transition-old(sp-rail),html.vt-on::view-transition-old(sp-sub){display:none}
+html.vt-on::view-transition-new(sp-hdr),html.vt-on::view-transition-new(sp-rail),html.vt-on::view-transition-new(sp-sub){animation:none;mix-blend-mode:normal}
+html.vt-on::view-transition-old(sp-main),html.vt-on::view-transition-new(sp-main){mix-blend-mode:normal;height:100%;object-fit:none;object-position:top left}
+html.vt-on::view-transition-old(sp-main){animation:.09s cubic-bezier(.4,0,1,1) both var(--vo)}
+html.vt-on::view-transition-new(sp-main){animation:.19s cubic-bezier(.2,.8,.2,1) .05s both var(--vi)}
+html.vt-on::view-transition-group(*){animation-duration:.2s}
+html.vt-d{--vo:spOutU;--vi:spInU} html.vt-u{--vo:spOutD;--vi:spInD}
+html.vt-l{--vo:spOutL;--vi:spInL} html.vt-r{--vo:spOutR;--vi:spInR}
+html.vt-f{--vo:spOutF;--vi:spInF}
+@keyframes spOutU{to{opacity:0;transform:translateY(-14px)}} @keyframes spInU{from{opacity:0;transform:translateY(26px)}}
+@keyframes spOutD{to{opacity:0;transform:translateY(14px)}}  @keyframes spInD{from{opacity:0;transform:translateY(-26px)}}
+@keyframes spOutL{to{opacity:0;transform:translateX(-18px)}} @keyframes spInL{from{opacity:0;transform:translateX(34px)}}
+@keyframes spOutR{to{opacity:0;transform:translateX(18px)}}  @keyframes spInR{from{opacity:0;transform:translateX(-34px)}}
+@keyframes spOutF{to{opacity:0}} @keyframes spInF{from{opacity:0}}
+/* 창: 열릴 때 아래에서 올라옴(CSS만), 닫힐 때 내려감(전환) */
+html.vt-ok .hub-modal.vt-in{animation:spBg .18s ease-out both}
+html.vt-ok .hub-modal.vt-in>*{animation:spUp .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spBg{from{background-color:#0000}}
+@keyframes spUp{from{opacity:0;translate:0 28px}}
+html.vt-mc::view-transition-old(sp-mbg){animation:.15s ease-in both spOutF;mix-blend-mode:normal}
+html.vt-mc::view-transition-old(sp-card){animation:.15s cubic-bezier(.4,0,1,1) both spDn;mix-blend-mode:normal}
+html.vt-mc::view-transition-group(sp-card){z-index:5} html.vt-mc::view-transition-group(sp-mbg){z-index:4}
+@keyframes spDn{to{opacity:0;transform:translateY(22px)}}
+@media (prefers-reduced-motion:reduce){ html.vt-ok .hub-modal.vt-in,html.vt-ok .hub-modal.vt-in>*{animation:none} }
+
+/* ── 스카우트: 잘리던 글자 두 줄까지 (경쟁자 이름은 누르는 글자인데 '…'에 가려 있었음) ── */
+html body #screen-hub #tab-career .sc-it small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important}
+html body #screen-hub #tab-career .kv3 small:has(.plink){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;word-break:keep-all}
+/* ── 꾸미기(세로): 분류 9개를 두 줄로 (한 줄이면 44px씩 못 들어가 화면 밖으로 밀림) ── */
+@media (max-width:640px) and (orientation:portrait){ html body #screen-hub #hub-col .cos2-t{flex-wrap:wrap!important} html body #screen-hub #hub-col .cos2-t>button{flex:1 1 18%!important} }
+
+/* ── 5경기 요약 창: 경기 칩('2골 · 10호')이 12px에서 잘리지 않게 칸 폭을 내용에 맞춤 ── */
+html body .hub-modal .ab-c .ab-r{grid-template-columns:30px 30px 50px minmax(0,1fr) minmax(74px,max-content)!important}
+
+/* ── 리그·대회 고르기 창: 1부·2부 버튼 폭 44px, 리그 이름 줄은 두 줄까지 ── */
+html body .hub-modal.lgp-m .lgp-d button{min-width:calc(44*var(--px))!important;min-height:calc(36*var(--px))!important;padding-inline:4px!important}
+html body .hub-modal.lgp-m .lgp-n small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;word-break:keep-all}
+/* ── 계약 창(가로): 글자가 12px로 커진 만큼 줄 간격을 조여 전과 같은 높이로 (서명 버튼 위 내용이 가려지지 않게) ── */
+html body.land-fit .hub-modal.neg-m .neg3 .nr,html body.land-fit .hub-modal.neg-m .neg3 .nr>*{line-height:18.5px!important}
+html body.land-fit .hub-modal.neg-m .neg-r>small{line-height:1.19!important}
+html body.land-fit .hub-modal.neg-m .neg-kv{padding-block:3px!important;gap:1px 12px!important}
+
+/* ── 주간 준비(가로 화면의 탭): 활동 카드 안쪽 위아래 여백을 줄여 12px 칩이 카드 아래로 잘리지 않게 ── */
+html body.land-fit #screen-hub #tab-player .wk-o.big .wk-l{padding-block:2px!important}

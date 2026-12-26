@@ -1,0 +1,31 @@
+/* ===== v225: 통산 기록 순간 · 장면 전환 ===== */
+/* 장면 전환: 이전 화면을 잠깐 위에 붙들어 둠(보이는 값은 스크립트가 그 화면의 원래 값으로 넣음) */
+.screen.sc-hold{z-index:9990!important;pointer-events:none!important}
+#sc-wipe{position:fixed;inset:0;z-index:9995;display:none;overflow:hidden;pointer-events:none;contain:strict}
+#sc-wipe.on{display:block;pointer-events:auto}
+#sc-wipe.back{transform:scaleX(-1)}
+#sc-wipe>i{--sk:-14deg;position:absolute;top:-10%;height:120%;left:-14%;width:128%;transform:translateX(-101%) skewX(var(--sk));will-change:transform;
+  background:#0b1a36 repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 46px,rgba(255,255,255,.035) 46px 92px);
+  box-shadow:inset -14px 0 0 #ffd84d,inset -20px 0 0 #0b1a36,inset -23px 0 0 rgba(127,224,194,.9),inset 14px 0 0 #ffd84d,inset 20px 0 0 #0b1a36,inset 23px 0 0 rgba(127,224,194,.9)}
+@media (orientation:portrait){ #sc-wipe>i{--sk:-5deg} }
+#sc-wipe.full>i{transform:translateX(0) skewX(var(--sk))}
+#sc-wipe.in>i{animation:scIn calc(.2s*var(--sck,1)) cubic-bezier(.25,.7,.3,1) both}
+#sc-wipe.out>i{animation:scOut calc(.26s*var(--sck,1)) cubic-bezier(.4,.2,.8,.6) both}
+@keyframes scIn{from{transform:translateX(-101%) skewX(var(--sk))}to{transform:translateX(0) skewX(var(--sk))}}
+@keyframes scOut{from{transform:translateX(0) skewX(var(--sk))}to{transform:translateX(101%) skewX(var(--sk))}}
+@media (prefers-reduced-motion:reduce){ #sc-wipe{display:none!important} }
+
+/* 경기 준비 창: 기록 예고 줄 */
+.lu-me.u2 .li.ml{background:#fff3c4;border-color:#ecc95a}
+.lu-me.u2 .li.ml span{border-right-color:#ecc95a;color:#7a6220}
+.lu-me.u2 .li.ml b{color:#5b4300}
+.lu-me.u2 .li.ml svg{color:#a87400}
+
+/* 커리어 › 기록 › 연대기: 맨 위 다음 기록 */
+.ml-n{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff6d6;border:1px solid #f0d27a;color:#5b4300}
+.ml-n svg{flex:0 0 auto;color:#b98500}
+.ml-n span{font-weight:600;color:#7a6220}
+.ml-n b{font-weight:800;margin-left:auto;text-align:right}
+
+/* 커리어 › 기록(낮은 가로 화면): 시즌 요약은 한 줄 — 큰 순위 상자가 한 칸 폭으로 커져 내용을 밀어내던 것. 순위는 '리그 N위' 칸에 있음 */
+@media (orientation:landscape) and (max-height:340px){ .rec-ss .rs-b>.rs-rk{display:none} .rec-ss .rs-l{flex-direction:row;gap:4px} .rec-ss .rs-l>div{flex:1 1 auto;min-width:0;justify-content:center;padding:4px 6px;gap:0} .rec-ss .rs-l>div>:not(b){display:none} }
